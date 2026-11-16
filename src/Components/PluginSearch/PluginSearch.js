@@ -1,15 +1,47 @@
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import styles from "./PluginSearch.module.css";
+import DisplayFormatSelector from "./DisplayFormatSelector";
 import { audioToolDataActions } from "../../store/audioToolDataSlice";
 import { hasActiveFilters } from "../../Hooks/SetFilteredToolList";
 
-function PluginSearch() {
+function extraFilterChips(currentFilters) {
+   const chips = [];
+   const skip = new Set(["favorite", "rating", "status"]);
+   Object.entries(currentFilters || {}).forEach(([topic, values]) => {
+      if (skip.has(topic)) return;
+      if (!Array.isArray(values) || values.length === 0) return;
+      if (topic === "oversampling") {
+         chips.push({ key: "oversampling", label: "Oversampling" });
+         return;
+      }
+      values.forEach((value) => {
+         chips.push({ key: `${topic}-${value}`, label: String(value) });
+      });
+   });
+   return chips;
+}
+
+function PluginSearch({
+   displayFormat,
+   onDisplayFormatChange,
+   openAll,
+   onToggleOpenAll,
+   showLayoutControls,
+   scanOpen,
+   onToggleScan
+}) {
    const dispatch = useDispatch();
    const inputRef = useRef(null);
    const { allTools, currentFilters, filteredToolsIds, searchQuery } =
       useSelector((state) => state.toolsData);
+   const headerBottom = useSelector((state) => {
+      const header = state.elementDimensions.header;
+      return header && typeof header.bottom === "number" ? header.bottom : null;
+   });
    const [draft, setDraft] = useState(searchQuery || "");
+   const stickyTop =
+      headerBottom == null ? undefined : Math.max(0, Math.round(headerBottom));
 
    const totalCount = allTools
       ? Object.values(allTools).filter((tool) => tool && tool._id !== "error")
@@ -19,6 +51,7 @@ function PluginSearch() {
    const visibleCount = filtersOn
       ? (filteredToolsIds || []).length
       : totalCount;
+   const extraChips = extraFilterChips(currentFilters);
 
    useEffect(() => {
       setDraft(searchQuery || "");
@@ -34,6 +67,12 @@ function PluginSearch() {
    }, [draft, dispatch, searchQuery]);
 
    useEffect(() => {
+      const layoutByCode = {
+         Digit1: "essentials",
+         Digit2: "full",
+         Digit3: "list",
+         Digit4: "compact"
+      };
       const onKeyDown = (event) => {
          const key = event.key;
          const isSearchChord =
@@ -42,6 +81,17 @@ function PluginSearch() {
             key === "/" &&
             event.target.tagName !== "INPUT" &&
             event.target.tagName !== "TEXTAREA";
+         if (
+            event.altKey &&
+            !event.metaKey &&
+            !event.ctrlKey &&
+            layoutByCode[event.code] &&
+            typeof onDisplayFormatChange === "function"
+         ) {
+            event.preventDefault();
+            onDisplayFormatChange(layoutByCode[event.code]);
+            return;
+         }
          if (!isSearchChord && !isSlash) return;
          event.preventDefault();
          inputRef.current?.focus();
@@ -49,7 +99,7 @@ function PluginSearch() {
       };
       window.addEventListener("keydown", onKeyDown);
       return () => window.removeEventListener("keydown", onKeyDown);
-   }, []);
+   }, [onDisplayFormatChange]);
 
    const toggleFavorite = () => {
       const isOn = (currentFilters?.favorite || []).length > 0;
@@ -92,39 +142,83 @@ function PluginSearch() {
    };
 
    return (
-      <div className={styles.wrap}>
-         <label className={styles.searchLabel} htmlFor="plugin-omnibox">
-            Find a sound
-         </label>
-         <div className={styles.searchRow}>
-            <input
-               id="plugin-omnibox"
-               ref={inputRef}
-               className={styles.searchInput}
-               type="search"
-               value={draft}
-               placeholder="Search name, company, notes, EQ, reverb…"
-               onChange={(event) => setDraft(event.target.value)}
-               autoComplete="off"
-               spellCheck="false"
-            />
-            {draft && (
-               <button
-                  type="button"
-                  className={styles.clearSearch}
-                  onClick={() => {
-                     setDraft("");
-                     dispatch(audioToolDataActions.setSearchQuery(""));
-                  }}
-               >
-                  Clear
-               </button>
-            )}
+      <div
+         className={styles.wrap}
+         style={stickyTop != null ? { top: stickyTop } : undefined}
+      >
+         <div className={styles.primaryRow}>
+            <div className={styles.searchCluster}>
+               <label className={styles.srOnly} htmlFor="plugin-omnibox">
+                  Find a sound
+               </label>
+               <input
+                  id="plugin-omnibox"
+                  ref={inputRef}
+                  className={styles.searchInput}
+                  type="search"
+                  value={draft}
+                  placeholder="Find a sound"
+                  title="Search name, company, notes, EQ, reverb. Press / or ⌘K"
+                  onChange={(event) => setDraft(event.target.value)}
+                  autoComplete="off"
+                  spellCheck="false"
+               />
+               {draft && (
+                  <button
+                     type="button"
+                     className={styles.clearSearch}
+                     onClick={() => {
+                        setDraft("");
+                        dispatch(audioToolDataActions.setSearchQuery(""));
+                     }}
+                     aria-label="Clear search"
+                  >
+                     ×
+                  </button>
+               )}
+            </div>
+            <div className={styles.actions}>
+               {onToggleScan && (
+                  <button
+                     type="button"
+                     className={`${styles.scanButton} ${
+                        scanOpen ? styles.scanButtonOpen : ""
+                     }`}
+                     aria-pressed={Boolean(scanOpen)}
+                     title="Scan computer for plugins"
+                     onClick={onToggleScan}
+                  >
+                     <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                     >
+                        <rect x="2" y="3.2" width="12" height="8.2" rx="1.4" />
+                        <path d="M5.5 13h5" />
+                        <path d="M8 11.4V13" />
+                     </svg>
+                     <span>{scanOpen ? "Close" : "Scan"}</span>
+                  </button>
+               )}
+               {showLayoutControls && (
+                  <DisplayFormatSelector
+                     value={displayFormat}
+                     onChange={onDisplayFormatChange}
+                  />
+               )}
+            </div>
          </div>
          <div className={styles.metaRow}>
             <p className={styles.count}>
                {filtersOn
-                  ? `${visibleCount} of ${totalCount} plugins`
+                  ? `${visibleCount} of ${totalCount}`
                   : `${totalCount} plugins`}
             </p>
             <div className={styles.chips}>
@@ -165,6 +259,11 @@ function PluginSearch() {
                >
                   Active
                </button>
+               {extraChips.map((chip) => (
+                  <span key={chip.key} className={styles.extraChip}>
+                     {chip.label}
+                  </span>
+               ))}
                {filtersOn && (
                   <button
                      type="button"
@@ -176,7 +275,6 @@ function PluginSearch() {
                )}
             </div>
          </div>
-         <p className={styles.hint}>Press / or ⌘K to search</p>
       </div>
    );
 }

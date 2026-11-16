@@ -1,251 +1,259 @@
 .login-container {
-   display: flex;
-   flex-direction: column;
-   justify-content: center;
-   align-items: center;
-   margin-bottom: 2em;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.85rem;
+  width: 100%;
+  margin: 0;
+  text-align: left;
 }
-.login-container h3 {
-   padding: 0;
-   margin-bottom: 0;
-   font: var(--iq-font-subheading);
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.28rem;
+}
+
+.title {
+  margin: 0;
+  padding: 0;
+  font: 600 1.2rem/1.2 var(--apo-font-display);
+  letter-spacing: var(--iq-spacing-heading);
+}
+
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.55rem;
+  margin: 0;
+  font: 500 0.88rem/1.35 var(--apo-font-ui);
+  opacity: 0.8;
+}
+
+.switch-btn,
+.submit,
+.text-btn,
+.error-close {
+  appearance: none;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background var(--apo-ease),
+    box-shadow var(--apo-ease),
+    transform var(--apo-ease),
+    color var(--apo-ease),
+    border-color var(--apo-ease),
+    opacity var(--apo-ease);
+}
+
+.switch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  min-height: 1.85rem;
+  padding: 0 0.85rem;
+  border-radius: var(--apo-radius-pill);
+  border: var(--apo-hairline);
+  background:
+    var(--apo-sheen),
+    color-mix(in srgb, var(--iq-color-foreground) 42%, #243056);
+  color: inherit;
+  font: 600 0.78rem/1 var(--apo-font-ui);
+  letter-spacing: 0.04em;
+  box-shadow: var(--apo-boxshadow-small-glow-inner);
 }
 
 .form {
-   display: flex;
-   position: relative;
-   flex-wrap: wrap;
-   justify-content: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+  width: 100%;
+  margin: 0;
 }
 
-.login-container .form input {
-   background: inherit;
-   color: inherit;
-   box-shadow:
-      3px 3px 7px -4px #000000 inset,
-      -3px -3px 7px -4px #ffffff inset;
-   height: 2em;
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  width: 100%;
+  min-width: 0;
 }
 
-.form input[type="text"],
-.form input[type="password"],
-.form input[type="email"],
-.form button {
-   font-size: 1em;
-   border-radius: var(--apo-radius-control);
-   padding: 0px 2em;
-   margin: 0;
+.label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.65rem;
 }
 
-.form label {
-   margin: 0;
-   line-height: 1em;
-   padding: 0;
-   justify-content: inherit;
-   display: none;
+.label {
+  font: 600 0.72rem/1.3 var(--apo-font-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.62;
 }
 
-.form > div > div {
-   padding: 0;
-   margin: 0 auto;
-   /* height: 2em; */
+.field input {
+  width: 100%;
+  min-width: 0;
+  height: 2.35rem;
+  margin: 0;
+  padding: 0 0.9rem;
+  border: var(--apo-hairline);
+  border-radius: var(--apo-radius-control);
+  background: color-mix(in srgb, var(--iq-color-background) 9%, transparent);
+  color: inherit;
+  font: 500 0.95rem/1.3 var(--apo-font-ui);
+  box-shadow: none;
+  outline: none;
 }
 
-.form button {
-   height: 2em;
+.field input::placeholder {
+  color: color-mix(in srgb, var(--iq-color-background) 48%, transparent);
+  opacity: 1;
+  font-weight: 500;
 }
 
-.login-form-wrap {
-   display: flex;
-   flex-direction: column;
-   position: relative;
-   align-items: center;
-   margin: 1em;
-}
-.form-submit-button-wrap {
-   display: flex;
-   align-items: end;
+.field input:focus {
+  border-color: color-mix(in srgb, var(--iq-color-accent) 70%, transparent);
+  box-shadow: var(--apo-focus-ring);
+  background: color-mix(in srgb, var(--iq-color-background) 12%, transparent);
 }
 
-.form-submit-button-wrap button {
-   margin: 0 auto 10px;
-}
-.login-in-link {
-   margin-left: 1em;
-}
-
-.login-question {
-   margin-top: 1em;
-}
-.login-question button {
-   margin-left: 1em;
-   width: auto;
+.field input::-webkit-calendar-picker-indicator {
+  opacity: 0.4;
+  cursor: pointer;
+  filter: invert(1);
 }
 
-.form-input-error {
-   position: relative;
-   padding: 0.5em 1em;
-   max-width: fit-content;
-   border: 4px inset var(--iq-color-accent);
-   box-shadow:
-      3px 3px 10px -7px inset black,
-      -3px -3px 10px -7px inset white;
-   border-radius: 10px;
+.text-btn {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: 600 0.78rem/1.3 var(--apo-font-ui);
+  letter-spacing: 0.02em;
+  opacity: 0.62;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
 }
 
-.form-input-error .form-input-error-close-button {
-   position: absolute;
-   top: -0.25em;
-   right: 0.25em;
-   font-weight: 700;
-   margin: 0 auto;
-   width: 1em;
-   padding: 0;
-   background: none;
-   color: inherit;
-   border: none;
-   box-shadow: none;
-   text-shadow: 0 0 3px var(--iq-color-accent);
+body[class*='can-hover'] .text-btn:hover,
+body[class*='can-hover'] .error-close:hover {
+  opacity: 1;
+  color: var(--iq-color-accent);
 }
 
-.horizontal-display .form-input-error .form-input-error-close-button {
-   position: absolute;
-   left: 0;
-   font-size: 18px;
-   font-weight: 700;
+.submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 0.15rem 0 0;
+  min-height: 2.35rem;
+  padding: 0 1.1rem;
+  border-radius: var(--apo-radius-pill);
+  border: 1px solid color-mix(in srgb, var(--iq-color-accent) 55%, white);
+  color: var(--iq-color-foreground);
+  font: 600 0.92rem/1 var(--apo-font-ui);
+  letter-spacing: 0.04em;
+  background:
+    var(--apo-sheen),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--iq-color-accent) 82%, white),
+      var(--iq-color-accent)
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 4px 10px -6px rgba(var(--iq-color-accent-RGB), 0.55);
 }
 
-.form-input-error p {
-   /* font-size: 2em; */
+body[class*='can-hover'] .switch-btn:hover,
+body[class*='can-hover'] .submit:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--apo-glow-soft);
 }
 
-/* The placeholders available for HOC's that want to expose it */
--webkit-input-placeholder {
-   /* WebKit browsers */
-   color: transparent;
+.error {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--apo-radius-sm);
+  border: 1px solid color-mix(in srgb, var(--iq-color-accent) 42%, transparent);
+  background: color-mix(in srgb, var(--iq-color-accent) 14%, transparent);
 }
 
-/* HORIZONTAL DISPLAY */
+.error p {
+  margin: 0;
+  white-space: pre-wrap;
+  font: 500 0.82rem/1.4 var(--apo-font-ui);
+}
+
+.error-close {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: 600 0.72rem/1 var(--apo-font-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* Compact navbar row — keep usable if horizontalDisplay is passed */
 .login-container.horizontal-display {
-   display: flex;
-   flex-direction: row;
-   margin: 0 auto;
-   padding: 0;
-   max-width: max-content;
-   align-items: center;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.75rem;
+  max-width: none;
 }
 
-.login-container.horizontal-display .login-question,
-.login-container.horizontal-display .button-container,
-.login-container.horizontal-display .login-form-wrap,
-.login-container.horizontal-display .form {
-   display: flex;
-   flex-direction: row;
-   height: 100%;
-   padding: 0;
-   margin: 0;
-   font: var(--iq-font-body-text);
-   max-width: fit-content;
-   font-size: 1em;
-   flex-wrap: nowrap;
-}
-
-.login-container.horizontal-display .login-question {
-   margin: 0 7%;
+.login-container.horizontal-display .header {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.55rem;
 }
 
 .login-container.horizontal-display .form {
-   margin: 0 auto;
-   max-height: 100%;
-}
-.login-container.horizontal-display label {
-   display: none;
-}
-
-.login-container.horizontal-display .form input,
-.login-container.horizontal-display .form div {
-   align-items: normal;
-   font-size: 1em;
-   padding: 0;
-   margin: 0 auto;
-   height: 30px;
-}
-.login-container.horizontal-display .form input {
-   margin: 0.25em 0;
-   box-shadow:
-      inset 2px 2px 3px -2px black,
-      inset -2px -2px 3px -2px white;
-   border: 1px inset #cecece;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.45rem;
 }
 
-.horizontal-display .form-submit-button-wrap button,
-.horizontal-display .login-question button {
-   width: 13em;
-   font-size: 1em;
-   margin: 0;
-   padding: 0;
-   min-width: 8em;
-   min-height: 100%;
-   margin: 0;
-   padding: 0;
-   margin-top: auto;
-   height: 30px;
-}
-.horizontal-display .login-question {
-   text-align: right;
+.login-container.horizontal-display .field {
+  width: auto;
+  min-width: 11rem;
 }
 
-.horizontal-display .login-question button {
-   background: var(--iq-color-accent-gradient);
-   /* border-radius: 15px; */
-   color: var(--iq-color-foreground);
-   text-shadow: 0 0 3px wheat;
-   background: linear-gradient(
-      var(--iq-color-accent) 37%,
-      rgba(0, 0, 0, 1) 100%
-   );
-   margin-left: 1em;
-   margin-top: auto;
-   height: 30px;
+.login-container.horizontal-display .submit {
+  width: auto;
+  min-width: 6.5rem;
 }
 
-.horizontal-display ::placeholder {
-   display: block !important;
-   opacity: 1;
-   color: #7f7f7f;
-   text-align: center;
-}
+@media only screen and (max-width: 720px) {
+  .login-container.horizontal-display,
+  .login-container.horizontal-display .form,
+  .login-container.horizontal-display .header {
+    flex-direction: column;
+    align-items: stretch;
+  }
 
-.horizontal-display .form-input-error {
-   position: absolute;
-   top: calc(100% + 1em);
-   max-width: 100%;
-   min-width: 0;
-   padding: 0.5em 3em 1em !important;
-   background: var(--iq-color-foreground-gradient);
-   color: var(--iq-color-background-warm);
-   left: 50%;
-   transform: translateX(-50%);
-   border-radius: 0 0 25px 25px;
-   width: max-content;
-}
-
-.form > *,
-.input-container {
-   flex-grow: 1;
-}
-
-@media only screen and (max-width: 768px) {
-   .form {
-      max-width: 100%;
-      /* overflow: hidden; */
-   }
-}
-
-@media only screen and (max-width: 500px) {
-   .form *,
-   form .input-container {
-      min-width: 100%;
-      margin: 0.5em auto;
-   }
+  .login-container.horizontal-display .field,
+  .login-container.horizontal-display .submit {
+    width: 100%;
+    min-width: 0;
+  }
 }

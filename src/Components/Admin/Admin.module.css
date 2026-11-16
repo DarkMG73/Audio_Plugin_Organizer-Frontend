@@ -200,7 +200,7 @@
 }
 
 .prevent:before {
-   content: "ALERT - THE VERSION IS HIGHER, BUT THE release date is not later than today. Pushing is not allowed until both are later.";
+   content: "ALERT - THE VERSION IS HIGHER, BUT THE release date is missing or invalid. Add a parseable release date before pushing.";
    background: red;
    color: white;
    display: block;

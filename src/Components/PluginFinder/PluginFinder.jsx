@@ -18,7 +18,10 @@ import AudioPluginSelector from "../AudioPluginSelector/AudioPluginSelector.js";
 import { findLibraryMatch, pluginNamesMatch } from "../../Hooks/pluginIdentity";
 const PluginFinder = (props) => {
    // If running browser version, send to download page
-   const { isDesktopApp } = props;
+   const { isDesktopApp, desktopVersionDownloadLink } = props;
+   const desktopDownloadUrl =
+      desktopVersionDownloadLink ||
+      "https://www.glassinteractive.com/download-the-audio-plugin-organizer";
    const dispatch = useDispatch();
    const { user } = useSelector((state) => state.auth);
    const { allTools } = useSelector((state) => state.toolsData);
@@ -675,7 +678,13 @@ const PluginFinder = (props) => {
                   &uarr;&nbsp;&nbsp; CLOSE New Plugin Area &nbsp;&nbsp;&uarr;
                </span>
             )}
-            {!findNewPlugins && <span>Scan Computer for Plugins</span>}
+            {!findNewPlugins && (
+               <span>
+                  {isDesktopApp
+                     ? "Scan Computer for Plugins"
+                     : "Add plugins"}
+               </span>
+            )}
          </button>
 
          {/* 
@@ -708,11 +717,11 @@ const PluginFinder = (props) => {
                         Download it from GlassInteractive.com here:
                         <br />
                         <a
-                           href="https://www.glassinteractive.com/audio-plugin-organizer/"
+                           href={desktopDownloadUrl}
                            target="_blank"
                            rel="noreferrer"
                         >
-                           glassinteractive.com/audio-plugin-organizer/
+                           {desktopDownloadUrl.replace(/^https?:\/\//, "")}
                         </a>
                      </p>
                   </div>

@@ -333,3 +333,40 @@ export const dateAIsLaterThanB = (d1, d2) => {
       return false;
    }
 };
+
+const versionNumberParts = (value) =>
+   String(value ?? "")
+      .trim()
+      .replace(/^v/i, "")
+      .split(".")
+      .map((part) => {
+         const numeric = Number.parseInt(part, 10);
+         return Number.isNaN(numeric) ? 0 : numeric;
+      });
+
+export const compareAppVersions = (a, b) => {
+   const left = versionNumberParts(a);
+   const right = versionNumberParts(b);
+   const length = Math.max(left.length, right.length);
+
+   for (let i = 0; i < length; i += 1) {
+      const x = left[i] ?? 0;
+      const y = right[i] ?? 0;
+      if (x > y) return 1;
+      if (x < y) return -1;
+   }
+   return 0;
+};
+
+export const isNewerAppVersion = (candidate, current) =>
+   compareAppVersions(candidate, current) > 0;
+
+export const hasValidReleaseDate = (value) => {
+   if (value == null || String(value).trim() === "") return false;
+   return !Number.isNaN(new Date(value).getTime());
+};
+
+export const releaseDateHasArrived = (releaseDate) => {
+   if (!hasValidReleaseDate(releaseDate)) return true;
+   return Date.now() >= new Date(releaseDate).getTime();
+};

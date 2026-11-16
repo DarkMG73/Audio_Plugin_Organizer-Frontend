@@ -118,72 +118,76 @@
 
 .login-slide-panel {
   position: fixed;
-  top: 50px;
-  left: 0;
-  max-width: 100%;
-  max-height: calc(100vh - 50px);
-  min-height: 450px;
-  min-width: 100%;
-  background: transparent;
-  height: fit-content;
-  z-index: 10;
-  transition: all 0.2s ease;
-  padding: 1em;
+  inset: 0;
+  z-index: 20000;
   display: flex;
   justify-content: center;
   align-items: center;
-  flex-wrap: wrap;
-  flex-direction: column;
-  width: fit-content;
-  transition: 0.3s all ease;
-  margin: auto;
-}
-.login-slide-panel:before {
-  content: '';
-  position: fixed;
-  display: flex;
-  top: 0;
-  left: 0;
-  width: 100vh;
-  height: 100vh;
-  min-height: 100%;
+  padding: 1.25rem;
+  overflow: auto;
+  width: 100%;
   min-width: 100%;
-  opacity: 0.9;
-  background: var(--iq-color-foreground);
-}
-.login-slide-panel > div {
-  max-width: 800px;
-  margin: auto;
-  background: var(--iq-color-foreground-gradient);
-  z-index: 1;
-  height: 100%;
-  max-height: 100%;
-  padding-bottom: 0;
-  margin-bottom: -1em;
+  min-height: 100%;
+  box-sizing: border-box;
 }
 
-.login-slide-panel > div button {
+.login-slide-backdrop {
+  position: absolute;
+  inset: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  background: color-mix(in srgb, var(--iq-color-foreground) 88%, #000);
+  opacity: 0.82;
+  backdrop-filter: blur(14px) saturate(1.12);
+}
+
+.login-slide-card {
+  position: relative;
+  z-index: 1;
+  width: min(52rem, 100%);
+  max-height: calc(100vh - 2.5rem);
+  overflow: auto;
+  margin: auto;
+  background:
+    var(--apo-sheen),
+    color-mix(in srgb, var(--iq-color-foreground) 92%, #1b2748);
+  border: var(--apo-hairline);
+  border-radius: var(--apo-radius-lg);
+  box-shadow: 0 28px 60px -24px rgba(0, 0, 0, 0.72);
+  padding: 0.35rem 0.35rem 0.85rem;
+}
+
+.login-slide-card button {
   transform: none;
 }
 
+.login-slide-card :global(#db-login-container) {
+  margin: 0;
+  padding: 0.85rem 1rem 0.35rem;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  max-width: none;
+}
+
 .login-slide-panel .login-slide-panel-close-wrap {
-  margin: 0 auto;
-  height: 25px;
+  display: flex;
+  justify-content: center;
+  margin: 0.35rem auto 0.55rem;
   background: transparent;
   color: var(--iq-color-accent-light);
   box-shadow: none;
   min-width: min-content;
-  /* flex-basis: 100%; */
 }
 
 .login-slide-panel .login-slide-panel-close-wrap button {
-  margin: 2em auto;
+  margin: 0 auto;
   background: var(--iq-color-foreground);
   color: var(--iq-color-accent-light);
-  /* box-shadow: none; */
-  min-width: 18em;
-  flex-basis: 100%;
-  width: 50%;
+  min-width: 12rem;
+  width: min(18em, 80%);
 }
 
 /* Hover turned Off for touch and stylus */
@@ -357,6 +361,12 @@ body[class*='can-hover'] .navbar-container h1:hover path:nth-last-child(2) {
 }
 
 @media only screen and (max-width: 768px) {
+  .hide-navbar,
+  .show-navbar {
+    animation: none;
+    transform: none;
+  }
+
   .fixed-header-container h1 {
     transform: none;
   }
@@ -364,8 +374,13 @@ body[class*='can-hover'] .navbar-container h1:hover path:nth-last-child(2) {
     transform: none;
   }
   .navbar-container {
-    padding: 1em 0.5em;
+    padding: 0.55em 0.5em;
     border-radius: 0;
+    gap: 0.4rem;
+  }
+  .navbar-container a {
+    padding-left: 0;
+    min-width: 0;
   }
   .show-on-small-screens {
     display: block;
@@ -376,10 +391,28 @@ body[class*='can-hover'] .navbar-container h1:hover path:nth-last-child(2) {
   .navbar-container .logo-wrap * {
     max-height: 4em;
   }
+  .navbar-container button[data-data='login-or-signup-button'] {
+    min-width: 6.75rem;
+    padding: 0.28em 0.7em 0.32em;
+    font-size: 0.78rem;
+    line-height: 1.15;
+  }
 }
 
 @media only screen and (max-width: 600px) {
   .theme-selector-wrap {
     display: none;
+  }
+
+  .login-slide-panel {
+    padding: 0.55rem;
+    align-items: stretch;
+  }
+
+  .login-slide-card {
+    width: 100%;
+    max-height: none;
+    min-height: calc(100vh - 1.1rem);
+    border-radius: var(--apo-radius-md);
   }
 }

@@ -12,7 +12,12 @@ import BottomNavBar from "../../Components/BottomNavBar/BottomNavBar";
 import { ErrorBoundary } from "../../Components/ErrorHandling/ErrorBoundary/ErrorBoundary";
 import MobileSlideContainer from "../../UI/MobileSlideContainer/MobileSlideContainer";
 import PushButton from "../../UI/Buttons/PushButton/PushButton";
-import { dateAIsLaterThanB } from "../../Hooks/utility";
+import {
+   compareAppVersions,
+   dateAIsLaterThanB,
+   isNewerAppVersion,
+   releaseDateHasArrived
+} from "../../Hooks/utility";
 import storage from "../../storage/storage";
 
 const Home = ({ appVersions, isDesktopApp }) => {
@@ -36,10 +41,21 @@ const Home = ({ appVersions, isDesktopApp }) => {
 
    const [toolListTopRef, setToolListTopRef] = useState();
    const [showVersionAlert, setShowVersionAlert] = useState(true);
+   const localVersionNumber =
+      localData && typeof localData.versionNumber === "string"
+         ? localData.versionNumber
+         : "";
+   const desktopReleaseIsLive = releaseDateHasArrived(
+      desktopVersionReleaseDate
+   );
    const newVersionIsReady =
-      appVersions &&
-      desktopVersion > localData.versionNumber &&
-      dateAIsLaterThanB(new Date(), desktopVersionReleaseDate);
+      Boolean(isDesktopApp) &&
+      isNewerAppVersion(desktopVersion, localVersionNumber) &&
+      desktopReleaseIsLive;
+   const offerDesktopDownload =
+      !isDesktopApp &&
+      Boolean(desktopVersionDownloadLink) &&
+      desktopReleaseIsLive;
    const savedVersionDelayObj = storage("GET", false, "apo-version-delay");
    let userRequestedVersionDelay = false;
 
@@ -56,13 +72,13 @@ const Home = ({ appVersions, isDesktopApp }) => {
       if (
          savedVersionDelayObj.delayType === "release" &&
          Object.hasOwn(savedVersionDelayObj, "threshold") &&
-         savedVersionDelayObj.threshold >= desktopVersion
+         compareAppVersions(savedVersionDelayObj.threshold, desktopVersion) >= 0
       )
          userRequestedVersionDelay = true;
    }
 
    const handleCloseVersionAlert = () => {
-      window.DayPilot.alert(false);
+      setShowVersionAlert(false);
    };
    const handleCloseAlertForWeek = () => {
       var firstDay = new Date();
@@ -78,13 +94,14 @@ const Home = ({ appVersions, isDesktopApp }) => {
          },
          "apo-version-delay"
       );
-      window.DayPilot.alert(false);
+      setShowVersionAlert(false);
       window.DayPilot.alert(
          "Next week the update notice will come back as a friendly reminder.<br/><br/>NOTE: Update info and the download link will still be in the footer of this app."
       );
    };
 
    const handleDesktopVersionLinkButton = () => {
+      if (!desktopVersionDownloadLink) return;
       var a = document.createElement("a");
       a.target = "_blank";
       a.href = desktopVersionDownloadLink;
@@ -106,7 +123,7 @@ const Home = ({ appVersions, isDesktopApp }) => {
                      },
                      "apo-version-delay"
                   );
-                  window.DayPilot.alert(false);
+                  setShowVersionAlert(false);
                }
             }
          })
@@ -180,8 +197,8 @@ const Home = ({ appVersions, isDesktopApp }) => {
          >
             <CardPrimaryLarge key={"ToolsRowsList"}>
                <ErrorBoundary>
-                  {newVersionIsReady &&
-                     !userRequestedVersionDelay &&
+                  {(newVersionIsReady || offerDesktopDownload) &&
+                     !(isDesktopApp && userRequestedVersionDelay) &&
                      showVersionAlert && (
                         <div
                            key="version-wrapper"
@@ -193,21 +210,34 @@ const Home = ({ appVersions, isDesktopApp }) => {
                               className={`${styles["update-version-text-container"]} ${styles["column-two"]} `}
                            >
                               <ul>
-                                 <h3>A New Version is Available!</h3>
+                                 <h3>
+                                    {isDesktopApp
+                                       ? "A New Version is Available!"
+                                       : "Get the Desktop App"}
+                                 </h3>
+                                 {desktopVersionMsg && (
+                                    <li>
+                                       <h4>{desktopVersionMsg}</h4>
+                                    </li>
+                                 )}
                                  <li>
-                                    <h4>{desktopVersionMsg}</h4>
-                                 </li>
-                                 <li>
-                                    Newest version available: {desktopVersion}
+                                    {isDesktopApp
+                                       ? "Newest version available: "
+                                       : "Desktop version: "}
+                                    {desktopVersion}
                                  </li>
 
-                                 <li>
-                                    Release Date: {desktopVersionReleaseDate}
-                                 </li>
-                                 <li>
-                                    Version currently installed:{" "}
-                                    {localData.versionNumber}
-                                 </li>
+                                 {desktopVersionReleaseDate && (
+                                    <li>
+                                       Release Date: {desktopVersionReleaseDate}
+                                    </li>
+                                 )}
+                                 {isDesktopApp && (
+                                    <li>
+                                       Version currently installed:{" "}
+                                       {localVersionNumber}
+                                    </li>
+                                 )}
                                  <li>
                                     <PushButton
                                        inputOrButton="button"
@@ -230,7 +260,9 @@ const Home = ({ appVersions, isDesktopApp }) => {
                                        }}
                                        onClick={handleDesktopVersionLinkButton}
                                     >
-                                       Click to Download the new version now!
+                                       {isDesktopApp
+                                          ? "Click to Download the new version now!"
+                                          : "Download the desktop app"}
                                     </PushButton>
                                  </li>
                               </ul>
@@ -261,54 +293,59 @@ const Home = ({ appVersions, isDesktopApp }) => {
                                  }}
                                  onClick={handleCloseVersionAlert}
                               >
-                                 Remind Me Later
+                                 {isDesktopApp ? "Remind Me Later" : "Dismiss"}
                               </PushButton>
-                              <PushButton
-                                 inputOrButton="button"
-                                 id="create-entry-btn"
-                                 colorType=""
-                                 value="remind-me-later"
-                                 data=""
-                                 size="medium"
-                                 styles={{
-                                    margin: "0 auto",
-                                    borderRadius: 'var(--apo-radius-control)',
-                                    padding: " 0.75em 3em",
-                                    fontVariant: "small-caps",
-                                    minWidth: "min-content",
-                                    flexBasis: "40%",
-                                    flexGrow: " 1"
-                                 }}
-                                 onClick={handleCloseAlertForWeek}
-                              >
-                                 Remind Me in a Week
-                              </PushButton>
-                              <PushButton
-                                 inputOrButton="button"
-                                 id="create-entry-btn"
-                                 colorType=""
-                                 value="remind-me-later"
-                                 data=""
-                                 size="medium"
-                                 styles={{
-                                    margin: "0 auto",
-                                    borderRadius: 'var(--apo-radius-control)',
-                                    padding: " 0.75em 3em",
-                                    fontVariant: "small-caps",
-                                    minWidth: "min-content",
-                                    flexBasis: "40%",
-                                    flexGrow: " 1"
-                                 }}
-                                 onClick={handleIgnoreVersion}
-                              >
-                                 Skip this Release
-                              </PushButton>
+                              {isDesktopApp && (
+                                 <PushButton
+                                    inputOrButton="button"
+                                    id="create-entry-btn"
+                                    colorType=""
+                                    value="remind-me-later"
+                                    data=""
+                                    size="medium"
+                                    styles={{
+                                       margin: "0 auto",
+                                       borderRadius: 'var(--apo-radius-control)',
+                                       padding: " 0.75em 3em",
+                                       fontVariant: "small-caps",
+                                       minWidth: "min-content",
+                                       flexBasis: "40%",
+                                       flexGrow: " 1"
+                                    }}
+                                    onClick={handleCloseAlertForWeek}
+                                 >
+                                    Remind Me in a Week
+                                 </PushButton>
+                              )}
+                              {isDesktopApp && (
+                                 <PushButton
+                                    inputOrButton="button"
+                                    id="create-entry-btn"
+                                    colorType=""
+                                    value="remind-me-later"
+                                    data=""
+                                    size="medium"
+                                    styles={{
+                                       margin: "0 auto",
+                                       borderRadius: 'var(--apo-radius-control)',
+                                       padding: " 0.75em 3em",
+                                       fontVariant: "small-caps",
+                                       minWidth: "min-content",
+                                       flexBasis: "40%",
+                                       flexGrow: " 1"
+                                    }}
+                                    onClick={handleIgnoreVersion}
+                                 >
+                                    Skip this Release
+                                 </PushButton>
+                              )}
                            </div>
                         </div>
                      )}
                   <ToolsRowsList
                      setToolListTopRef={setToolListTopRef}
                      isDesktopApp={isDesktopApp}
+                     desktopVersionDownloadLink={desktopVersionDownloadLink}
                   />
                </ErrorBoundary>
             </CardPrimaryLarge>

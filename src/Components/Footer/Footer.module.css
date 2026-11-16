@@ -26,6 +26,20 @@
   transform-origin: center;
 }
 
+.footer-download-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* Hover turned Off for touch and stylus */
 body[class*='can-hover'] .footer-column a:hover {
   text-shadow: 0 0 3px var(--iq-color-accent);

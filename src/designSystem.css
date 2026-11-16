@@ -56,8 +56,7 @@ body.themeTwo {
 
 body.themeTwo {
   --apo-canvas-color: #0a0a22;
-  --apo-canvas:
-    radial-gradient(
+  --apo-canvas: radial-gradient(
       1100px 460px at 50% -12%,
       rgba(67, 189, 233, 0.16),
       transparent 62%
@@ -74,7 +73,11 @@ body.themeTwo {
     var(--iq-color-foreground) 62%,
     #2c3d72
   );
-  --apo-surface-sunken: color-mix(in srgb, var(--iq-color-foreground) 82%, #000);
+  --apo-surface-sunken: color-mix(
+    in srgb,
+    var(--iq-color-foreground) 82%,
+    #000
+  );
   --apo-boxshadow-small-glow-inner: inset 0 1px 0 rgba(255, 255, 255, 0.08),
     inset 0 0 0 1px rgba(67, 189, 233, 0.2);
   --apo-boxshadow-outer: inset 0 1px 0 rgba(255, 255, 255, 0.07),
@@ -93,8 +96,7 @@ body.themeTwo {
 
 body.themeOne {
   --apo-canvas-color: #e8e8e2;
-  --apo-canvas:
-    radial-gradient(
+  --apo-canvas: radial-gradient(
       1100px 460px at 50% -12%,
       rgba(52, 152, 219, 0.12),
       transparent 62%
@@ -106,11 +108,10 @@ body.themeOne {
   --apo-boxshadow-small-glow-inner: inset 0 1px 0 rgba(255, 255, 255, 0.85),
     inset 0 0 0 1px rgba(52, 152, 219, 0.22);
   --apo-boxshadow-outer: inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 10px 22px -14px rgba(20, 32, 48, 0.28),
-    0 0 0 1px rgba(52, 152, 219, 0.16);
+    0 10px 22px -14px rgba(20, 32, 48, 0.28), 0 0 0 1px rgba(52, 152, 219, 0.16);
   --apo-boxshadow-outer-hover: inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 16px 28px -14px rgba(20, 32, 48, 0.32),
-    0 0 0 1px rgba(52, 152, 219, 0.32), 0 0 18px -12px rgba(52, 152, 219, 0.35);
+    0 16px 28px -14px rgba(20, 32, 48, 0.32), 0 0 0 1px rgba(52, 152, 219, 0.32),
+    0 0 18px -12px rgba(52, 152, 219, 0.35);
   --apo-boxshadow-inner: inset 0 1px 0 rgba(255, 255, 255, 0.7);
   --apo-boxshadow-sunken: inset 0 1px 2px rgba(20, 32, 48, 0.12),
     inset 0 0 0 1px rgba(52, 152, 219, 0.14);
@@ -128,6 +129,7 @@ body.themeTwo {
   background: var(--apo-canvas);
   background-color: var(--apo-canvas-color);
   background-attachment: fixed;
+  background: color-mix(in srgb, var(--iq-color-foreground), black 50%);
 }
 
 body {
@@ -166,6 +168,10 @@ input,
 select,
 textarea {
   font-family: var(--apo-font-ui);
+}
+
+button {
+  letter-spacing: 0.02em;
 }
 
 input[type='text'],

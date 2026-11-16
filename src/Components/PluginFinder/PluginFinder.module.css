@@ -15,6 +15,16 @@
   align-items: center;
 }
 
+.plugin-finder-container.launcher-hidden {
+  margin: 0;
+  min-height: 0;
+}
+
+.plugin-finder-container.launcher-hidden
+  .plugin-finder-selector-wrap:not(.open) {
+  display: none;
+}
+
 .plugin-finder-selector-wrap.open {
   padding: 1em;
   /* border: 1px solid; */
@@ -792,17 +802,18 @@ div[data-elm*='collapsible-elm'] {
 } */
 
 .need-desktop-version-container {
-  margin: 0 auto 4em;
-  box-shadow: var(--apo-boxshadow-inner);
-  border-radius: var(--apo-radius-control);
-  padding: 2em 1em;
+  margin: 0 auto 2em;
+  box-shadow: var(--apo-boxshadow-outer);
+  border-radius: var(--apo-radius-md);
+  padding: 1.4rem 1.5rem;
   max-width: 800px;
-  background: var(--iq-color-foreground-gradient);
-  border: 2px outset var(--iq-color-accent);
+  background:
+    var(--apo-sheen),
+    color-mix(in srgb, var(--iq-color-foreground) 88%, #1b2748);
+  border: var(--apo-hairline);
   width: 100%;
   grid-column: 1 / -1;
   text-align: left;
-  padding-left: 2em;
 }
 
 .plugin-selector-modal {

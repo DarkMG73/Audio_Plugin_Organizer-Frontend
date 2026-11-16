@@ -4,11 +4,15 @@ import ImageDownload from "./ImageDownload";
 import SetImageURLS from "./SetImageURLS";
 import FormInput from "../../UI/Form/FormInput/FormInput";
 import { updateAppVersions } from "../../storage/versionDB";
-import { dateAIsLaterThanB } from "../../Hooks/utility";
+import {
+   dateAIsLaterThanB,
+   hasValidReleaseDate,
+   isNewerAppVersion
+} from "../../Hooks/utility";
 import Storage from "../../storage/storage";
 import { getAdminNotes, updateAdminNotes } from "../../storage/adminDB";
 
-const Admin = ({ appVersions, user, isDesktopApp }) => {
+const Admin = ({ appVersions, user }) => {
    const [adminToolsOpen, setAdminToolsOpen] = useState(false);
    const [showImageDownload, setShowImageDownload] = useState(false);
    const [setImageURLS, setSetImageURLS] = useState(false);
@@ -20,6 +24,8 @@ const Admin = ({ appVersions, user, isDesktopApp }) => {
    const [submitVersionData, setSubmitVersionData] = useState(false);
    const [savedData, setSavedData] = useState([false]);
    const [currentVersionIsScheduled, setCurrentVersionIsScheduled] =
+      useState(false);
+   const [currentVersionHasReleaseDate, setCurrentVersionHasReleaseDate] =
       useState(false);
    const [currentVersionNumberHigher, setCurrentVersionNumberHigher] =
       useState(false);
@@ -39,23 +45,22 @@ const Admin = ({ appVersions, user, isDesktopApp }) => {
       prePush: [
          "Copy all changes to both the desktop and web app.",
          "Test desktop version.",
-         "Test web version",
-         "Set web version numbers in package.json (and anywhere else needed). *** DO NOT SET THE DESKTOP VERSION NUMBER YET ***",
-         "Build web version.",
-         "Upload web build to production folder.",
-         "Test web version in Production.",
-         "Enter new version number in Admin Tools",
-         "Enter new release date in Admin Tools",
-         "Update message (if needed) in Admin Tools",
-         "Update link (if needed) in Admin Tools",
-         "Check all data is right (especially release date)",
-         "*** Push desktop update. ***"
+         "Test web version.",
+         "Set web version in package.json (REACT_APP_VERSION follows it).",
+         "Build and upload the web app, then test it in production.",
+         "Set VERSION.json versionNumber and the desktop package.json version to the new desktop number.",
+         "Package the desktop app.",
+         "Upload the desktop installer to the download folder / page.",
+         "Confirm the download link in Admin Tools opens the new installer.",
+         "Enter desktopVersion, release date, message, and download link here.",
+         "Enter webVersion and web message if the web app also changed.",
+         "Click Push New Version. Running desktop apps fetch this record and show the update banner after the release date."
       ],
       postPush: [
-         "Set version for desktop in VERSION.json AND desktop package.json.",
-         "Package Desktop version.",
-         "Upload desktop version to download folder.",
-         "Test desktop download in production."
+         "From an older desktop build, confirm the update banner appears after the release date.",
+         "From the web app, confirm the desktop download uses the new link and version.",
+         "Launch the uploaded installer and confirm it reports the new VERSION.json number.",
+         "Keep one older desktop install around if you still need to QA the banner on this machine."
       ]
    };
 
@@ -112,28 +117,33 @@ const Admin = ({ appVersions, user, isDesktopApp }) => {
 
    useEffect(() => {
       if (appVersions) {
-         const currentSetDate = Object.hasOwn(versionFormData, "desktopVersion")
+         const formDesktopVersion = Object.hasOwn(
+            versionFormData,
+            "desktopVersion"
+         )
             ? versionFormData.desktopVersion
             : appVersions.desktopVersion;
-         const versionIsHigherThanProduction = Object.hasOwn(
-            appVersions,
-            "localData"
-         )
-            ? currentSetDate >
-              (savedData.desktopVersion || appVersions.localData.versionNumber)
-            : false;
-
-         const versionIsScheduled = dateAIsLaterThanB(
-            versionFormData.desktopVersionReleaseDate
-               ? versionFormData.desktopVersionReleaseDate
-               : appVersions.desktopVersionReleaseDate,
-            new Date()
+         const publishedDesktopVersion =
+            (savedData && savedData.desktopVersion) ||
+            appVersions.desktopVersion ||
+            "0";
+         const versionIsHigherThanProduction = isNewerAppVersion(
+            formDesktopVersion,
+            publishedDesktopVersion
          );
 
+         const releaseDateValue = versionFormData.desktopVersionReleaseDate
+            ? versionFormData.desktopVersionReleaseDate
+            : appVersions.desktopVersionReleaseDate;
+         const hasReleaseDate = hasValidReleaseDate(releaseDateValue);
+         const versionIsScheduled =
+            hasReleaseDate && dateAIsLaterThanB(releaseDateValue, new Date());
+
+         setCurrentVersionHasReleaseDate(hasReleaseDate);
          setCurrentVersionIsScheduled(versionIsScheduled);
          setCurrentVersionNumberHigher(versionIsHigherThanProduction);
       }
-   }, [appVersions, versionFormData]);
+   }, [appVersions, versionFormData, savedData]);
 
    useEffect(() => {
       if (!submitVersionData) return;
@@ -273,7 +283,7 @@ const Admin = ({ appVersions, user, isDesktopApp }) => {
             <h3 key="home" className="section-title">
                Admin Tools
             </h3>
-            {isDesktopApp && (
+            {user && user.isAdmin && (
                <div className={styles["version-release-tools-container"]}>
                   <div className={styles["new-version-pre-release-container"]}>
                      <ul className={styles["new-version-release-checklist"]}>
@@ -356,9 +366,9 @@ const Admin = ({ appVersions, user, isDesktopApp }) => {
                   </div>{" "}
                   <h3>Push Software New Version</h3>
                   <div className={styles["version-release-alert-container"]}>
-                     {((!currentVersionIsScheduled &&
+                     {((!currentVersionHasReleaseDate &&
                         currentVersionNumberHigher) ||
-                        (currentVersionIsScheduled &&
+                        (currentVersionHasReleaseDate &&
                            !currentVersionNumberHigher)) && (
                         <div className={styles["version-release-alert"]}>
                            <h4>
@@ -377,19 +387,21 @@ const Admin = ({ appVersions, user, isDesktopApp }) => {
                            Current version number needs to be set.
                         </p>
                      )}
-                     {currentVersionIsScheduled && (
+                     {currentVersionHasReleaseDate && (
                         <p className={styles["version-info-success"]}>
-                           New Version release date is set.
+                           {currentVersionIsScheduled
+                              ? "Release date is in the future. Running apps will see this version after that date."
+                              : "Release date is set. Running apps will see this version as soon as you push."}
                         </p>
                      )}
-                     {!currentVersionIsScheduled && (
+                     {!currentVersionHasReleaseDate && (
                         <p className={styles["version-info-caution"]}>
                            Current version release date needs to be set.
                         </p>
                      )}
                   </div>
                   {!allDataIsSaved(savedData, versionFormData) &&
-                     currentVersionIsScheduled &&
+                     currentVersionHasReleaseDate &&
                      currentVersionNumberHigher && (
                         <div className={styles["ready-to-push-version"]}>
                            CURRENT VERSION IS READY BUT HAS NOT BEEN PUSHED!
@@ -400,7 +412,15 @@ const Admin = ({ appVersions, user, isDesktopApp }) => {
                   <div className={styles["form-input-container"]}>
                      {appVersions &&
                         Object.entries(appVersions).map((entry) => {
-                           if (entry[0] === "updatedAt") return;
+                           if (
+                              [
+                                 "_id",
+                                 "__v",
+                                 "createdAt",
+                                 "updatedAt"
+                              ].includes(entry[0])
+                           )
+                              return;
                            if (typeof entry[1] === "string") {
                               return (
                                  <div
@@ -462,7 +482,7 @@ const Admin = ({ appVersions, user, isDesktopApp }) => {
                                  className={
                                     styles["new-version-save-button"] +
                                     " " +
-                                    (currentVersionIsScheduled &&
+                                    (currentVersionHasReleaseDate &&
                                        currentVersionNumberHigher &&
                                        styles.pulse)
                                  }
@@ -478,10 +498,10 @@ const Admin = ({ appVersions, user, isDesktopApp }) => {
                                  className={
                                     styles["new-version-push-button"] +
                                     " " +
-                                    (!currentVersionIsScheduled &&
+                                    (!currentVersionHasReleaseDate &&
                                        styles.prevent) +
                                     " " +
-                                    (currentVersionIsScheduled &&
+                                    (currentVersionHasReleaseDate &&
                                        currentVersionNumberHigher &&
                                        styles.pulse)
                                  }

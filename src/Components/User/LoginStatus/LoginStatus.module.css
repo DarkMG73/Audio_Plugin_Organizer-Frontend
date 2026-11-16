@@ -7,6 +7,23 @@
   background: color-mix(in srgb, var(--iq-color-foreground) 72%, transparent);
 }
 
+.db-login-container.is-demo:not(.horizontal-display) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr));
+  align-items: start;
+  justify-items: stretch;
+  gap: 0.95rem 1.6rem;
+  width: 100%;
+  max-width: 58rem;
+  margin: 0 auto 0.75rem;
+  padding: 1.05rem 1.2rem 1.15rem;
+  border: 1px solid color-mix(in srgb, #e0a45a 42%, transparent);
+  background:
+    var(--apo-sheen),
+    color-mix(in srgb, #e0a45a 12%, color-mix(in srgb, var(--iq-color-foreground) 90%, #1b2748));
+  box-shadow: 0 0 28px -16px #e0a45a;
+}
+
 .db-login-container h4 {
   margin: 0;
   padding: 0;
@@ -35,8 +52,8 @@
   flex-grow: 0;
 }
 
-.button-container button,
-.button-container span {
+.button-container > button,
+.button-container > span {
   font-size: 0.9em;
 }
 
@@ -70,41 +87,108 @@
   border-radius: var(--apo-radius-pill);
 }
 
+.demo-banner,
 .not-logged-in-text {
-  background-color: var(--iq-color-foreground);
-  color: var(--iq-color-background);
-  font-size: 1.25em;
-  font-weight: 700;
-  border: 2px inset var(--iq-color-accent);
-  padding: 0.5em 1em;
-  margin-top: 1em;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.22rem;
+  width: 100%;
+  max-width: 36rem;
+  margin: 0;
+  padding: 0.1rem 0.15rem 0.1rem 0;
+  text-align: left;
+  font: 500 1rem/1.45 var(--apo-font-ui);
+  font-weight: 500;
+  color: inherit;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+.demo-kicker {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 0.18rem;
+  padding: 0.14rem 0.58rem;
+  border-radius: var(--apo-radius-pill);
+  font: 600 0.72rem/1 var(--apo-font-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #1b1408;
+  opacity: 1;
+  background:
+    var(--apo-sheen),
+    linear-gradient(180deg, #f3d089 0%, #e0a45a 100%);
+  box-shadow: 0 0 18px -8px #e0a45a;
+}
+
+.demo-title {
+  margin: 0;
+  font: 600 1.35rem/1.15 var(--apo-font-display);
+  letter-spacing: var(--iq-spacing-heading);
+}
+
+.demo-copy {
+  margin: 0.08rem 0 0;
+  max-width: 42ch;
+  font: 500 0.92rem/1.45 var(--apo-font-ui);
+  opacity: 0.78;
+}
+
+.db-login-container.is-demo:not(.horizontal-display) .db-login-status-container,
+.db-login-container.is-demo:not(.horizontal-display) .db-login-status {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.db-login-container.is-demo:not(.horizontal-display) .form-container {
+  box-shadow: none;
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.db-login-container.is-demo:not(.horizontal-display) .button-container {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  gap: 0.45rem;
+}
+
+.db-login-container.is-demo:not(.horizontal-display) .button-container > * {
+  max-width: none;
+  width: 100%;
+}
+
+.db-login-container.is-demo:not(.horizontal-display) .form-container > div {
+  width: 100%;
+  margin: 0;
 }
 
 .form-container {
-  box-shadow:
-    3px 3px 10px -7px inset black,
-    -3px -3px 10px -7px inset white;
-  box-shadow: var(--apo-login-status-form-boxshadow);
+  box-shadow: none;
   width: 100%;
   max-width: none;
-  border-radius: 10px;
-  margin: 0px auto;
-}
-
-body .form-container label {
-  font-size: 1em;
-}
-
-body .form-container input[type='text'],
-body .form-container input[type='email'],
-body .form-container input[type='password'] {
-  font-size: 1em;
-  padding: 0px 2em;
+  border-radius: var(--apo-radius-md);
   margin: 0;
-  height: 2em;
+  padding: 0;
+  background: transparent;
 }
 
-.button-container button {
+.button-container > button {
   margin: 0;
   padding: 0.35em 1em;
   width: auto;

@@ -1,0 +1,522 @@
+.surface {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.favorite {
+  appearance: none;
+  position: absolute;
+  top: 0.15rem;
+  left: 0.2rem;
+  z-index: 2;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.72;
+}
+
+.favoriteOn {
+  opacity: 1;
+  color: var(--iq-color-accent-2);
+}
+
+.favorite:hover,
+.favorite:focus-visible {
+  opacity: 1;
+  transform: scale(1.18);
+  outline: none;
+}
+
+.rating {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.45rem;
+  z-index: 2;
+  font: var(--iq-font-subheading);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  opacity: 0.72;
+}
+
+.photo {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 4.85rem;
+  margin: 0.2rem 0 0.3rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: hidden;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+
+.photo img {
+  height: 4.85rem;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  filter: saturate(1.06) contrast(1.04);
+}
+
+.name {
+  appearance: none;
+  display: -webkit-box;
+  width: 100%;
+  margin: 0 0 0.4rem;
+  padding: 0 1.5rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: var(--iq-font-subheading);
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: center;
+  line-height: 1.25;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-wrap: balance;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: 0 0.1rem;
+  overflow: hidden;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 4.8rem minmax(0, 1fr);
+  gap: 0.35rem 0.5rem;
+  align-items: start;
+  min-width: 0;
+  text-align: left;
+}
+
+.fieldLabel {
+  font: var(--iq-font-subheading);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  opacity: 0.5;
+  padding-top: 0.18rem;
+  white-space: nowrap;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.22rem;
+  min-width: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--iq-color-background) 14%, transparent);
+}
+
+.chipFunctions {
+  background: color-mix(in srgb, var(--iq-color-accent) 22%, transparent);
+}
+
+.chipColor {
+  background: color-mix(in srgb, #e0a45a 24%, transparent);
+}
+
+.chipPrecision {
+  background: color-mix(in srgb, #6ec8ff 22%, transparent);
+}
+
+.chipMore {
+  opacity: 0.7;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.plainValue {
+  font-size: 0.82rem;
+  line-height: 1.35;
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-align: left;
+}
+
+.notes {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.link {
+  color: inherit;
+  font-style: oblique;
+  text-decoration: none;
+}
+
+.cardActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.32rem;
+  margin-top: auto;
+  padding-top: 0.28rem;
+  width: 100%;
+  flex: 0 0 auto;
+}
+
+.viewBtn,
+.editBtn,
+.listViewBtn,
+.listEditBtn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  min-height: 1.55rem;
+  padding: 0.12rem 0.7rem;
+  border-radius: var(--apo-radius-pill);
+  font: var(--iq-font-subheading);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  cursor: pointer;
+  color: inherit;
+}
+
+.viewBtn {
+  min-width: 4.1rem;
+  border: 1px solid color-mix(in srgb, var(--iq-color-accent) 32%, transparent);
+  background: color-mix(in srgb, var(--iq-color-accent) 18%, transparent);
+  opacity: 0.92;
+}
+
+.editBtn,
+.listEditBtn,
+.listViewBtn {
+  border: 1px solid color-mix(in srgb, var(--iq-color-background) 16%, transparent);
+  background: transparent;
+  opacity: 0.72;
+}
+
+body[class*='can-hover'] .viewBtn:hover,
+body[class*='can-hover'] .editBtn:hover,
+body[class*='can-hover'] .listViewBtn:hover,
+body[class*='can-hover'] .listEditBtn:hover,
+.viewBtn:focus-visible,
+.editBtn:focus-visible,
+.listViewBtn:focus-visible,
+.listEditBtn:focus-visible {
+  opacity: 1;
+  background: color-mix(in srgb, var(--iq-color-accent) 22%, transparent);
+}
+
+.viewBtn:focus-visible,
+.editBtn:focus-visible,
+.listViewBtn:focus-visible,
+.listEditBtn:focus-visible {
+  outline: none;
+  box-shadow: var(--apo-focus-ring);
+}
+
+.editBtnOn {
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--iq-color-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--iq-color-accent) 24%, transparent);
+}
+
+.essentials,
+.full {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  text-align: left;
+}
+
+.essentials .chips {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.essentials .chip {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 7.5rem;
+}
+
+.essentials .chipMore {
+  flex: 0 0 auto;
+  max-width: none;
+}
+
+.full .photo {
+  height: 6.4rem;
+  margin: 0.35rem 0 0.45rem;
+}
+
+.full .photo img {
+  height: 6.4rem;
+}
+
+.full .name {
+  font-size: 1.02rem;
+  padding: 0 0.2rem;
+  margin-bottom: 0.5rem;
+}
+
+.full {
+  height: auto;
+  min-height: 100%;
+}
+
+.full .fields {
+  gap: 0.4rem;
+  overflow: visible;
+  flex: 1 1 auto;
+}
+
+.full .cardActions {
+  padding-top: 0.4rem;
+}
+
+.metaRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem 0.75rem;
+}
+
+.listRow,
+.compactRow {
+  display: grid;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem 0.85rem;
+  gap: 0.45rem 0.75rem;
+  text-align: left;
+  background: color-mix(in srgb, var(--apo-surface, var(--iq-color-foreground)) 92%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--iq-color-background) 10%, transparent);
+}
+
+.listRow {
+  grid-template-columns: 1.5rem 3.4rem minmax(10rem, 0.7fr) minmax(0, 1.5fr) 3.2rem auto;
+  min-height: 3.9rem;
+}
+
+.compactRow {
+  grid-template-columns: 1.5rem minmax(11rem, 0.5fr) minmax(0, 1fr) 3.2rem auto;
+  padding: 0.28rem 0.75rem;
+  min-height: 2.5rem;
+}
+
+.listThumb {
+  appearance: none;
+  width: 3.4rem;
+  height: 2.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, var(--iq-color-background) 8%, transparent);
+  cursor: pointer;
+  color: inherit;
+}
+
+.listThumb img {
+  max-width: 100%;
+  max-height: 2.4rem;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.listIdentity {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  text-align: left;
+}
+
+.listName {
+  appearance: none;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: var(--iq-font-subheading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+  cursor: pointer;
+}
+
+.listCompany {
+  margin: 0.12rem 0 0;
+  font-size: 0.72rem;
+  opacity: 0.62;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1em;
+}
+
+.listStatus {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.05rem 0.38rem;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.9;
+  background: color-mix(in srgb, var(--iq-color-accent-2) 28%, transparent);
+}
+
+.listChips {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.22rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.listChips .chips {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.listChips .chip {
+  max-width: 8.5rem;
+}
+
+.listFav {
+  appearance: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  opacity: 0.65;
+}
+
+.listFavOn {
+  opacity: 1;
+  color: var(--iq-color-accent-2);
+}
+
+.listRating {
+  font-size: 0.78rem;
+  opacity: 0.7;
+  white-space: nowrap;
+  text-align: right;
+  min-width: 2.6rem;
+}
+
+.listEdit {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.28rem;
+}
+
+.listViewBtn,
+.listEditBtn {
+  min-width: 3.4rem;
+  min-height: 1.5rem;
+  padding: 0.1rem 0.55rem;
+}
+
+body[class*='can-hover'] .listRow:hover,
+body[class*='can-hover'] .compactRow:hover {
+  background: var(--apo-surface-raised, var(--iq-color-foreground));
+}
+
+@media screen and (max-width: 900px) {
+  .listRow {
+    grid-template-columns: 1.5rem 3.4rem minmax(0, 1fr) auto;
+  }
+
+  .listChips {
+    grid-column: 3 / -1;
+    flex-wrap: wrap;
+  }
+
+  .listRating {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 640px) {
+  .compactRow {
+    grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+  }
+
+  .compactRow .listChips {
+    grid-column: 2 / -1;
+    flex-wrap: wrap;
+  }
+
+  .compactRow .listRating {
+    display: none;
+  }
+}

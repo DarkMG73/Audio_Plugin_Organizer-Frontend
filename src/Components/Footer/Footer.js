@@ -9,7 +9,10 @@ const Footer = ({
    showVersionAlert,
    handleDesktopVersionLinkButton
 }) => {
-   const { localData, desktopVersion } = appVersions;
+   const { localData, desktopVersion, desktopVersionDownloadLink, webVersion } =
+      appVersions || {};
+   const webVersionLabel =
+      process.env.REACT_APP_VERSION || webVersion || "";
    return (
       <div className={styles["footer-container"]}>
          {" "}
@@ -45,60 +48,71 @@ const Footer = ({
                   >
                      glassinteractive.com
                   </a>
-                  {/* Version only for web version; Electron has version in About screen */}
-                  {!isDesktopApp && (
-                     <p>Web App Version {process.env.REACT_APP_VERSION}</p>
-                  )}
-                  {isDesktopApp && newVersionIsReady && showVersionAlert && (
-                     <div
-                        key="version-wrapper"
-                        className={
-                           styles["new-version-alert"] + " " + desktopVersion
-                        }
-                     >
-                        <ul
-                           className={`${styles["update-version-text-container"]} ${styles["column-two"]} `}
-                        >
-                           <ul>
-                              <h3>A New Version is Available!</h3>
-
-                              <li>
-                                 Newest version available: {desktopVersion}
-                              </li>
-
-                              <li>
-                                 <PushButton
-                                    inputOrButton="button"
-                                    id="create-entry-btn"
-                                    colorType=""
-                                    value="download-new-version"
-                                    data=""
-                                    size="large"
-                                    styles={{
-                                       margin: "1em auto",
-                                       borderRadius: 'var(--apo-radius-control)',
-                                       padding: " 0.75em 3em",
-                                       fontVariant: "small-caps",
-                                       minWidth: "min-content",
-                                       flexBasis: "40%",
-                                       flexGrow: " 1",
-                                       background:
-                                          "var(--apo-button-background-version-download)",
-                                       color: "var(--apo-button-text-version-download)"
-                                    }}
-                                    onClick={handleDesktopVersionLinkButton}
-                                 >
-                                    Click to Download the new version now!
-                                 </PushButton>
-                              </li>
-                           </ul>
-                        </ul>
-                     </div>
-                  )}
-                  {isDesktopApp && localData && (
-                     <p>Desktop App Version {localData.versionNumber}</p>
-                  )}
                </p>
+               {!isDesktopApp && webVersionLabel && (
+                  <p>Web App Version {webVersionLabel}</p>
+               )}
+               {!isDesktopApp && desktopVersionDownloadLink && (
+                  <p>
+                     Desktop app{desktopVersion ? ` ${desktopVersion}` : ""}{" "}
+                     <button
+                        type="button"
+                        onClick={handleDesktopVersionLinkButton}
+                        className={styles["footer-download-link"]}
+                     >
+                        Download
+                     </button>
+                  </p>
+               )}
+               {isDesktopApp && newVersionIsReady && showVersionAlert && (
+                  <div
+                     key="version-wrapper"
+                     className={
+                        styles["new-version-alert"] + " " + desktopVersion
+                     }
+                  >
+                     <ul
+                        className={`${styles["update-version-text-container"]} ${styles["column-two"]} `}
+                     >
+                        <ul>
+                           <h3>A New Version is Available!</h3>
+
+                           <li>
+                              Newest version available: {desktopVersion}
+                           </li>
+
+                           <li>
+                              <PushButton
+                                 inputOrButton="button"
+                                 id="create-entry-btn"
+                                 colorType=""
+                                 value="download-new-version"
+                                 data=""
+                                 size="large"
+                                 styles={{
+                                    margin: "1em auto",
+                                    borderRadius: 'var(--apo-radius-control)',
+                                    padding: " 0.75em 3em",
+                                    fontVariant: "small-caps",
+                                    minWidth: "min-content",
+                                    flexBasis: "40%",
+                                    flexGrow: " 1",
+                                    background:
+                                       "var(--apo-button-background-version-download)",
+                                    color: "var(--apo-button-text-version-download)"
+                                 }}
+                                 onClick={handleDesktopVersionLinkButton}
+                              >
+                                 Click to Download the new version now!
+                              </PushButton>
+                           </li>
+                        </ul>
+                     </ul>
+                  </div>
+               )}
+               {isDesktopApp && localData && (
+                  <p>Desktop App Version {localData.versionNumber}</p>
+               )}
             </div>
             <div
                className={`${styles["footer-column"]} ${styles["footer-col-3"]}`}

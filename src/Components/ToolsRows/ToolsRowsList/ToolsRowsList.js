@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import styles from "./ToolsRowsList.module.css";
 import ToolsRows from "../ToolsRows/ToolsRows";
@@ -7,10 +7,17 @@ import LoginStatus from "../../User/LoginStatus/LoginStatus";
 import BarLoader from "../../../UI/Loaders/BarLoader/BarLoader";
 import PluginFinder from "../../PluginFinder/PluginFinder";
 import PluginSearch from "../../PluginSearch/PluginSearch";
+import EditToolDialog from "../EditToolDialog/EditToolDialog";
+import ToolDetailDialog from "../ToolDetailDialog/ToolDetailDialog";
 import { hasActiveFilters } from "../../../Hooks/SetFilteredToolList";
 
 function ToolsRowsList(props) {
    const [toolsAreReady, setToolsAreReady] = useState(false);
+   const [displayFormat, setDisplayFormat] = useState("essentials");
+   const [openAll, setOpenAll] = useState(false);
+   const [editingTool, setEditingTool] = useState(null);
+   const [viewingTool, setViewingTool] = useState(null);
+   const [deletedToolIds, setDeletedToolIds] = useState([]);
    const {
       allTools,
       filteredToolsIds,
@@ -46,6 +53,31 @@ function ToolsRowsList(props) {
          window.scrollTo({ top: y, behavior: "smooth" });
       }
    }, [goToToolRows]);
+
+   const handleEditTool = useCallback((tool, toolId) => {
+      setViewingTool(null);
+      setEditingTool({ tool, toolId });
+   }, []);
+
+   const handleViewTool = useCallback((tool, toolId) => {
+      setEditingTool(null);
+      setViewingTool({ tool, toolId });
+   }, []);
+
+   const handleCloseEditor = useCallback(() => {
+      setEditingTool(null);
+   }, []);
+
+   const handleCloseViewer = useCallback(() => {
+      setViewingTool(null);
+   }, []);
+
+   const handleDeletedTool = useCallback((toolId) => {
+      setDeletedToolIds((ids) =>
+         ids.includes(toolId) ? ids : [...ids, toolId]
+      );
+      setEditingTool(null);
+   }, []);
    // useEffect(() => {
    //   props.setScrollToToolsRowsList(sessionResultsBox);
    // }, []);
@@ -60,6 +92,12 @@ function ToolsRowsList(props) {
       toolsToDisplay = {};
       filteredToolsIds.forEach((id) => {
          toolsToDisplay[id] = allTools[id];
+      });
+   }
+
+   if (deletedToolIds.length > 0) {
+      deletedToolIds.forEach((id) => {
+         delete toolsToDisplay[id];
       });
    }
 
@@ -112,24 +150,27 @@ function ToolsRowsList(props) {
             {!toolsAreReady && <BarLoader />}
             {toolsAreReady && !user && (
                <LoginStatus
+                  key="login-status"
                   horizontalDisplay={false}
                   showAddAToolButton={false}
-                  signUpButtonStyles={{
-                     background:
-                        "linear-gradient(var(--iq-color-accent) 37%, rgba(0, 0, 0, 1) 100%)",
-                     color: "var(--iq-color-foreground)",
-                     textShadow: "none",
-                     fontSize: "1em",
-                     borderRadius: "var(--apo-radius-control)",
-                     height: "2em",
-                     padding: "0.25em 1.25em 0.5em",
-                     lineHeight: "1em"
-                  }}
                />
             )}
          </div>
-         {toolsAreReady && <PluginSearch />}
-         {user && <PluginFinder isDesktopApp={props.isDesktopApp} />}
+         {toolsAreReady && (
+            <PluginSearch
+               displayFormat={displayFormat}
+               onDisplayFormatChange={setDisplayFormat}
+               openAll={openAll}
+               onToggleOpenAll={() => setOpenAll((value) => !value)}
+               showLayoutControls={!allTools?.error}
+            />
+         )}
+         {user && (
+            <PluginFinder
+               isDesktopApp={props.isDesktopApp}
+               desktopVersionDownloadLink={props.desktopVersionDownloadLink}
+            />
+         )}
          <div
             key={"tool-list-wrap-key"}
             className={styles["tool-list-wrap"]}
@@ -144,9 +185,32 @@ function ToolsRowsList(props) {
                   filteredToolsIds={filteredToolsIds}
                   showLoader={props.showLoader}
                   noQuestionsMessage={noQuestionsMessage}
+                  displayFormat={displayFormat}
+                  openAll={openAll}
+                  onEditTool={handleEditTool}
+                  onViewTool={handleViewTool}
+                  editingToolId={editingTool?.toolId}
                />
             )}
          </div>
+         {viewingTool && (
+            <ToolDetailDialog
+               key={`view-${viewingTool.toolId}`}
+               tool={allTools?.[viewingTool.toolId] || viewingTool.tool}
+               toolId={viewingTool.toolId}
+               onClose={handleCloseViewer}
+               onEdit={handleEditTool}
+            />
+         )}
+         {editingTool && (
+            <EditToolDialog
+               key={editingTool.toolId}
+               tool={allTools?.[editingTool.toolId] || editingTool.tool}
+               toolId={editingTool.toolId}
+               onClose={handleCloseEditor}
+               onDeleted={handleDeletedTool}
+            />
+         )}
       </div>
    );
 }

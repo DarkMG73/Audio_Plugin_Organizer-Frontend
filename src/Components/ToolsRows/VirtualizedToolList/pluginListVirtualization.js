@@ -1,21 +1,34 @@
+import { isGridLayout, normalizeDisplayFormat } from '../pluginListLayouts';
+
 export const PLUGIN_GRID_COLUMNS = 4;
-export const PLUGIN_GRID_STACK_MAX_WIDTH = 600;
+export const PLUGIN_GRID_STACK_MAX_WIDTH = 419;
+export const PLUGIN_GRID_GAP = '0.75rem';
 
 const ROW_HEIGHT_ESTIMATES = {
-  grid: { collapsed: 320, expanded: 620 },
-  lines: { collapsed: 140, expanded: 320 },
-  streamlined: { collapsed: 110, expanded: 260 },
-  minimal: { collapsed: 72, expanded: 140 },
+  essentials: { collapsed: 264, expanded: 264 },
+  full: { collapsed: 520, expanded: 520 },
+  list: { collapsed: 64, expanded: 64 },
+  compact: { collapsed: 42, expanded: 42 },
 };
 
-export function getPluginListColumnCount(viewportWidth, displayFormat) {
-  if (displayFormat !== 'grid') return 1;
-  if (!viewportWidth || viewportWidth <= PLUGIN_GRID_STACK_MAX_WIDTH) return 1;
-  return PLUGIN_GRID_COLUMNS;
+export function getPluginListColumnCount(containerWidth, displayFormat) {
+  if (!isGridLayout(displayFormat)) return 1;
+  const id = normalizeDisplayFormat(displayFormat);
+  const width = Number(containerWidth) || 0;
+  if (id === 'full') {
+    if (width >= 1000) return 3;
+    if (width >= 640) return 2;
+    return 1;
+  }
+  if (width >= 1200) return 4;
+  if (width >= 700) return 3;
+  if (width >= 420) return 2;
+  return 1;
 }
 
 export function getPluginRowEstimate(displayFormat, openAll) {
-  const pair = ROW_HEIGHT_ESTIMATES[displayFormat] || ROW_HEIGHT_ESTIMATES.grid;
+  const id = normalizeDisplayFormat(displayFormat);
+  const pair = ROW_HEIGHT_ESTIMATES[id] || ROW_HEIGHT_ESTIMATES.essentials;
   return openAll ? pair.expanded : pair.collapsed;
 }
 
@@ -36,6 +49,11 @@ export function toolRowPropsAreEqual(prevProps, nextProps) {
   return (
     prevProps.keyOne === nextProps.keyOne &&
     prevProps.openAll === nextProps.openAll &&
-    prevProps.tool === nextProps.tool
+    prevProps.tool === nextProps.tool &&
+    prevProps.isEditing === nextProps.isEditing &&
+    prevProps.onEditTool === nextProps.onEditTool &&
+    prevProps.onViewTool === nextProps.onViewTool &&
+    prevProps.displayFormat === nextProps.displayFormat &&
+    prevProps.onCardToggle === nextProps.onCardToggle
   );
 }

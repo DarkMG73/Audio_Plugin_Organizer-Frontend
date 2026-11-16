@@ -1,0 +1,1262 @@
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.1rem 1.25rem 1.25rem;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: color-mix(in srgb, var(--iq-color-foreground) 58%, #000);
+  backdrop-filter: blur(12px) saturate(1.12);
+  cursor: pointer;
+}
+
+.panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(1180px, 100%);
+  max-height: min(94vh, 1180px);
+  overflow: hidden;
+  border-radius: var(--apo-radius-lg);
+  border: var(--apo-hairline);
+  background:
+    var(--apo-sheen),
+    color-mix(in srgb, var(--iq-color-foreground) 92%, #1b2748);
+  color: var(--iq-color-background);
+  box-shadow:
+    var(--apo-boxshadow-outer),
+    0 28px 60px -24px rgba(0, 0, 0, 0.72);
+  animation: editDialogIn 160ms ease;
+  outline: none;
+}
+
+@keyframes editDialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.header {
+  display: grid;
+  grid-template-columns: 6.4rem minmax(0, 1fr) auto;
+  gap: 0.95rem 1.15rem;
+  align-items: start;
+  flex-shrink: 0;
+  z-index: 2;
+  padding: 1.05rem 1.2rem 1rem;
+  border-bottom: var(--apo-hairline);
+  background:
+    var(--apo-sheen),
+    color-mix(in srgb, var(--iq-color-foreground) 94%, #152038);
+}
+
+.photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 6.4rem;
+  height: 6.4rem;
+  padding: 0.4rem;
+  overflow: hidden;
+  border-radius: var(--apo-radius-md);
+  background:
+    var(--apo-sheen),
+    color-mix(in srgb, var(--iq-color-background) 8%, transparent);
+}
+
+.photo img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: saturate(1.06) contrast(1.04);
+}
+
+.headerCopy {
+  min-width: 0;
+  padding-top: 0.1rem;
+}
+
+.kicker {
+  margin: 0 0 0.16rem;
+  font: 600 0.88rem/1.3 var(--apo-font-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.62;
+}
+
+.title {
+  margin: 0;
+  font: 600 1.85rem/1.15 var(--apo-font-display);
+  letter-spacing: var(--iq-spacing-heading);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.55rem;
+  margin: 0.42rem 0 0;
+  font: 500 1.08rem/1.4 var(--apo-font-ui);
+  opacity: 0.92;
+}
+
+.metaMuted {
+  opacity: 0.55;
+}
+
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.58rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--iq-color-background) 12%, transparent);
+}
+
+.status-Active {
+  background: color-mix(in srgb, var(--iq-color-accent) 22%, transparent);
+}
+
+.status-Demo {
+  background: color-mix(in srgb, #e0a45a 24%, transparent);
+}
+
+.status-Disabled {
+  opacity: 0.7;
+}
+
+.status-Wanted {
+  background: color-mix(in srgb, var(--iq-color-accent-2) 22%, transparent);
+}
+
+.lede {
+  margin: 0.45rem 0 0;
+  max-width: 46ch;
+  font: 500 0.95rem/1.45 var(--apo-font-ui);
+  opacity: 0.62;
+}
+
+.headerTools {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.dirty {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  font: 600 0.78rem/1 var(--apo-font-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1b1408;
+  background:
+    var(--apo-sheen),
+    linear-gradient(180deg, #f3d089 0%, #e0a45a 100%);
+  box-shadow: 0 0 18px -8px #e0a45a;
+}
+
+.close {
+  appearance: none;
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: var(--apo-hairline);
+  border-radius: var(--apo-radius-pill);
+  background: color-mix(in srgb, var(--iq-color-foreground) 42%, #243056);
+  color: inherit;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--apo-boxshadow-small-glow-inner);
+}
+
+body[class*='can-hover'] .close:hover,
+.close:focus-visible {
+  background: var(--apo-sheen), var(--iq-color-accent);
+  color: var(--iq-color-foreground);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.body {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.95rem 1.1rem 1.6rem;
+}
+
+.loadingNote {
+  margin: 2rem auto;
+  text-align: center;
+  opacity: 0.75;
+  font-size: 1.1rem;
+}
+
+.body :global(.scroll-wrap) {
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  background: transparent;
+  color: inherit;
+  font-weight: inherit;
+}
+
+.body :global(.form-group-wrap) {
+  margin-top: 0 !important;
+}
+
+.body :global(.edit-section) :global([class*='input-container']) {
+  grid-area: auto !important;
+  grid-column: auto !important;
+  grid-row: auto !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  flex-basis: auto !important;
+  margin: 0 !important;
+  transform: none !important;
+  overflow: visible !important;
+}
+
+.body :global(.input-container) {
+  position: relative;
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0.4rem;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 !important;
+  flex-basis: auto;
+  flex-wrap: wrap;
+}
+
+.body :global(.input-container > label) {
+  position: static;
+  top: auto;
+  left: auto;
+  transform: none;
+  width: auto;
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: 600 0.82rem/1.3 var(--apo-font-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.55;
+  box-shadow: none;
+  text-align: left;
+  z-index: 1;
+}
+
+.body :global(.input-container input[type='text']),
+.body :global(.input-container input[type='url']),
+.body :global(.input-container input[type='email']),
+.body :global(.input-container input:not([type])),
+.body :global(.input-container input[list]),
+.body :global(.input-container textarea),
+.body :global(.input-container select) {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 2.7rem !important;
+  margin: 0 !important;
+  padding: 0.55rem 0.85rem !important;
+  border: 1px solid color-mix(in srgb, var(--iq-color-background) 16%, transparent) !important;
+  border-radius: var(--apo-radius-sm) !important;
+  background: color-mix(in srgb, var(--iq-color-background) 10%, transparent) !important;
+  color: inherit !important;
+  font: 500 1.12rem/1.35 var(--apo-font-ui) !important;
+  text-align: left !important;
+  box-shadow: none !important;
+  display: block !important;
+  opacity: 1 !important;
+}
+
+.body :global(.input-container textarea) {
+  min-height: 8.5rem;
+  resize: vertical;
+  padding: 0.85rem 1rem;
+  line-height: 1.55;
+}
+
+.body :global(.input-container input:focus),
+.body :global(.input-container textarea:focus),
+.body :global(.input-container select:focus) {
+  outline: none;
+  border-color: color-mix(in srgb, var(--iq-color-accent) 55%, white);
+  box-shadow: var(--apo-focus-ring);
+  background: color-mix(in srgb, var(--iq-color-background) 14%, transparent);
+}
+
+.body :global(.edit-section-identity) {
+  --apo-identity-control-height: 2.75rem;
+}
+
+.body :global(.edit-section-identity) :global(.edit-section-body) {
+  align-items: stretch;
+}
+
+.body :global(.edit-section-identity) :global(.input-container),
+.body :global(.edit-section-identity) :global([class*='FormInput_name']),
+.body :global(.edit-section-identity) :global([class*='FormInput_input-company']),
+.body :global(.edit-section-identity) :global([class*='FormInput_company']),
+.body :global(.edit-section-identity) :global([class*='FormInput_input-status']),
+.body :global(.edit-section-identity) :global([class*='FormInput_status']) {
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 0.32rem !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  color: inherit !important;
+}
+
+.body :global(.edit-section-identity) :global(.input-container) > label,
+.body :global(.edit-section-identity) :global(.input-container > label),
+.body :global(.edit-section-identity) :global([class*='FormInput_input-status']) > label,
+.body :global(.edit-section-identity) :global([class*='FormInput_status']) > label {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  display: block !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  min-height: 1.05rem !important;
+  height: auto !important;
+  flex: 0 0 auto !important;
+  flex-basis: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+  font: 600 0.78rem/1.2 var(--apo-font-label) !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  text-align: left !important;
+  opacity: 0.55 !important;
+  box-shadow: none !important;
+  z-index: auto !important;
+}
+
+.body :global(.edit-section-identity) :global(.input-container input),
+.body :global(.edit-section-identity) :global(.input-container input[type='text']),
+.body :global(.edit-section-identity) :global(.input-container input[list]),
+.body :global(.edit-section-identity) :global(.input-container select),
+.body :global(.edit-section-identity) :global(.FormInput_name input),
+.body :global(.edit-section-identity) :global(.FormInput_input-status select) {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  box-sizing: border-box !important;
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: var(--apo-identity-control-height) !important;
+  min-height: var(--apo-identity-control-height) !important;
+  max-height: var(--apo-identity-control-height) !important;
+  margin: 0 !important;
+  padding: 0 0.9rem !important;
+  border: 1px solid color-mix(in srgb, var(--iq-color-background) 16%, transparent) !important;
+  border-radius: var(--apo-radius-sm) !important;
+  background: color-mix(in srgb, var(--iq-color-background) 10%, transparent) !important;
+  background-image: none !important;
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+  font: 500 1.05rem/var(--apo-identity-control-height) var(--apo-font-ui) !important;
+  letter-spacing: 0.01em !important;
+  text-align: left !important;
+  text-indent: 0 !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+
+.body :global(.edit-section-identity) :global(.FormInput_input-status select) {
+  padding-left: 0.9rem !important;
+  padding-right: 2.1rem !important;
+  text-align: left !important;
+  text-align-last: left !important;
+  background-color: color-mix(in srgb, var(--iq-color-background) 10%, transparent) !important;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%23c5e6f2' d='M1.5 1.5h9L6 7z'/></svg>") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 0.75rem center !important;
+  background-size: 0.7rem 0.48rem !important;
+  cursor: pointer;
+}
+
+.body :global(.edit-section-identity) :global(.FormInput_input-status) > input[type='text'],
+.body :global(.edit-section-identity) :global(.FormInput_input-status input[type='text']) {
+  display: none !important;
+  position: absolute !important;
+  width: 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.body :global(.FormInput_productURL input),
+.body :global(.FormInput_productURL .label-name),
+.body :global(.FormInput_input-productURL input),
+.body :global(.FormInput_input-productURL .label-name) {
+  display: block !important;
+}
+
+.body :global(.FormInput_productURL a),
+.body :global(.FormInput_photoURL a),
+.body :global(.FormInput_input-productURL a),
+.body :global(.FormInput_input-photoURL a) {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.1rem 0 0.15rem;
+  transform: none;
+  font-size: 0.92rem;
+  letter-spacing: 0.03em;
+  color: inherit;
+  opacity: 0.78;
+  text-decoration: none;
+}
+
+body[class*='can-hover'] .body :global(.FormInput_productURL a:hover),
+body[class*='can-hover'] .body :global(.FormInput_photoURL a:hover) {
+  transform: none;
+  opacity: 1;
+  color: var(--iq-color-accent);
+}
+
+.body :global(.FormInput_photoURL > label > span),
+.body :global(.FormInput_input-photoURL > label > span) {
+  max-width: none !important;
+  overflow: visible !important;
+  display: inline !important;
+  line-height: inherit;
+}
+
+.body :global(.edit-section-links),
+.body :global(.edit-section-links .edit-section-body),
+.body :global(.FormInput_photoURL),
+.body :global(.FormInput_input-photoURL),
+.body :global(.FormInput_productURL),
+.body :global(.FormInput_input-productURL) {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.body :global(.edit-section-links),
+.body :global(.edit-section-links .edit-section-body) {
+  overflow: visible;
+}
+
+.body :global(.edit-section-links) :global([class*='image-selector-outer-container']),
+.body :global(.edit-section-links) :global([class*='image-search-wrapper']),
+.body :global(.edit-section-links) :global([class*='image-selector-container']),
+.body :global(.edit-section-links) :global([class*='photoURL-wrap']) {
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 0.55rem;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  flex-basis: auto !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.body :global(.edit-section-links) :global([class*='image-selector-outer-container']) {
+  margin: 0.15rem 0 0.2rem !important;
+}
+
+.body :global(.edit-section-links) :global([class*='image-search-wrapper']) {
+  align-items: center !important;
+  padding: 0.55rem;
+  overflow: hidden;
+  border-radius: var(--apo-radius-md);
+  background: color-mix(in srgb, var(--iq-color-background) 8%, transparent);
+}
+
+.body :global(.edit-section-links) :global([class*='image-search-wrapper']) img,
+.body :global(.edit-section-links) img {
+  display: block !important;
+  max-width: 100% !important;
+  width: auto !important;
+  height: auto !important;
+  max-height: 7.5rem !important;
+  min-height: 0 !important;
+  margin: 0 auto !important;
+  object-fit: contain;
+  background: color-mix(in srgb, var(--iq-color-background) 8%, transparent);
+  border-radius: var(--apo-radius-sm);
+}
+
+.body :global(.edit-section-links) :global([class*='image-selector-container']) {
+  overflow: visible;
+}
+
+.body :global(.edit-section-links) a,
+.body :global(.edit-section-links) button {
+  max-width: 100% !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  box-sizing: border-box !important;
+}
+
+.body :global(.edit-section-links) button,
+.body :global(.edit-section-links) :global([class*='image-selector-container'] > button),
+.body :global(.edit-section-links) :global([class*='photoURL-wrap'] button),
+.body :global(.image-selector .select-button),
+.body :global(.image-selector .cancel-button) {
+  appearance: none !important;
+  position: static !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  min-height: 2.35rem !important;
+  margin: 0 !important;
+  padding: 0.35rem 0.9rem !important;
+  border: var(--apo-hairline) !important;
+  border-radius: var(--apo-radius-pill) !important;
+  background: color-mix(in srgb, var(--iq-color-accent) 26%, transparent) !important;
+  color: inherit !important;
+  font: 600 0.88rem/1.2 var(--apo-font-label) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  cursor: pointer;
+  opacity: 1 !important;
+}
+
+body[class*='can-hover'] .body :global(.edit-section-links) :global([class*='image-selector-container'] > button:hover),
+body[class*='can-hover'] .body :global(.edit-section-links) :global([class*='photoURL-wrap'] button:hover) {
+  background: color-mix(in srgb, var(--iq-color-accent) 22%, transparent);
+}
+
+.body :global(.edit-section-links) :global([class*='photoURL-wrap']) {
+  flex-wrap: wrap !important;
+  flex-direction: row !important;
+  align-items: center !important;
+}
+
+.body :global(.edit-section-links) :global([class*='photoURL-wrap']) input {
+  flex: 1 1 12rem !important;
+  min-width: 0 !important;
+}
+
+.body :global(.edit-section-links) :global([class*='photoURL-wrap']) button {
+  width: auto !important;
+  flex: 0 0 auto;
+}
+
+.body :global(.edit-section-links) :global([class*='image-selector']:not([class*='container'])) button,
+.body :global(.image-selector .select-button),
+.body :global(.image-selector .cancel-button) {
+  width: auto !important;
+  flex: 1 1 auto;
+}
+
+.body :global(.FormInput_input-functions),
+.body :global(.FormInput_input-color),
+.body :global(.FormInput_input-precision) {
+  display: flex !important;
+  flex-flow: row wrap !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 0.4rem !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0.1rem 0 0 !important;
+  grid-template-columns: none !important;
+  grid-template-rows: none !important;
+  grid-auto-flow: unset !important;
+  grid-auto-rows: auto !important;
+}
+
+.body :global(.edit-section-functions .FormInput_input-functions > label) {
+  display: none;
+}
+
+.body :global(.FormInput_input-functions [data-group]),
+.body :global(.FormInput_input-color [data-group]),
+.body :global(.FormInput_input-precision [data-group]),
+.body :global(.FormInput_input-functions [class*='input-wrap']),
+.body :global(.FormInput_input-color [class*='input-wrap']),
+.body :global(.FormInput_input-precision [class*='input-wrap']) {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  min-height: 2.2rem !important;
+  height: auto !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0.22rem 0.78rem !important;
+  overflow: hidden !important;
+  border-radius: 999px !important;
+  font-size: 0.98rem !important;
+  line-height: 1.3 !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em;
+  opacity: 0.88;
+  box-shadow: none !important;
+  transform: none !important;
+  cursor: pointer;
+}
+
+.body :global(.FormInput_input-functions [data-group^='SPACER']),
+.body :global(.FormInput_input-color [data-group^='SPACER']),
+.body :global(.FormInput_input-precision [data-group^='SPACER']) {
+  flex: 1 0 100% !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  justify-content: flex-start !important;
+  min-height: auto !important;
+  height: auto !important;
+  margin: 0.45rem 0 0.05rem !important;
+  padding: 0.2rem 0.1rem 0.05rem !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: inherit !important;
+  opacity: 0.62 !important;
+  pointer-events: none !important;
+  box-shadow: none !important;
+  font: 600 0.78rem/1.3 var(--apo-font-label) !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+}
+
+.body :global(.FormInput_input-functions [data-group^='SPACER']:first-of-type),
+.body :global(.FormInput_input-color [data-group^='SPACER']:first-of-type) {
+  margin-top: 0;
+}
+
+.body :global(.FormInput_input-functions [data-group^='SPACER'] input),
+.body :global(.FormInput_input-color [data-group^='SPACER'] input),
+.body :global(.FormInput_input-precision [data-group^='SPACER'] input) {
+  display: none !important;
+}
+
+.body :global(.FormInput_input-functions input[type='checkbox']),
+.body :global(.FormInput_input-color input[type='checkbox']),
+.body :global(.FormInput_input-precision input[type='checkbox']) {
+  position: absolute !important;
+  inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: inherit !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+.body :global(.FormInput_input-functions input[type='checkbox']:after),
+.body :global(.FormInput_input-color input[type='checkbox']:after),
+.body :global(.FormInput_input-precision input[type='checkbox']:after),
+.body :global(.FormInput_input-functions input[type='checkbox']:checked:after),
+.body :global(.FormInput_input-color input[type='checkbox']:checked:after),
+.body :global(.FormInput_input-precision input[type='checkbox']:checked:after) {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+
+.body :global(.FormInput_input-functions input[type='checkbox'] + label),
+.body :global(.FormInput_input-color input[type='checkbox'] + label),
+.body :global(.FormInput_input-precision input[type='checkbox'] + label) {
+  position: relative !important;
+  z-index: 1;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 0.98rem !important;
+  line-height: 1.3 !important;
+  font-weight: 650 !important;
+  letter-spacing: 0.01em;
+  text-transform: none !important;
+  text-align: center !important;
+  pointer-events: none;
+  opacity: 0.92;
+  color: inherit !important;
+  text-shadow: none !important;
+}
+
+.body :global(.FormInput_input-functions [data-group]:has(input:checked)),
+.body :global(.FormInput_input-color [data-group]:has(input:checked)),
+.body :global(.FormInput_input-precision [data-group]:has(input:checked)) {
+  opacity: 1;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--iq-color-background) 38%, transparent),
+    0 0 18px -8px var(--iq-color-accent);
+  transform: none;
+  z-index: 1;
+}
+
+.body :global(.FormInput_input-functions input[type='checkbox']:checked + label),
+.body :global(.FormInput_input-color input[type='checkbox']:checked + label),
+.body :global(.FormInput_input-precision input[type='checkbox']:checked + label) {
+  opacity: 1;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--iq-color-accent) 55%, transparent);
+}
+
+.body :global(.FormInput_input-color [data-group]:has(input[type='checkbox'])) {
+  min-width: 7.5rem;
+  flex-grow: 0;
+  border-radius: 999px;
+}
+
+.body :global(.FormInput_input-functions > input[type='text']),
+.body :global(.FormInput_input-color > input[type='text']),
+.body :global(.FormInput_input-precision > input[type='text']) {
+  flex: 1 0 100%;
+  margin-top: 0.35rem;
+  min-height: 2.45rem;
+  font-size: 0.98rem;
+}
+
+.body :global([data-group*='user-added-functions-container']),
+.body :global([data-group*='user-added-color-container']),
+.body :global([data-group*='user-added-precision-container']) {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  min-height: 0;
+  height: auto;
+  margin-top: 0.2rem;
+  padding: 0.35rem 0 0;
+}
+
+.body :global(.FormInput_input-rating),
+.body :global(.FormInput_input-favorite),
+.body :global(.FormInput_input-oversampling) {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.4rem;
+  padding: 0.7rem 0.9rem 0.8rem !important;
+  overflow: visible !important;
+  box-sizing: border-box;
+  background: transparent !important;
+}
+
+.body :global(.edit-section-studio) input[type='radio'] {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  opacity: 0 !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.body :global(.FormInput_input-rating > label),
+.body :global(.FormInput_input-favorite > label),
+.body :global(.FormInput_input-oversampling > label) {
+  flex: 1 0 100%;
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  transform: none !important;
+  margin: 0 0 0.15rem !important;
+  padding: 0.15rem 0.35rem 0.35rem !important;
+  max-width: 100% !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  box-sizing: border-box;
+}
+
+.body :global(.FormInput_input-rating [class*='input-wrap']),
+.body :global(.FormInput_input-favorite [class*='input-wrap']),
+.body :global(.FormInput_input-oversampling [class*='input-wrap']) {
+  position: relative !important;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-width: 2.7rem !important;
+  max-width: none !important;
+  min-height: 2.45rem !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0.35rem 1rem !important;
+  overflow: hidden !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--iq-color-background) 10%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--iq-color-background) 14%, transparent) !important;
+  font-size: 1.05rem !important;
+  font-weight: 650 !important;
+  color: inherit !important;
+  cursor: pointer;
+}
+
+.body :global(.FormInput_input-rating [class*='input-wrap']:has(input:checked)),
+.body :global(.FormInput_input-favorite [class*='input-wrap']:has(input:checked)),
+.body :global(.FormInput_input-oversampling [class*='input-wrap']:has(input:checked)) {
+  background:
+    var(--apo-sheen),
+    color-mix(in srgb, var(--iq-color-accent) 28%, transparent);
+  border-color: color-mix(in srgb, var(--iq-color-accent) 50%, white);
+  box-shadow: 0 0 16px -8px var(--iq-color-accent);
+}
+
+.body :global(.FormInput_input-rating input[type='radio']),
+.body :global(.FormInput_input-favorite input[type='radio']),
+.body :global(.FormInput_input-oversampling input[type='radio']) {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.body :global(.FormInput_input-rating input[type='radio'] + label),
+.body :global(.FormInput_input-favorite input[type='radio'] + label),
+.body :global(.FormInput_input-oversampling input[type='radio'] + label) {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0.1rem 0.15rem;
+  font-size: 1.05rem;
+  pointer-events: none;
+  box-shadow: none;
+}
+
+.body :global(.FormInput_input-rating [class*='input-wrap']) {
+  min-width: 2.55rem;
+  padding: 0.35rem 0.85rem;
+  font-size: 1.2rem;
+  color: #e0a45a;
+}
+
+.body :global(.FormInput_notes textarea),
+.body :global(.edit-section-notes textarea) {
+  min-height: 9.5rem !important;
+  height: 9.5rem !important;
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  color: inherit !important;
+}
+
+.body :global(.edit-section-notes .input-container > label) {
+  display: none;
+}
+
+.body :global(.required-input) {
+  border-width: 1px !important;
+}
+
+.body :global(.required-input-error) {
+  border: 1px solid var(--iq-color-accent-2) !important;
+}
+
+.body :global(.edit-section-character .FormInput_input-color),
+.body :global(.edit-section-character .FormInput_input-precision) {
+  height: 100%;
+  padding: 0.7rem 0.75rem 0.85rem !important;
+  border-radius: var(--apo-radius-sm);
+  background: color-mix(in srgb, var(--iq-color-background) 6%, transparent);
+}
+
+.body :global(.edit-section-character .FormInput_input-color) {
+  background: color-mix(in srgb, #e0a45a 14%, transparent);
+}
+
+.body :global(.edit-section-character .FormInput_input-precision) {
+  background: color-mix(in srgb, #6ec8ff 16%, transparent) !important;
+  color: inherit !important;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  z-index: 2;
+  padding: 0.8rem 1.1rem 0.95rem;
+  border-top: var(--apo-hairline);
+  background:
+    var(--apo-sheen),
+    color-mix(in srgb, var(--iq-color-foreground) 96%, #10182c);
+}
+
+.saveHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  margin: 0 auto 0 0.4rem;
+  font: 500 0.82rem/1 var(--apo-font-label);
+  letter-spacing: 0.04em;
+  opacity: 0.52;
+}
+
+.saveHint kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  min-height: 1.35rem;
+  padding: 0 0.28rem;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--iq-color-background) 18%, transparent);
+  background: color-mix(in srgb, var(--iq-color-background) 8%, transparent);
+  font: 600 0.78rem/1 var(--apo-font-ui);
+}
+
+.footerActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  margin-left: auto;
+}
+
+.deleteBtn,
+.ghostBtn,
+.saveBtn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.45rem;
+  padding: 0.35rem 1.15rem;
+  border-radius: var(--apo-radius-pill);
+  font: 600 0.95rem/1.2 var(--apo-font-label);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.deleteBtn {
+  border: 0;
+  background: transparent;
+  color: color-mix(in srgb, var(--iq-color-alert-red) 82%, white);
+  opacity: 0.82;
+  padding-left: 0.35rem;
+  padding-right: 0.55rem;
+}
+
+body[class*='can-hover'] .deleteBtn:hover,
+.deleteBtn:focus-visible {
+  opacity: 1;
+  background: color-mix(in srgb, var(--iq-color-alert-red) 16%, transparent);
+}
+
+.ghostBtn {
+  border: var(--apo-hairline);
+  background: transparent;
+  color: inherit;
+  opacity: 0.88;
+}
+
+body[class*='can-hover'] .ghostBtn:hover,
+.ghostBtn:focus-visible {
+  opacity: 1;
+  background: color-mix(in srgb, var(--iq-color-background) 10%, transparent);
+}
+
+.saveBtn {
+  border: 1px solid color-mix(in srgb, var(--iq-color-accent) 55%, white);
+  background:
+    var(--apo-sheen),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--iq-color-accent) 82%, white) 0%,
+      var(--iq-color-accent) 100%
+    );
+  color: var(--iq-color-foreground);
+  opacity: 0.72;
+}
+
+.saveReady {
+  opacity: 1;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 8px 22px -10px rgba(var(--iq-color-accent-RGB), 0.7);
+}
+
+.saveBtn:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.close:focus-visible,
+.deleteBtn:focus-visible,
+.ghostBtn:focus-visible,
+.saveBtn:focus-visible {
+  outline: none;
+  box-shadow: var(--apo-focus-ring);
+}
+
+.loginPanel {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  background: color-mix(in srgb, var(--iq-color-foreground) 88%, transparent);
+}
+
+.body :global(.edit-section-functions) :global([data-group^='SPACER']),
+.body :global(.edit-section-functions) :global([data-group^='SPACER'] *) {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  text-shadow: none !important;
+  filter: none !important;
+  min-width: 0 !important;
+}
+
+.body :global(.FormInput_input-precision [class*='input-wrap']) {
+  background: color-mix(in srgb, #6ec8ff 22%, transparent) !important;
+  min-width: 7.5rem !important;
+}
+
+.body :global(.FormInput_input-precision [class*='input-wrap']:has(input:checked)) {
+  background: color-mix(in srgb, #6ec8ff 42%, transparent) !important;
+}
+
+.body :global(.edit-section-identity) :global(.FormInput_input-status) :global(select) {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  height: var(--apo-identity-control-height) !important;
+  min-height: var(--apo-identity-control-height) !important;
+  max-height: var(--apo-identity-control-height) !important;
+  padding-left: 0.9rem !important;
+  padding-right: 2.1rem !important;
+  background-color: color-mix(in srgb, var(--iq-color-background) 10%, transparent) !important;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%23c5e6f2' d='M1.5 1.5h9L6 7z'/></svg>") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 0.75rem center !important;
+  background-size: 0.7rem 0.48rem !important;
+  color: inherit !important;
+  font-size: 1.05rem !important;
+  text-align: left !important;
+  text-align-last: left !important;
+}
+
+.body :global(input[type='url']),
+.body :global(.FormInput_productURL input),
+.body :global(.FormInput_input-productURL input),
+.body :global(.FormInput_photoURL input[type='url']),
+.body :global(.FormInput_input-photoURL input[type='url']) {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  min-height: 2.7rem !important;
+  height: 2.7rem !important;
+  width: 100% !important;
+  color: inherit !important;
+}
+
+.body :global(.FormInput_productURL a),
+.body :global(.FormInput_photoURL a) {
+  text-transform: none !important;
+  letter-spacing: 0.02em !important;
+}
+
+.body :global(.image-selector-container > button),
+.body :global(.photoURL-wrap button) {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: inherit !important;
+}
+
+.body :global(.edit-section-functions) :global([data-group^='SPACER']):before,
+.body :global(.edit-section-functions) :global([data-group^='SPACER']):after,
+.body :global(.edit-section-functions) :global([data-group^='SPACER'] *):before,
+.body :global(.edit-section-functions) :global([data-group^='SPACER'] *):after {
+  content: none !important;
+  display: none !important;
+  box-shadow: none !important;
+}
+
+@media screen and (max-width: 860px) {
+  .header {
+    grid-template-columns: 4.8rem minmax(0, 1fr) auto;
+  }
+
+  .photo {
+    width: 4.8rem;
+    height: 4.8rem;
+  }
+
+  .title {
+    font-size: 1.45rem;
+  }
+
+  .lede {
+    display: none;
+  }
+
+  .body :global(.edit-section-links) :global([class*='image-selector-outer-container']) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media screen and (max-width: 720px) {
+  .root {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .panel {
+    width: 100%;
+    max-height: 100%;
+    border-radius: 0;
+  }
+
+  .header {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .photo {
+    display: none;
+  }
+
+  .footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .saveHint {
+    display: none;
+  }
+
+  .footerActions {
+    margin-left: 0;
+    justify-content: stretch;
+  }
+
+  .footerActions .ghostBtn,
+  .footerActions .saveBtn,
+  .deleteBtn {
+    flex: 1 1 auto;
+  }
+}
+
+.body :global(.edit-section-links),
+.body :global(.edit-section-links .edit-section-body) {
+  overflow: hidden;
+}
+
+.body :global(.edit-section-links) :global([class*='FormInput_photoURL']),
+.body :global(.edit-section-links) :global([class*='FormInput_input-photoURL']),
+.body :global(.edit-section-links) :global([class*='FormInput_productURL']),
+.body :global(.edit-section-links) :global([class*='FormInput_input-productURL']) {
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}

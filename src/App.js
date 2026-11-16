@@ -53,7 +53,7 @@ const PluginOrganizerApp = () => {
    ////////////////////////////////////////
    /// FUNCTIONALITY
    ////////////////////////////////////////
-   // eslint-disable-next-line @typescript-eslint/no-shadow
+   // eslint-disable-next-line no-shadow
    const runGatherToolData = (user) => {
       makeLoadingRequest();
       GatherToolData(user)
@@ -206,32 +206,12 @@ const PluginOrganizerApp = () => {
    // );
 
    useEffect(() => {
-      if (isDesktopApp)
-         getAppVersions()
-            .then((data) => {
-               setAppVersions(data);
-            })
-            .catch((e) => {
-               console.log("ERROR --->", e);
-            });
-      if (!isDesktopApp)
-         setAppVersions({
-            _id: "",
-            desktopVersion: "0",
-            desktopVersionReleaseDate: "1/18/2025 13:10",
-            desktopVersionMsg: "",
-            webVersion: "0",
-            webVersionReleaseDate: "1/30/2025",
-            webVersionMsg: "0.",
-            updatedAt: "2025-01-22T23:59:39.751Z",
-            desktopVersionDownloadLink:
-               "https://www.glassinteractive.com/download-the-audio-plugin-organizer",
-            localData: {
-               versionNumber: "0",
-               versionName: "",
-               copyrightDate: "2025",
-               appName: "r"
-            }
+      getAppVersions()
+         .then((data) => {
+            setAppVersions(data);
+         })
+         .catch((e) => {
+            console.log("ERROR --->", e);
          });
    }, [isDesktopApp]);
 

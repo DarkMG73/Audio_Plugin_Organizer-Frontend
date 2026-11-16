@@ -1,4 +1,5 @@
 import { useState, useEffect, Fragment } from "react";
+import { createPortal } from "react-dom";
 import Measure from "react-measure";
 import { useSelector, useDispatch } from "react-redux";
 import styles from "./Header.module.css";
@@ -66,7 +67,7 @@ const Header = () => {
       const init = {
          top: 0,
          right: 0,
-         bottom: 0,
+         bottom: 43,
          left: 0,
          width: 0,
          height: 43
@@ -79,10 +80,20 @@ const Header = () => {
       if (
          navbarHeight &&
          Object.hasOwn(navbarHeight, "bottom") &&
-         navbarHeight.bottom <= 100
+         navbarHeight.bottom >= 0 &&
+         navbarHeight.bottom <= 200
       )
          dispatch(headerDimensionsActions.updateHeaderDimensions(navbarHeight));
    }, [navbarHeight]);
+
+   useEffect(() => {
+      if (!loginSlidePanelOpen) return undefined;
+      const onKeyDown = (event) => {
+         if (event.key === "Escape") closeLoginSlidePanel(false);
+      };
+      window.addEventListener("keydown", onKeyDown);
+      return () => window.removeEventListener("keydown", onKeyDown);
+   }, [loginSlidePanelOpen]);
 
    ////////////////////////////////////////
    /// OUTPUT
@@ -198,32 +209,55 @@ const Header = () => {
                            )}
                         </div>
                      )}
-                     {loginSlidePanelOpen && (
-                        <div className={`${styles["login-slide-panel"]} `}>
-                           <LoginStatus
-                              horizontalDisplay={false}
-                              showLoginForm={!showSignUpInLoginSlide}
-                              showSignupForm={showSignUpInLoginSlide}
-                              callback={closeLoginSlidePanel}
-                           />
+                     {loginSlidePanelOpen &&
+                        createPortal(
                            <div
-                              className={`${styles["login-slide-panel-close-wrap"]} `}
+                              className={styles["login-slide-panel"]}
+                              role="dialog"
+                              aria-modal="true"
+                              aria-label={
+                                 showSignUpInLoginSlide
+                                    ? "Create an account"
+                                    : "Log in"
+                              }
                            >
-                              <PushButton
-                                 inputOrButton="button"
-                                 id="create-entry-btn"
-                                 colorType="secondary"
-                                 value="close"
-                                 data=""
-                                 size="small"
-                                 onClick={loginSlidePanelToggleButtonHandler}
-                                 styles={{ margin: "0 auto" }}
-                              >
-                                 <span>Cancel</span>
-                              </PushButton>
-                           </div>
-                        </div>
-                     )}
+                              <button
+                                 type="button"
+                                 className={styles["login-slide-backdrop"]}
+                                 aria-label="Close login"
+                                 onClick={() => closeLoginSlidePanel(false)}
+                              />
+                              <div className={styles["login-slide-card"]}>
+                                 <LoginStatus
+                                    horizontalDisplay={false}
+                                    showLoginForm={!showSignUpInLoginSlide}
+                                    showSignupForm={showSignUpInLoginSlide}
+                                    callback={closeLoginSlidePanel}
+                                 />
+                                 <div
+                                    className={
+                                       styles["login-slide-panel-close-wrap"]
+                                    }
+                                 >
+                                    <PushButton
+                                       inputOrButton="button"
+                                       id="create-entry-btn"
+                                       colorType="secondary"
+                                       value="close"
+                                       data=""
+                                       size="small"
+                                       onClick={
+                                          loginSlidePanelToggleButtonHandler
+                                       }
+                                       styles={{ margin: "0 auto" }}
+                                    >
+                                       <span>Cancel</span>
+                                    </PushButton>
+                                 </div>
+                              </div>
+                           </div>,
+                           document.body
+                        )}
                      <div className={`${styles["theme-selector-wrap"]}`}>
                         <AppThemeSwitcher />
                      </div>
