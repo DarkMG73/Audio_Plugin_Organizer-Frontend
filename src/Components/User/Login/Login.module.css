@@ -66,6 +66,17 @@
   box-shadow: var(--apo-boxshadow-small-glow-inner);
 }
 
+.back-btn {
+  gap: 0.35rem;
+  padding-left: 0.7rem;
+}
+
+.back-icon {
+  width: 0.85em;
+  height: 0.85em;
+  flex: 0 0 auto;
+}
+
 .form {
   display: flex;
   flex-direction: column;
@@ -180,6 +191,12 @@ body[class*='can-hover'] .submit:hover {
   box-shadow: var(--apo-glow-soft);
 }
 
+.submit:disabled {
+  opacity: 0.65;
+  cursor: default;
+  transform: none;
+}
+
 .error {
   display: flex;
   align-items: flex-start;
@@ -194,6 +211,21 @@ body[class*='can-hover'] .submit:hover {
 .error p {
   margin: 0;
   white-space: pre-wrap;
+  font: 500 0.82rem/1.4 var(--apo-font-ui);
+}
+
+.help {
+  margin: 0;
+  font: 500 0.82rem/1.4 var(--apo-font-ui);
+  opacity: 0.78;
+}
+
+.notice {
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--apo-radius-sm);
+  border: 1px solid color-mix(in srgb, var(--iq-color-accent) 42%, transparent);
+  background: color-mix(in srgb, var(--iq-color-accent) 14%, transparent);
   font: 500 0.82rem/1.4 var(--apo-font-ui);
 }
 

@@ -388,6 +388,19 @@ export async function sign_inAUser(token) {
    return output;
 }
 
+export async function requestPasswordReset(email) {
+   const output = await axios
+      .post(`/api/users/auth/forgot_password`, { email })
+      .then((res) => {
+         return res;
+      })
+      .catch((error) => {
+         return error && error.response ? error.response : { status: 0 };
+      });
+
+   return output;
+}
+
 export async function getUserUserByToken(token) {
    const output = await axios
       .get(`/api/users/auth/get_user_by_token/`, {

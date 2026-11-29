@@ -1,10 +1,11 @@
 import styles from './Login.module.css';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   sign_inAUser,
   setUserCookie,
   addToUserNameMemory,
+  requestPasswordReset,
 } from '../../../storage/userDB';
 import { authActions } from '../../../store/authSlice';
 import GatherToolData from '../../../Hooks/GatherToolData';
@@ -13,54 +14,22 @@ import { loadingRequestsActions } from '../../../store/loadingRequestsSlice';
 
 const Login = (props) => {
   const { appUserNameMemory } = useSelector((state) => state.toolsData);
+  const rememberedEmails = Array.isArray(appUserNameMemory)
+    ? appUserNameMemory.filter(Boolean)
+    : [];
   const [user, setUser] = useState({
-    // First email is populated in rendered input, so must be pre-filled in user
-    email: appUserNameMemory.length > 0 ? appUserNameMemory[0] : '',
+    email: rememberedEmails[0] || '',
     password: '',
   });
   const callback = props.callback;
   const [loginError, seLoginError] = useState(false);
   const [showLoginError, setShowLoginError] = useState(true);
-  const [showChangePasswordHTML, setShowChangePasswordHTML] = useState(false);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [resetEmail, setResetEmail] = useState(rememberedEmails[0] || '');
+  const [resetSending, setResetSending] = useState(false);
+  const [resetNotice, setResetNotice] = useState('');
   const dispatch = useDispatch();
   const horizontalDisplay = props.horizontalDisplay ? 'horizontal-display' : '';
-  const [serverActiveError, setServerActiveError] = useState(false);
-
-  let forgotPasswordURL =
-    'https://api-organizer.glassinteractive.com/api/users/auth/forgot_password?';
-  // if (process.env.NODE_ENV === 'development')
-  //   forgotPasswordURL = 'http://localhost:8000/api/users/auth/forgot_password?';
-
-  // This is kept for reference, but the URL encoded version is used.
-  let forgotPWPlaceholder = (
-    <div
-      style="font: normal 500 12px Kodchasan, sans-serif;
-    background: #287094;
-    color: hsl(60deg 6% 93%);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100%;
-    margin: 0;
-    max-height: 100%;
-    text-align: center;
-    min-width: 100%;
-    position: absolute;
-    top: 0;
-    left: 0;
-    max-width: 100%;
-    max-height: 100%;"
-    >
-      <h3 style="margin: 1% 5%;">
-        It looks like there is a server issue. Please try again shortly. If the
-        problem continues, please contact the site administrator. 😢
-      </h3>
-    </div>
-  );
-  // forgotPWPlaceholder has been URL encoded
-  // below via https://www.urlencoder.org/.
-  forgotPWPlaceholder =
-    'data:text/html;charset=utf-8,%20%20%20%20%3Cdiv%0A%20%20%20%20%20%20style%3D%22font%3A%20normal%20500%2012px%20Kodchasan%2C%20sans-serif%3B%0A%20%20%20%20background%3A%20%23287094%3B%0A%20%20%20%20color%3A%20hsl%2860deg%206%25%2093%25%29%3B%0A%20%20%20%20display%3A%20flex%3B%0A%20%20%20%20justify-content%3A%20center%3B%0A%20%20%20%20align-items%3A%20center%3B%0A%20%20%20%20min-height%3A%20100%25%3B%0A%20%20%20%20margin%3A%200%3B%0A%20%20%20%20max-height%3A%20100%25%3B%0A%20%20%20%20text-align%3A%20center%3B%0A%20%20%20%20min-width%3A%20100%25%3B%0A%20%20%20%20position%3A%20absolute%3B%0A%20%20%20%20top%3A%200%3B%0A%20%20%20%20left%3A%200%3B%0A%20%20%20%20max-width%3A%20100%25%3B%0A%20%20%20%20max-height%3A%20100%25%3B%22%0A%20%20%20%20%3E%0A%20%20%20%20%20%20%3Ch3%20style%3D%22margin%3A%201%25%205%25%3B%22%3E%0A%20%20%20%20%20%20%20%20It%20looks%20like%20there%20is%20a%20server%20issue.%20Please%20try%20again%20shortly.%20If%20the%0A%20%20%20%20%20%20%20%20problem%20continues%2C%20please%20contact%20the%20site%20administrator.%20%F0%9F%98%A2%0A%20%20%20%20%20%20%3C%2Fh3%3E%0A%20%20%20%20%3C%2Fdiv%3E';
 
   const makeLoadingRequest = function () {
     return dispatch(loadingRequestsActions.addToLoadRequest());
@@ -121,30 +90,45 @@ const Login = (props) => {
 
   const requestNewPasswordButtonHandler = (e) => {
     e.preventDefault();
-    window.open(
-      forgotPasswordURL,
-      'targetWindow',
-      'toolbar=yes,scrollbars=yes,resizable=yes,top=500,left=500,width=400,height=400',
-    );
-    // const myRequest = new Request(forgotPasswordURL);
+    setResetEmail(user.email || '');
+    setResetNotice('');
+    setShowForgotPassword(true);
+  };
 
-    // fetch(myRequest)
-    //   .then(function (response) {
-    //     console.log(response.status); // returns 200
-    //     setServerActiveError(false);
-    //   })
-    //   .catch(function (error) {
-    //     console.log(
-    //       "%c --> %cline:99%cerror",
-    //       "color:#fff;background:#ee6f57;padding:3px;border-radius:2px",
-    //       "color:#fff;background:#1f3c88;padding:3px;border-radius:2px",
-    //       "color:#fff;background:rgb(34, 8, 7);padding:3px;border-radius:2px",
-    //       error
-    //     );
-    //     setServerActiveError(true);
-    //   });
+  const closeForgotPassword = () => {
+    setShowForgotPassword(false);
+    setResetSending(false);
+    setResetNotice('');
+  };
 
-    // setShowChangePasswordHTML(!showChangePasswordHTML);
+  const submitForgotPassword = (e) => {
+    e.preventDefault();
+    const email = String(resetEmail || '').trim();
+    if (!email) {
+      setResetNotice('Enter the email address for your account.');
+      return;
+    }
+    setResetSending(true);
+    requestPasswordReset(email)
+      .then((res) => {
+        if (res && res.status >= 200 && res.status < 400) {
+          setResetNotice(
+            'If that email is registered, a reset link was sent. Check your inbox and spam folder.',
+          );
+          return;
+        }
+        setResetNotice(
+          'Could not reach the server. Check your connection and try again.',
+        );
+      })
+      .catch(() => {
+        setResetNotice(
+          'Could not reach the server. Check your connection and try again.',
+        );
+      })
+      .finally(() => {
+        setResetSending(false);
+      });
   };
 
   //Login function
@@ -262,28 +246,89 @@ const Login = (props) => {
 
   if (loginError) console.log('loginError', loginError);
 
-  const rememberedEmails = Array.isArray(appUserNameMemory)
-    ? appUserNameMemory.filter(Boolean)
-    : [];
-
   return (
     <div
       className={styles['login-container'] + ' ' + styles[horizontalDisplay]}
     >
       <header className={styles['header']}>
-        <h3 className={styles['title']}>Log in</h3>
-        <p className={styles['switch']}>
-          New here?
-          <button
-            type="button"
-            className={styles['switch-btn']}
-            onClick={props.toggleSignupLoginButtonHandler}
-          >
-            Create an account
-          </button>
-        </p>
+        <h3 className={styles['title']}>
+          {showForgotPassword ? 'Reset password' : 'Log in'}
+        </h3>
+        {showForgotPassword ? (
+          <p className={styles['switch']}>
+            <button
+              type="button"
+              className={styles['switch-btn'] + ' ' + styles['back-btn']}
+              onClick={closeForgotPassword}
+            >
+              <svg
+                className={styles['back-icon']}
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M10.2 2.4 4.6 8l5.6 5.6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              Back to log in
+            </button>
+          </p>
+        ) : (
+          <p className={styles['switch']}>
+            New here?
+            <button
+              type="button"
+              className={styles['switch-btn']}
+              onClick={props.toggleSignupLoginButtonHandler}
+            >
+              Create an account
+            </button>
+          </p>
+        )}
       </header>
 
+      {showForgotPassword ? (
+        <form
+          className={styles['form']}
+          onSubmit={submitForgotPassword}
+          noValidate
+        >
+          <p className={styles['help']}>
+            Enter the email address for your account. If it is registered, we
+            will send a reset link.
+          </p>
+          <label className={styles['field']}>
+            <span className={styles['label']}>Email</span>
+            <input
+              type="email"
+              name="resetEmail"
+              value={resetEmail}
+              onChange={(e) => setResetEmail(e.target.value)}
+              autoComplete="username"
+              placeholder="you@studio.com"
+              required
+            />
+          </label>
+          {resetNotice && (
+            <p className={styles['notice']} role="status">
+              {resetNotice}
+            </p>
+          )}
+          <button
+            type="submit"
+            className={styles['submit']}
+            disabled={resetSending}
+          >
+            {resetSending ? 'Sending…' : 'Send reset link'}
+          </button>
+        </form>
+      ) : (
       <form className={styles['form']} onSubmit={submitLogin} noValidate>
         <label className={styles['field']}>
           <span className={styles['label']}>Email</span>
@@ -345,6 +390,7 @@ const Login = (props) => {
           Log in
         </button>
       </form>
+      )}
     </div>
   );
 };
