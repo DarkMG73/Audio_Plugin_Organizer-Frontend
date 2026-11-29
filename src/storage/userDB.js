@@ -1,7 +1,17 @@
 import axios from "axios";
-import Storage, { StorageForSession } from "../storage/storage";
+import Storage from "../storage/storage";
+import {
+   clearLegacyJwtStorage,
+   clearMemoryBearer,
+   publicUserFromAuthPayload,
+   setMemoryBearer
+} from "./sessionAuth";
 
 axios.defaults.withCredentials = true;
+
+function isElectronRenderer() {
+   return typeof window !== "undefined" && window.electron;
+}
 
 export async function registerAUser(user) {
    const output = await axios
@@ -282,18 +292,15 @@ export async function updateMissingIgnoredPlugins(user, dataArray) {
 }
 
 export async function setUserCookie(user) {
-   // SessionStorage used while hosting API on Heroku
-   const output = new Promise((resolve) => {
-      const cookie = StorageForSession("ADD", user, "giProductionTool");
-      let status = 400;
-      if (cookie) status = 202;
-
-      resolve({
-         data: {
-            cookie
-         },
-         status
-      });
+   clearLegacyJwtStorage();
+   if (isElectronRenderer() && user && user.token) {
+      setMemoryBearer(user.token);
+   } else {
+      clearMemoryBearer();
+   }
+   const output = Promise.resolve({
+      data: { cookie: null, user: publicUserFromAuthPayload(user) },
+      status: 202
    });
 
    // const output = await axios
@@ -312,61 +319,46 @@ export async function setUserCookie(user) {
 }
 
 export async function deleteUserCookie() {
-   const output = new Promise((resolve) => {
-      const cookie = StorageForSession("DELETE", {}, "giProductionTool");
-      let status = 400;
-      if (cookie) status = 202;
-
-      resolve({
-         data: {
-            cookie
-         },
-         status
-      });
-   });
-
-   // const output = await axios
-   //   .get(`/api/users/auth/deleteCookie`, { withCredentials: true })
-   //   .then((res) => {
-   //     return res;
-   //   })
-   //   .catch((err) => {
-   //     console.log("err", err);
-   //     console.log("errors", err.response.data.message);
-   //     return err.response;
-   //   });
-
-   return output;
+   clearMemoryBearer();
+   clearLegacyJwtStorage();
+   try {
+      const res = await axios.post(
+         `/api/users/auth/logout`,
+         {},
+         { withCredentials: true }
+      );
+      return res;
+   } catch (err) {
+      try {
+         return await axios.get(`/api/users/auth/deleteCookie`, {
+            withCredentials: true
+         });
+      } catch (fallbackErr) {
+         return fallbackErr && fallbackErr.response
+            ? fallbackErr.response
+            : { status: 0 };
+      }
+   }
 }
 
 export async function getUserCookie() {
-   // SessionStorage used while hosting API on Heroku
-   const output = new Promise((resolve) => {
-      const cookie = StorageForSession("GET", {}, "giProductionTool");
-
-      let status = 400;
-      if (cookie) status = 202;
-
-      resolve({
-         data: {
-            cookie
-         },
-         status
+   clearLegacyJwtStorage();
+   try {
+      const res = await axios.get(`/api/users/auth/get_user_by_token/`, {
+         withCredentials: true
       });
-   });
-
-   // const output = await axios
-   //   .get(`/api/users/auth/getCookie`, { withCredentials: true })
-   //   .then((res) => {
-   //     return res;
-   //   })
-   //   .catch((err) => {
-   //     console.log("err", err);
-   //     console.log("errors", err.response.data.message);
-   //     return err.response;
-   //   });
-
-   return output;
+      return {
+         status: res.status,
+         data: {
+            cookie: null,
+            user: publicUserFromAuthPayload(res.data)
+         }
+      };
+   } catch (err) {
+      return err && err.response
+         ? { status: err.response.status, data: { cookie: null, user: null } }
+         : { status: 401, data: { cookie: null, user: null } };
+   }
 }
 
 export async function sign_inAUser(token) {
@@ -402,30 +394,34 @@ export async function requestPasswordReset(email) {
 }
 
 export async function getUserUserByToken(token) {
+   const headers = {};
+   if (token) {
+      headers.Authorization = "JWT " + token;
+   }
    const output = await axios
       .get(`/api/users/auth/get_user_by_token/`, {
-         headers: {
-            Authorization: "JWT " + token,
-            "Content-Type": "application/x-www-form-urlencoded"
-         }
+         headers,
+         withCredentials: true
       })
       .then((res) => {
-         return res.data;
+         return publicUserFromAuthPayload(res.data);
       })
       .catch((err) => {
          console.log("err", err);
 
          return err.response;
-
-         // console.log("errors", err.response.data.err.message);
       });
 
    return output;
 }
 
 export const addToUserNameMemory = (user, userNameMemory) => {
+   if (!user || !user.email) {
+      return;
+   }
    const maxMemoryLimit = 2;
-   const newUserMemory = [user.email, ...userNameMemory];
+   const existing = Array.isArray(userNameMemory) ? userNameMemory : [];
+   const newUserMemory = [user.email, ...existing];
    const newListSet = new Set();
    newUserMemory.forEach((name) => newListSet.add(name));
    const newListArray = Array.from(newListSet);

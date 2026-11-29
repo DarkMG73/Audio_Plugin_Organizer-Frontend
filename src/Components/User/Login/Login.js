@@ -28,6 +28,7 @@ const Login = (props) => {
   const [resetEmail, setResetEmail] = useState(rememberedEmails[0] || '');
   const [resetSending, setResetSending] = useState(false);
   const [resetNotice, setResetNotice] = useState('');
+  const [rememberEmail, setRememberEmail] = useState(false);
   const dispatch = useDispatch();
   const horizontalDisplay = props.horizontalDisplay ? 'horizontal-display' : '';
 
@@ -164,7 +165,6 @@ const Login = (props) => {
             res.hasOwnProperty('XMLHttpRequest'),
           );
 
-          addToUserNameMemory(user, appUserNameMemory);
           if (res && res.hasOwnProperty('status')) {
             console.log(
               '%c --> %cline:165%cres.hasOwnProperty(status)',
@@ -175,6 +175,9 @@ const Login = (props) => {
             );
 
             if (res.status >= 200 && res.status < 400) {
+              if (rememberEmail) {
+                addToUserNameMemory(user, appUserNameMemory);
+              }
               if (callback) callback();
               completeSignInProcedures(res);
             } else if (res.status === 0 || res.status === 404) {
@@ -213,6 +216,9 @@ const Login = (props) => {
                 'color:#fff;background:rgb(114, 83, 52);padding:3px;border-radius:2px',
                 res.hasOwnProperty('data'),
               );
+              if (rememberEmail) {
+                addToUserNameMemory(user, appUserNameMemory);
+              }
               if (callback) callback();
               completeSignInProcedures(res);
             } else {
@@ -369,6 +375,15 @@ const Login = (props) => {
             autoComplete="current-password"
             placeholder="Your password"
           />
+        </label>
+
+        <label className={styles['remember']}>
+          <input
+            type="checkbox"
+            checked={rememberEmail}
+            onChange={(e) => setRememberEmail(e.target.checked)}
+          />
+          <span>Remember this email on this device</span>
         </label>
 
         {loginError && showLoginError && (

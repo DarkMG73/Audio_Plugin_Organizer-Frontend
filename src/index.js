@@ -8,6 +8,10 @@ import store from "./store/store";
 import { ErrorBoundary } from "./Components/ErrorHandling/ErrorBoundary/ErrorBoundary";
 import "@fontsource/kodchasan";
 import axios from "axios";
+import {
+   applyAuthToRequest,
+   clearLegacyJwtStorage
+} from "./storage/sessionAuth";
 
 ////////////////////////
 ///    Axios Config
@@ -38,27 +42,11 @@ if (inDevelopment) {
 
 axios.defaults.headers.post["Content-Type"] = "application/json";
 
-function readSessionToken() {
-   try {
-      const raw = sessionStorage.getItem("giProductionTool");
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (parsed && parsed.token) return parsed.token;
-      if (typeof parsed === "string") return parsed;
-   } catch (err) {
-      return null;
-   }
-   return null;
-}
+clearLegacyJwtStorage();
 
 axios.interceptors.request.use(
-   (request) => {
-      const token = readSessionToken();
-      if (token) {
-         request.headers.Authorization = "Bearer " + token;
-      } else if (request.headers && request.headers.Authorization === "AUTH TOKEN") {
-         delete request.headers.Authorization;
-      }
+   async (request) => {
+      await applyAuthToRequest(request);
       if (inDevelopment) console.log("request", request.method, request.url);
       return request;
    },

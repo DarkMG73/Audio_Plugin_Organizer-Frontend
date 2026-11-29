@@ -11,8 +11,13 @@ export const authSlice = createSlice({
    initialState: initState,
    reducers: {
       logIn: (state, action) => {
-         state.user = action.payload;
-         state.authToken = action.payload.token;
+         const user = action.payload ? { ...action.payload } : false;
+         if (user) {
+            delete user.token;
+            delete user.hash_password;
+         }
+         state.user = user;
+         state.authToken = false;
       },
 
       logOut: () => {

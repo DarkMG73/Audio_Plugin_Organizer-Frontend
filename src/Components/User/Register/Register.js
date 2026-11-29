@@ -1,9 +1,10 @@
 import styles from './Register.module.css';
 import React, { useState } from 'react';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   registerAUser,
   sign_inAUser,
+  addToUserNameMemory,
 } from '../../../storage/userDB';
 import { authActions } from '../../../store/authSlice';
 import GatherToolData from '../../../Hooks/GatherToolData';
@@ -15,6 +16,7 @@ import usePasswordValidator, {
 
 const Register = (props) => {
   const dispatch = useDispatch();
+  const { appUserNameMemory } = useSelector((state) => state.toolsData);
   const [user, setUser] = useState({
     userName: '',
     email: '',
@@ -22,6 +24,7 @@ const Register = (props) => {
   });
   const [loginError, setLoginError] = useState(false);
   const [showLoginError, setShowLoginError] = useState(true);
+  const [rememberEmail, setRememberEmail] = useState(false);
   const handleChange = (e) => {
     const { name, value } = e.target;
     const groomedName = name.includes('#') ? name.split('#')[1] : name;
@@ -152,6 +155,9 @@ const Register = (props) => {
             .then((res) => {
               if (res && res.hasOwnProperty('status')) {
                 if (res.status >= 200 && res.status < 400) {
+                  if (rememberEmail) {
+                    addToUserNameMemory(user, appUserNameMemory);
+                  }
                   completeSignInProcedures(res);
                 } else if (res.status === 404) {
                   setLoginError(
@@ -264,6 +270,15 @@ const Register = (props) => {
             7–14 characters, with an uppercase letter, a lowercase letter, and a
             number.
           </span>
+        </label>
+
+        <label className={styles['remember']}>
+          <input
+            type="checkbox"
+            checked={rememberEmail}
+            onChange={(e) => setRememberEmail(e.target.checked)}
+          />
+          <span>Remember this email on this device</span>
         </label>
 
         {loginError && showLoginError && (

@@ -29,6 +29,9 @@ export function StorageForSession(action, data, name) {
 
    let output = null;
    if (action === "ADD") {
+      if (storageFileName === "giProductionTool") {
+         return null;
+      }
       output = sessionStorage.setItem(storageFileName, data);
    }
 

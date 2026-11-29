@@ -10,11 +10,7 @@ import Home from "./Pages/Home/Home";
 import Header from "./Components/Header/Header";
 import Admin from "./Components/Admin/Admin";
 import GatherToolData from "./Hooks/GatherToolData";
-import {
-   getUserCookie,
-   getUserUserByToken,
-   deleteUserCookie
-} from "./storage/userDB";
+import { getUserCookie } from "./storage/userDB";
 import { audioToolDataActions } from "./store/audioToolDataSlice";
 import { authActions } from "./store/authSlice";
 import LocalErrorDisplay from "./Components/ErrorHandling/LocalErrorDisplay/LocalErrorDisplay";
@@ -218,24 +214,10 @@ const PluginOrganizerApp = () => {
    useEffect(() => {
       getUserCookie()
          .then((res) => {
-            if (res.status >= 400) {
+            if (res.status >= 400 || !res.data.user) {
                runGatherToolData();
             } else {
-               getUserUserByToken(res.data.cookie)
-                  .then((userProfile) => {
-                     if (userProfile?.status >= 400) {
-                        deleteUserCookie().finally(() => runGatherToolData());
-                     } else {
-                        setUser({ ...userProfile, token: res.data.cookie });
-                     }
-                  })
-                  .catch((err) => {
-                     console.log(
-                        "%c --> GatherToolData: err: ",
-                        "color:#fff;background:#ee6f57;padding:3px;border-radius:2px;padding:3px;border-radius:0 25px 25px 0",
-                        err
-                     );
-                  });
+               setUser(res.data.user);
             }
          })
          .catch((err) => {
