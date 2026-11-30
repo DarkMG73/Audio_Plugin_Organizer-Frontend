@@ -5,63 +5,51 @@ import "./appColorThemes/appColorThemeOne.css";
 import "./appColorThemes/appColorThemeTwo.css";
 import "../../designSystem.css";
 
-const AppThemeSwitcher = () => {
-   const [savedTheme, setSavedTheme] = useState(false);
+const themeOptions = {
+   themeOne: "Steel Theme",
+   themeTwo: "Night Theme"
+};
+const defaultTheme = "themeOne";
 
-   const themeOptions = {
-      themeOne: "Steel Theme",
-      themeTwo: "Night Theme"
-   };
+function applyBodyTheme(theme) {
+   Object.keys(themeOptions).forEach((key) => {
+      document.body.classList.remove(key);
+   });
+   document.body.classList.add(theme);
+}
+
+const AppThemeSwitcher = () => {
+   const [savedTheme, setSavedTheme] = useState(defaultTheme);
 
    const handleThemeChange = (e) => {
-      for (const key of Object.keys(themeOptions)) {
-         document.body.classList.remove(key);
-      }
-      document.body.classList.add(e.target.value);
-      // const confirm = window.confirm(
-      //   'Do you want to change the theme and reload the Audio Plugin Organizer? If so, be sure to save any unsaved data before you do so.',
-      // );
-      // if (confirm) {
-      storage("ADD", { appTheme: e.target.value }, "appTheme", false);
-      // }
+      const theme = e.target.value;
+      applyBodyTheme(theme);
+      setSavedTheme(theme);
+      storage("ADD", { appTheme: theme }, "appTheme", false);
    };
 
-   // useEffect(() => {
-   //   const themeSelection = storage('GET', {}, 'appTheme');
-
-   //   if (!themeSelection || !themeSelection.appTheme) {
-   //     /* eslint-disable-next-line import/no-dynamic-require,global-require */
-   //     require(`./appColorThemes/${Object.keys(themeOptions)[0]}`);
-   //     setSavedTheme(Object.keys(themeOptions)[0]);
-   //   } else {
-   //     /* eslint-disable-next-line import/no-dynamic-require,global-require */
-   //     require(`./appColorThemes/${themeSelection.appTheme}`);
-   //     setSavedTheme(themeSelection.appTheme);
-   //   }
-   // }, []);
-
    useEffect(() => {
-      const themeSelection = storage("GET", {}, "appTheme");
-
-      if (!themeSelection || !themeSelection.appTheme) {
-         document.body.classList.add(Object.keys(themeOptions)[1]);
-         setSavedTheme(Object.keys(themeOptions)[0]);
-      } else {
-         document.body.classList.add(themeSelection.appTheme);
-         setSavedTheme(themeSelection.appTheme);
-      }
+      let cancelled = false;
+      Promise.resolve(storage("GET", {}, "appTheme")).then((themeSelection) => {
+         if (cancelled) return;
+         const theme =
+            themeSelection && themeOptions[themeSelection.appTheme]
+               ? themeSelection.appTheme
+               : defaultTheme;
+         applyBodyTheme(theme);
+         setSavedTheme(theme);
+      });
+      return () => {
+         cancelled = true;
+      };
    }, []);
 
    return (
       <div>
          <div className={Styles["button-wrap"]}>
-            <select name="theme" onChange={handleThemeChange}>
+            <select name="theme" value={savedTheme} onChange={handleThemeChange}>
                {Object.entries(themeOptions).map((entry) => (
-                  <option
-                     key={entry[0]}
-                     value={entry[0]}
-                     selected={entry[0] === savedTheme}
-                  >
+                  <option key={entry[0]} value={entry[0]}>
                      {entry[1]}
                   </option>
                ))}
