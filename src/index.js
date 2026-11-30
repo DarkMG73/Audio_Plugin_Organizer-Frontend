@@ -4,8 +4,8 @@ import "./index.css";
 import App from "./App";
 import reportWebVitals from "./reportWebVitals";
 import { Provider } from "react-redux";
-import store from "./store/store";
-import { ErrorBoundary } from "./Components/ErrorHandling/ErrorBoundary/ErrorBoundary";
+import store from "./shared-ui/store/store";
+import { ErrorBoundary } from "./shared-ui/Components/ErrorHandling/ErrorBoundary/ErrorBoundary";
 import "@fontsource/kodchasan";
 import axios from "axios";
 import {

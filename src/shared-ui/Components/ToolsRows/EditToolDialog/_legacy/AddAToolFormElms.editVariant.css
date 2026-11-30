@@ -1,0 +1,22 @@
+.form-group-wrap.editVariant,
+.form-group-wrap.editVariant:first-child,
+body[class*='largeForms'] .form-group-wrap.editVariant {
+  margin-top: 0;
+  padding: 0.35em 0 2em;
+  grid-template-areas:
+    'name name company company'
+    'productURL productURL productURL productURL'
+    'functions functions functions functions'
+    'color color precision precision '
+    'photoURL photoURL photoURL photoURL'
+    'status rating oversampling favorite'
+    'notes notes notes notes'
+    'identifier identifier identifier identifier'
+    'masterLibraryID masterLibraryID masterLibraryID masterLibraryID'
+    '_id _id _id _id';
+}
+
+.editVariant .close-item-form-button {
+  display: none;
+}
+
