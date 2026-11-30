@@ -17,7 +17,11 @@ const MobileSlideContainer = (props) => {
          >
             &darr; Open &nbsp; {props.name} &darr;
          </button>
-         <div className={`${styles.container} ${styles[containerStyles]}`}>
+         <div
+            className={`${styles.container} ${styles[containerStyles]} ${
+               props.inlineOnDesktop ? styles["inline-on-desktop"] : ""
+            }`}
+         >
             <button
                key={"addtoolformelms-5"}
                className={`${styles["close-slider-panel-button"]} ${styles["slider-panel-button"]}`}

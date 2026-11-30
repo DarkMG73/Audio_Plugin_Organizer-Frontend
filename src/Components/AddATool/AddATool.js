@@ -1,13 +1,14 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useSelector } from 'react-redux';
 import styles from './AddATool.module.css';
 import PushButton from '../../UI/Buttons/PushButton/PushButton';
 import AddAToolForm from './AddAToolForm';
 
-import CSVReader from './CSVReader/CSVReader';
 import LoginStatus from '../User/LoginStatus/LoginStatus';
 import AudioPluginSelector from '../AudioPluginSelector/AudioPluginSelector';
 import BarLoader from '../../UI/Loaders/BarLoader/BarLoader';
+
+const CSVReader = lazy(() => import('./CSVReader/CSVReader'));
 
 function AddATool(props) {
   const { allTools, goToAddATool } = useSelector((state) => state.toolsData);
@@ -219,10 +220,12 @@ function AddATool(props) {
                   'cvs-buttons-container'
                 }
               >
-                <CSVReader
-                  setFileUploadArray={setFileUploadArray}
-                  showFileName={fileUploadArray}
-                />
+                <Suspense fallback={<BarLoader />}>
+                  <CSVReader
+                    setFileUploadArray={setFileUploadArray}
+                    showFileName={fileUploadArray}
+                  />
+                </Suspense>
               </div>
             </div>
           </div>

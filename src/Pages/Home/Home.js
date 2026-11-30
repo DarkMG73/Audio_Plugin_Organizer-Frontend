@@ -138,37 +138,7 @@ const Home = ({ appVersions, isDesktopApp }) => {
             key="column-one"
             className={`${styles.column} ${styles["column-one"]} `}
          >
-            <div
-               key="show-on-small-screens-1"
-               className={styles["show-on-small-screens"]}
-            >
-               <MobileSlideContainer name="Filters">
-                  <CardSecondary
-                     key={"FilterTools"}
-                     styles={{
-                        flexBasis: "223px",
-                        margin: " 0",
-                        minWidth: "223px",
-                        maxWidth: "223px",
-                        width: "223px",
-                        position: "sticky",
-                        height: "calc(100vh - 39px)",
-                        overflowY: "auto",
-                        top: "0",
-                        paddingBottom: "7em",
-                        borderRadius: "var(--apo-radius-md) var(--apo-radius-md) 0 0"
-                     }}
-                  >
-                     <ErrorBoundary>
-                        <FilterTools />
-                     </ErrorBoundary>
-                  </CardSecondary>
-               </MobileSlideContainer>
-            </div>
-            <div
-               key="hide-on-small-screens-1"
-               className={styles["hide-on-small-screens"]}
-            >
+            <MobileSlideContainer name="Filters" inlineOnDesktop>
                <CardSecondary
                   key={"FilterTools"}
                   styles={{
@@ -189,7 +159,7 @@ const Home = ({ appVersions, isDesktopApp }) => {
                      <FilterTools />
                   </ErrorBoundary>
                </CardSecondary>
-            </div>
+            </MobileSlideContainer>
          </div>
          <div
             key="column-two"

@@ -4,6 +4,7 @@ import styles from "./PluginSearch.module.css";
 import DisplayFormatSelector from "./DisplayFormatSelector";
 import { audioToolDataActions } from "../../store/audioToolDataSlice";
 import { hasActiveFilters } from "../../Hooks/SetFilteredToolList";
+import { FILTER_DEBOUNCE_MS } from "../../Hooks/useDebouncedValue";
 
 function extraFilterChips(currentFilters) {
    const chips = [];
@@ -62,7 +63,7 @@ function PluginSearch({
          if ((searchQuery || "") !== draft) {
             dispatch(audioToolDataActions.setSearchQuery(draft));
          }
-      }, 150);
+      }, FILTER_DEBOUNCE_MS);
       return () => clearTimeout(handle);
    }, [draft, dispatch, searchQuery]);
 

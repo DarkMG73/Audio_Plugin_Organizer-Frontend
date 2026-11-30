@@ -110,8 +110,8 @@ https://colordesigner.io/color-palette-builder?mode=lch#121232-C1E6F6-43BDE9-2F5
   --iq-color-alert-text: white;
 
   /*** TEXT ***/
-  --iq--font-heading: 600 20px/1.15 'ANDTIOH One', 'Kodchasan', sans-serif;
-  --iq--font-heading-2: 600 16px/1.2 'ANDTIOH One', 'Kodchasan', sans-serif;
+  --iq--font-heading: 600 20px/1.15 'Kodchasan', sans-serif;
+  --iq--font-heading-2: 600 16px/1.2 'Kodchasan', sans-serif;
   --iq--font-heading-3: 600 14px/1.25 'Kodchasan', sans-serif;
   --apo-general-font-letter-spacing: 0.015em;
   --iq-spacing-heading: 0.04em;

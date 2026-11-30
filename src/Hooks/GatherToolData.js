@@ -1,19 +1,15 @@
 import storage from "../storage/storage";
-import { getData, getSchemaForAudioPlugin } from "../storage/audioToolsDB";
+import {
+   getData,
+   getSchemaForAudioPlugin,
+   listPluginsFromResponse
+} from "../storage/audioToolsDB";
 import { getUserNameMemory } from "../storage/userDB";
 
 export default async function GatherToolData(user) {
    const allToolsData = {};
    const dataFromStorage = storage("GET");
    const pluginSchema = await getSchemaForAudioPlugin();
-   // const imagesALL = require.context(
-   //   '../assets/images/official_plugin_images/',
-   //   true,
-   // );
-   const images = require.context(
-      "../assets/images/generic_plugin_images/",
-      true
-   );
    const metadataTopicsToAlphaSort = [
       "_id",
       "name",
@@ -44,8 +40,10 @@ export default async function GatherToolData(user) {
       throw err.response;
    }
 
-   const { imagesOEMData: imagesALL } = allTools;
-   allTools = allTools.audioPlugins.map((tool) => {
+   const imagesALL = Array.isArray(allTools.imagesOEMData)
+      ? allTools.imagesOEMData
+      : [];
+   allTools = listPluginsFromResponse(allTools).map((tool) => {
       const output = {};
       if (!Object.keys(tool).includes("oversampling")) {
          Object.keys(tool).forEach((key) => {
@@ -160,18 +158,8 @@ export default async function GatherToolData(user) {
 
    const sortedGroomedAllImages = sortObject(groomedAllImages);
 
-   const groomedAllDefaultImages = {};
-
-   images.keys().forEach((image) => {
-      const folder = image.split("/")[1];
-      if (!Object.hasOwn(groomedAllDefaultImages, folder))
-         groomedAllDefaultImages[folder] = [];
-
-      groomedAllDefaultImages[folder].push({ name: image, src: images(image) });
-   });
-
    allToolsData.officialImages = sortedGroomedAllImages;
-   allToolsData.defaultImages = groomedAllDefaultImages;
+   allToolsData.defaultImages = {};
    ////////////////////////////////////////////////////////////////
    ////////////////////////////////////////////////////////////////
    const userNameMemoryData = await getUserNameMemory();

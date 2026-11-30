@@ -4,37 +4,6 @@
 *
 *******************************/
 
-@font-face {
-   font-family: "Good Times Rg";
-   src:
-      url("./assets/fonts/good_times/good_times_rg1-webfont.woff2")
-         format("woff2"),
-      url("./assets/fonts/good_times/good_times_rg1-webfont.woff")
-         format("woff");
-   font-weight: normal;
-   font-style: normal;
-}
-
-@font-face {
-   font-family: "Michroma";
-   src:
-      url("./assets/fonts/michroma/michroma-regular-webfont.woff2")
-         format("woff2"),
-      url("./assets/fonts/michroma/michroma-regular-webfont.woff")
-         format("woff");
-   font-weight: normal;
-   font-style: normal;
-}
-
-@font-face {
-   font-family: "ANDTIOH One";
-   src:
-      url("./assets/fonts/andtioh/ANDTIOHOneRegular.woff2") format("woff2"),
-      url("./assets/fonts/andtioh/ANDTIOHOneRegular.woff") format("woff");
-   font-weight: normal;
-   font-style: normal;
-}
-
 @keyframes fadein {
    from {
       opacity: 0;

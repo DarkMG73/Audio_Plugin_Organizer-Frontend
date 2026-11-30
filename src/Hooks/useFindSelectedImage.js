@@ -41,11 +41,14 @@ const useFindSelectedImage = () => {
             imageSelected.indexOf("/") + 1,
             imageSelected.lastIndexOf("/")
          );
-
-         defaultImages[functionCategory].forEach((group) => {
-            if (group.name.split("/").pop() === imageSelected.split("/").pop())
-               imageSelectedURL = group.src;
-         });
+         const categoryImages =
+            defaultImages && defaultImages[functionCategory];
+         if (Array.isArray(categoryImages)) {
+            categoryImages.forEach((group) => {
+               if (group.name.split("/").pop() === imageSelected.split("/").pop())
+                  imageSelectedURL = group.src;
+            });
+         }
       } else if (
          officialImages[
             imageSelected

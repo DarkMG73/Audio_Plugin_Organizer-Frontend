@@ -68,3 +68,28 @@ body[class*="can-hover"] .slider-panel-button:hover {
       /* min-width: min-content; */
    }
 }
+
+@media only screen and (min-width: 769px) {
+   .inline-on-desktop {
+      position: sticky;
+      top: 38px;
+      left: auto;
+      transform: none;
+      height: calc(100vh - 39px);
+      min-width: 223px !important;
+      max-width: 223px !important;
+      width: 223px;
+      z-index: 1;
+      padding-top: 0;
+      overflow-y: auto;
+      background: transparent;
+   }
+
+   .inline-on-desktop > div {
+      min-width: 223px !important;
+      max-width: 223px !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      border-radius: var(--apo-radius-md) var(--apo-radius-md) 0 0 !important;
+   }
+}

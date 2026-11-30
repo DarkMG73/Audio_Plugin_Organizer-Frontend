@@ -1,4 +1,4 @@
-import React, { useEffect, useState, Fragment } from "react";
+import React, { useEffect, useState, Fragment, lazy, Suspense } from "react";
 import { Provider, useSelector, useDispatch } from "react-redux";
 import { Modal } from "@daypilot/modal";
 // import ReactDOM from 'react-dom/client';
@@ -8,7 +8,6 @@ import "@fontsource/kodchasan";
 import styles from "./App.module.css";
 import Home from "./Pages/Home/Home";
 import Header from "./Components/Header/Header";
-import Admin from "./Components/Admin/Admin";
 import GatherToolData from "./Hooks/GatherToolData";
 import { getUserCookie, deleteUserCookie } from "./storage/userDB";
 import { audioToolDataActions } from "./store/audioToolDataSlice";
@@ -19,6 +18,8 @@ import { loadingRequestsActions } from "./store/loadingRequestsSlice";
 import { getAppVersions } from "./storage/versionDB";
 import Login from "./Components/User/Login/Login";
 import PushButton from "./UI/Buttons/PushButton/PushButton";
+
+const Admin = lazy(() => import("./Components/Admin/Admin"));
 const PluginOrganizerApp = () => {
    window.DayPilot = Modal;
    const isDesktopApp = isElectron();
@@ -353,12 +354,14 @@ const PluginOrganizerApp = () => {
                      <h3>GLOBAL ADMIN MODE</h3>
                   </div>
 
-                  <Admin
-                     key="admin"
-                     user={user}
-                     appVersions={appVersions}
-                     isDesktopApp={isDesktopApp}
-                  />
+                  <Suspense fallback={<BarLoader />}>
+                     <Admin
+                        key="admin"
+                        user={user}
+                        appVersions={appVersions}
+                        isDesktopApp={isDesktopApp}
+                     />
+                  </Suspense>
                </Fragment>
             )}
             {showLoginModal && (

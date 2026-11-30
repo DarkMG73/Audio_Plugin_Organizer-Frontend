@@ -25,18 +25,57 @@ const handleError = (error, functionName) => {
    return defaultMessage;
 };
 
+const PLUGIN_LIST_LIMIT = 50;
+const PLUGIN_LIST_MAX_PAGES = 50;
+
+export function listPluginsFromResponse(data) {
+   if (!data || typeof data !== "object") return [];
+   if (Array.isArray(data.items)) return data.items;
+   if (Array.isArray(data.audioPlugins)) return data.audioPlugins;
+   return [];
+}
+
+async function fetchPluginPage(params, axiosConfig) {
+   const res = await axios.get("/api/plugins", {
+      ...axiosConfig,
+      params
+   });
+   return res.data;
+}
+
 /// GET THE PLUGINS/////////////////////////////
 export const getData = async (user) => {
    const axiosConfig = { timeout: 60000 };
-   if (!user) {
-      const res = await axios.get("/api/plugins", {
-         ...axiosConfig,
-         params: { library: "master" }
-      });
-      return res.data;
+   const baseParams = user ? {} : { library: "master" };
+   const first = await fetchPluginPage(
+      { ...baseParams, page: 1, limit: PLUGIN_LIST_LIMIT },
+      axiosConfig
+   );
+   const imagesOEMData = Array.isArray(first.imagesOEMData)
+      ? first.imagesOEMData
+      : [];
+   const items = listPluginsFromResponse(first).slice();
+   let page = Number(first.page) || 1;
+   const limit = Number(first.limit) || PLUGIN_LIST_LIMIT;
+   let total = typeof first.total === "number" ? first.total : null;
+
+   while (
+      items.length > 0 &&
+      page < PLUGIN_LIST_MAX_PAGES &&
+      (total == null || page * limit < total)
+   ) {
+      page += 1;
+      const next = await fetchPluginPage(
+         { ...baseParams, page, limit },
+         axiosConfig
+      );
+      const nextItems = listPluginsFromResponse(next);
+      if (nextItems.length === 0) break;
+      items.push(...nextItems);
+      if (typeof next.total === "number") total = next.total;
    }
-   const res = await axios.get("/api/plugins", axiosConfig);
-   return res.data;
+
+   return { audioPlugins: items, imagesOEMData };
 };
 
 /// GET ONE PLUGIN /////////////////////////////

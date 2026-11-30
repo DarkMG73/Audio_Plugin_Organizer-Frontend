@@ -2,7 +2,7 @@ import styles from './FormInput.module.css';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { toTitleCase } from '../../../Hooks/utility';
 import { useSelector } from 'react-redux';
-import ImagePicker from 'react-image-picker';
+import LazyImagePicker from '../LazyImagePicker';
 import 'react-image-picker/dist/index.css';
 // import useDefaultImageIsAvailable from '../../../Hooks/useDefaultImageIsAvailable';
 import useFindSelectedImage from '../../../Hooks/useFindSelectedImage';
@@ -654,7 +654,7 @@ const FormInput = (props) => {
                     'default-image-selector'
                   }
                 >
-                  <ImagePicker
+                  <LazyImagePicker
                     images={Object.values(imageList).map((imageData, i) => {
                       if (i >= Object.values(imageList).length - 1)
                         addTitlesToPicSelIMages(Object.values(imageList));
@@ -726,7 +726,7 @@ const FormInput = (props) => {
                     'default-image-selector'
                   }
                 >
-                  <ImagePicker
+                  <LazyImagePicker
                     images={genericImageList.map((image, i) => {
                       if (i >= genericImageList.length - 1) {
                         addTitlesToPicSelIMages(genericImageList);

@@ -7,6 +7,9 @@ import { escapeHtml } from "../../Hooks/utility";
 import SetFilteredToolIdList from "../../Hooks/SetFilteredToolList";
 import { audioToolDataActions } from "../../store/audioToolDataSlice";
 import CollapsibleElm from "../../UI/CollapsibleElm/CollapsibleElm";
+import useDebouncedValue, {
+   FILTER_DEBOUNCE_MS
+} from "../../Hooks/useDebouncedValue";
 
 function FilterTools() {
    const allToolsData = useSelector((state) => state.toolsData);
@@ -14,6 +17,10 @@ function FilterTools() {
    const dispatch = useDispatch();
    const { currentFilters, allTools, toolsMetadata, searchQuery } =
       allToolsData;
+   const debouncedFilters = useDebouncedValue(
+      currentFilters,
+      FILTER_DEBOUNCE_MS
+   );
    const [groomedTopicsObj, setGroomedTopicsObj] = useState(false);
    const doNotFilterList = [
       "name",
@@ -30,12 +37,12 @@ function FilterTools() {
       dispatch(audioToolDataActions.clearToolFilterIds());
       const filteredToolIdList = SetFilteredToolIdList(
          allTools,
-         currentFilters,
+         debouncedFilters,
          searchQuery
       );
 
       dispatch(audioToolDataActions.setToolFilterIds(filteredToolIdList));
-   }, [currentFilters, allTools, searchQuery, dispatch]);
+   }, [debouncedFilters, allTools, searchQuery, dispatch]);
 
    useEffect(() => {
       dispatch(audioToolDataActions.clearToolFilterIds());
@@ -123,7 +130,7 @@ function FilterTools() {
    /// OUTPUT
    ////////////////////////////////////////
    return (
-      <Fragment>
+      <div data-testid="filter-tools">
          <h2
             key={"tool-filter-2"}
             className={`section-title ${styles["main-title"]}`}
@@ -397,7 +404,7 @@ function FilterTools() {
                )}
             </div>
          )}
-      </Fragment>
+      </div>
    );
 }
 

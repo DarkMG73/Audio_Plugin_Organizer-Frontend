@@ -1,15 +1,16 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, lazy, Suspense } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import styles from "./ToolsRowsList.module.css";
 import ToolsRows from "../ToolsRows/ToolsRows";
 import { audioToolDataActions } from "../../../store/audioToolDataSlice";
 import LoginStatus from "../../User/LoginStatus/LoginStatus";
 import BarLoader from "../../../UI/Loaders/BarLoader/BarLoader";
-import PluginFinder from "../../PluginFinder/PluginFinder";
 import PluginSearch from "../../PluginSearch/PluginSearch";
 import EditToolDialog from "../EditToolDialog/EditToolDialog";
 import ToolDetailDialog from "../ToolDetailDialog/ToolDetailDialog";
 import { hasActiveFilters } from "../../../Hooks/SetFilteredToolList";
+
+const PluginFinder = lazy(() => import("../../PluginFinder/PluginFinder"));
 
 function ToolsRowsList(props) {
    const [toolsAreReady, setToolsAreReady] = useState(false);
@@ -166,10 +167,12 @@ function ToolsRowsList(props) {
             />
          )}
          {user && (
-            <PluginFinder
-               isDesktopApp={props.isDesktopApp}
-               desktopVersionDownloadLink={props.desktopVersionDownloadLink}
-            />
+            <Suspense fallback={null}>
+               <PluginFinder
+                  isDesktopApp={props.isDesktopApp}
+                  desktopVersionDownloadLink={props.desktopVersionDownloadLink}
+               />
+            </Suspense>
          )}
          <div
             key={"tool-list-wrap-key"}

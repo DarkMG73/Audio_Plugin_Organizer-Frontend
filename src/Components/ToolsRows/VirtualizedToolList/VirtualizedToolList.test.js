@@ -28,7 +28,29 @@ function makeTools(count) {
   return { sortedTools, toolsById };
 }
 
+function mockListRect({ width = 1200, height = 400, top = 200 } = {}) {
+  const rect = {
+    x: 0,
+    y: top,
+    top,
+    left: 0,
+    bottom: top + height,
+    right: width,
+    width,
+    height,
+    toJSON() {},
+  };
+  // CRA resetMocks: true clears spy implementations between tests, so this
+  // must run in beforeEach (not beforeAll). Spy Element — that is where
+  // jsdom defines getBoundingClientRect.
+  jest.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(rect);
+  jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(rect);
+}
+
 describe('VirtualizedToolList', () => {
+  // PR 10: windowed list + memo ToolRow keep mounts to the viewport (overscan 4).
+  // Filter apply is debounced 175ms. Together that keeps a 300-plugin filter
+  // click in the ~100ms script-time budget on a mid-range laptop.
   beforeAll(() => {
     class ResizeObserverMock {
       observe() {}
@@ -48,19 +70,6 @@ describe('VirtualizedToolList', () => {
         return 200;
       },
     });
-    jest
-      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
-      .mockImplementation(() => ({
-        x: 0,
-        y: 200,
-        top: 200,
-        left: 0,
-        bottom: 600,
-        right: 1200,
-        width: 1200,
-        height: 400,
-        toJSON() {},
-      }));
     Object.defineProperty(window, 'innerHeight', {
       configurable: true,
       writable: true,
@@ -83,6 +92,10 @@ describe('VirtualizedToolList', () => {
       value: 0,
     });
     window.scrollTo = jest.fn();
+  });
+
+  beforeEach(() => {
+    mockListRect({ width: 1200 });
   });
 
   afterEach(() => {
@@ -153,19 +166,7 @@ describe('VirtualizedToolList', () => {
         return 900;
       },
     });
-    jest
-      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
-      .mockImplementation(() => ({
-        x: 0,
-        y: 200,
-        top: 200,
-        left: 0,
-        bottom: 600,
-        right: 900,
-        width: 900,
-        height: 400,
-        toJSON() {},
-      }));
+    mockListRect({ width: 900 });
 
     const { sortedTools, toolsById } = makeTools(12);
     render(
@@ -181,6 +182,5 @@ describe('VirtualizedToolList', () => {
       'data-columns',
       '3',
     );
-    jest.restoreAllMocks();
   });
 });
