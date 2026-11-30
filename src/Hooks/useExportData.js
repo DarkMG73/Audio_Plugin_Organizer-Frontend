@@ -42,7 +42,7 @@ const useExportData = () => {
             headers[topic] = topic;
          }
 
-         const itemsReadyForCVS = formatAnObject(allTools);
+         const itemsReadyForCSV = formatAnObject(allTools);
 
          // format the data
          function formatAnObject(obj) {
@@ -64,7 +64,7 @@ const useExportData = () => {
          // const fileName = prompt('What would you like to name the file?');
          const fileName = "Audio_Plugin_Organizer_" + getFormattedTime();
          let exportFileName = fileName || "Audio_Plugin_Organizer.json";
-         exportCSVFile(headers, itemsReadyForCVS, exportFileName); // call the exportCSVFile() function to process the JSON and trigger the download
+         exportCSVFile(headers, itemsReadyForCSV, exportFileName); // call the exportCSVFile() function to process the JSON and trigger the download
       }
    };
 

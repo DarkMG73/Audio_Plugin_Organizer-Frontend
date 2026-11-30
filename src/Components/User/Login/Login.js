@@ -63,17 +63,19 @@ const Login = (props) => {
 
     dispatch(authActions.logIn(res.data));
 
-    GatherToolData(res.data).then((data) => {
-      if (process.env.NODE_ENV === 'development')
-        console.log(
-          '%c Getting tool data from DB:',
-          'color:#fff;background:#028218;padding:14px;border-radius:0 25px 25px 0',
-          data,
-        );
-      dispatch(audioToolDataActions.initState(data));
-
-      removeLoadingRequest();
-    });
+    GatherToolData(res.data)
+      .then((data) => {
+        if (process.env.NODE_ENV === 'development')
+          console.log(
+            '%c Getting tool data from DB:',
+            'color:#fff;background:#028218;padding:14px;border-radius:0 25px 25px 0',
+            data,
+          );
+        dispatch(audioToolDataActions.initState(data));
+      })
+      .finally(() => {
+        removeLoadingRequest();
+      });
   };
 
   const handleChange = (e) => {
@@ -142,7 +144,6 @@ const Login = (props) => {
       // axios("http://localhost:8000/api/users/auth/register", user)
       sign_inAUser(user)
         .then((res) => {
-          removeLoadingRequest();
           console.log(
             '%c --> %cline:158%cres',
             'color:#fff;background:#ee6f57;padding:3px;border-radius:2px',
@@ -238,9 +239,11 @@ const Login = (props) => {
           }
         })
         .catch((err) => {
-          removeLoadingRequest();
           seLoginError(err);
           setShowLoginError(true);
+        })
+        .finally(() => {
+          removeLoadingRequest();
         });
     } else {
       seLoginError(

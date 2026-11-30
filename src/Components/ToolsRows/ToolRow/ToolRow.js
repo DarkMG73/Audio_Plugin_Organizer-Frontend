@@ -116,10 +116,13 @@ function ToolRow(props) {
   };
   const runGatherToolData = function (user, setLocalError, GatherToolData) {
     makeLoadingRequest();
-    getRunGatherToolData(user, setLocalError, GatherToolData);
-    setTimeout(() => {
-      removeLoadingRequest();
-    }, 2000);
+    getRunGatherToolData(
+      user,
+      setLocalError,
+      GatherToolData,
+      undefined,
+      removeLoadingRequest,
+    );
   };
   const successCallback = () => {
     window.DayPilot.alert('This is now a Favorite in your library!');

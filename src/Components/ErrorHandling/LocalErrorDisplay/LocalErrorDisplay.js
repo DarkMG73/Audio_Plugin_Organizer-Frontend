@@ -22,7 +22,7 @@ const LocalErrorDisplay = (props) => {
                   {" "}
                   if the problem continues, please send a quick email:
                   <a
-                     href={`mailto:general@glassinteractive.com.com?body=${encodeURIComponent(
+                     href={`mailto:general@glassinteractive.com?body=${encodeURIComponent(
                         "Hello! an error has occurred on the Production Tools Organizer: " +
                            props.message
                      )}`}

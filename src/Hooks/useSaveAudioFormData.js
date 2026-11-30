@@ -5,6 +5,7 @@ import {
    UpdateManyAudioPlugins
 } from "../storage/audioToolsDB";
 import Login from "../Components/User/Login/Login";
+import { escapeHtml } from "./utility";
 const useSaveAudioFormData = () => {
    const outputFunction = (
       toolsGroomedObject,
@@ -37,9 +38,11 @@ const useSaveAudioFormData = () => {
                   );
 
                   const runSuccessCallback = window.DayPilot.confirm(
-                     `The following were skipped because they were already in your database:<br/><br/>${failedNames?.join(
-                        "<br/>"
-                     )}<br/><br/>Any not listed above were entered successfully.<br/><br/> Click "OK" to finish or "CANCEL" to return to the form.<br/><br/>If you intended to add a different tool that happens to have the exact same name as one you already have saved, please add it again, but alter the name in some way. The name must be unique.`
+                     `The following were skipped because they were already in your database:<br/><br/>${(failedNames || [])
+                        .map(escapeHtml)
+                        .join(
+                           "<br/>"
+                        )}<br/><br/>Any not listed above were entered successfully.<br/><br/> Click "OK" to finish or "CANCEL" to return to the form.<br/><br/>If you intended to add a different tool that happens to have the exact same name as one you already have saved, please add it again, but alter the name in some way. The name must be unique.`
                   )
                      .then(function (args) {
                         if (!args.canceled) {
@@ -47,7 +50,7 @@ const useSaveAudioFormData = () => {
                         }
                      })
                      .catch((e) => {
-                        console.lof("Error: " + e);
+                        console.log("Error: " + e);
                      });
                } else if (
                   res.response.status === 401 ||
@@ -62,7 +65,7 @@ const useSaveAudioFormData = () => {
                         }
                      })
                      .catch((e) => {
-                        console.lof("Error: " + e);
+                        console.log("Error: " + e);
                      });
                } else {
                   const message = res.data?.message || "Unknown Network Error";
@@ -132,7 +135,7 @@ const useSaveAudioFormData = () => {
                   }
                })
                .catch((e) => {
-                  console.lof("Error: " + e);
+                  console.log("Error: " + e);
                });
          }
          if (noUserCallback) noUserCallback();

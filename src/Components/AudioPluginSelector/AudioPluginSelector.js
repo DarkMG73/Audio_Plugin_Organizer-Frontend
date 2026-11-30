@@ -186,7 +186,10 @@ const AudioPluginSelector = ({
   };
 
   const localErrorButtonHandler = () => {
-    setLocalError({ active: !localError, message: localError.message });
+    setLocalError((prev) => ({
+      ...prev,
+      active: false,
+    }));
   };
 
   const loginModalCloseButtonHandler = () => {

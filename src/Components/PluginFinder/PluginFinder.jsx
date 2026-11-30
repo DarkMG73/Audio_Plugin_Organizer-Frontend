@@ -101,7 +101,7 @@ const PluginFinder = (props) => {
             setFileNames(newFileNames);
          })
          .catch((e) => {
-            console.lof("Error: " + e);
+            console.log("Error: " + e);
          });
    };
 
@@ -492,7 +492,7 @@ const PluginFinder = (props) => {
                }
             })
             .catch((e) => {
-               console.lof("Error: " + e);
+               console.log("Error: " + e);
             });
 
          setMissingFileNames([]);
@@ -540,13 +540,16 @@ const PluginFinder = (props) => {
             window.DayPilot.alert(
                "The Ignored Missing Plugins list has been successfully saved!"
             );
-            setTimeout(() => {
-               setActivateLoader((prevState) => prevState - 1);
-               dispatch(loadingRequestsActions.removeFromLoadRequest());
-            }, 3000);
          })
          .catch((err) => {
             console.log("ERROR: " + err);
+            window.DayPilot.alert(
+               "Could not save the ignored missing plugins list. Check your connection and try again."
+            );
+         })
+         .finally(() => {
+            setActivateLoader((prevState) => prevState - 1);
+            dispatch(loadingRequestsActions.removeFromLoadRequest());
          });
    };
 
@@ -562,18 +565,20 @@ const PluginFinder = (props) => {
                );
             } else {
                window.DayPilot.alert(
-                  "There was an error when trying to update this production tool. If the problem continues, please contact the website administrator. Here is the message from the server: ",
-                  res?.data?.message
+                  "There was an error when trying to update this production tool. If the problem continues, please contact the website administrator. Here is the message from the server: " +
+                     (res?.data?.message || "")
                );
             }
-
-            setTimeout(() => {
-               setActivateLoader((prevState) => prevState - 1);
-               dispatch(loadingRequestsActions.removeFromLoadRequest());
-            }, 2000);
          })
          .catch((err) => {
             console.log("ERROR: " + err);
+            window.DayPilot.alert(
+               "Could not save the ignored plugins list. Check your connection and try again."
+            );
+         })
+         .finally(() => {
+            setActivateLoader((prevState) => prevState - 1);
+            dispatch(loadingRequestsActions.removeFromLoadRequest());
          });
    };
 
@@ -2044,7 +2049,7 @@ const PluginFinder = (props) => {
                            }
                         })
                         .catch((e) => {
-                           console.lof("Error: " + e);
+                           console.log("Error: " + e);
                         });
                   }}
                >

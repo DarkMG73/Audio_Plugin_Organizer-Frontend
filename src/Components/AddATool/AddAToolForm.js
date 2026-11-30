@@ -12,6 +12,8 @@ import LocalErrorDisplay from '../ErrorHandling/LocalErrorDisplay/LocalErrorDisp
 import { loadingRequestsActions } from '../../store/loadingRequestsSlice';
 import BarLoader from '../../UI/Loaders/BarLoader/BarLoader';
 import Login from '../User/Login/Login';
+import GetPluginFormInputsWithOptions from '../../Hooks/GetPluginFormInputsWithOptions';
+import { groomFormOutput } from '../../Hooks/utility';
 
 function AddAToolForm(props) {
   const user = useSelector((state) => state.auth.user);
@@ -28,10 +30,13 @@ function AddAToolForm(props) {
   const getRunGatherToolData = useRunGatherToolData();
   const runGatherToolData = function (user, setLocalError, GatherToolData) {
     makeLoadingRequest();
-    getRunGatherToolData(user, setLocalError, GatherToolData);
-    setTimeout(() => {
-      removeLoadingRequest();
-    }, 2000);
+    getRunGatherToolData(
+      user,
+      setLocalError,
+      GatherToolData,
+      undefined,
+      removeLoadingRequest,
+    );
   };
   const dispatch = useDispatch();
   const makeLoadingRequest = function () {
@@ -82,13 +87,45 @@ function AddAToolForm(props) {
       );
     }
 
-    // Remove forms that were saved
     if (unsavedItems && unsavedItems.length > 0) {
-      const names = document.querySelectorAll('.FormInput_name input');
-      names.forEach((elm) => {
-        console.log('value: ' + elm.value);
-        if (elm.value) elm.closest('.form-group-wrap').remove();
-      });
+      const formInputData = GetPluginFormInputsWithOptions(
+        toolsSchema,
+        toolsMetadata,
+      );
+      setFormJSX(
+        unsavedItems.map((item, i) => {
+          let formData = null;
+          try {
+            if (formInputData && formInputData.length) {
+              formData = groomFormOutput(
+                [
+                  {
+                    ...item,
+                    functions: Array.isArray(item.functions)
+                      ? item.functions
+                      : [],
+                  },
+                ],
+                formInputData,
+              );
+            }
+          } catch (error) {
+            formData = null;
+          }
+          return (
+            <AddAToolFormElms
+              key={'unsaved-form-' + i}
+              formData={formData}
+              setFormParentOpen={props.setFormParentOpen}
+              cancelButtonStyles={props.cancelButtonStyles}
+              requiredError={props.requiredError}
+              formOpen={formOpen}
+              cancelOneForm={props.cancelOneForm}
+              ignoreFormOpen={props.ignoreFormOpen}
+            />
+          );
+        }),
+      );
     } else {
       props.setFormParentOpen(false);
     }
@@ -125,7 +162,7 @@ function AddAToolForm(props) {
         }
       })
       .catch((e) => {
-        console.lof('Error: ' + e);
+        console.log('Error: ' + e);
       });
   }
 

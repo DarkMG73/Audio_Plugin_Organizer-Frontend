@@ -237,7 +237,7 @@ const Admin = ({ appVersions, user }) => {
             }
          })
          .catch((e) => {
-            console.lof("Error: " + e);
+            console.log("Error: " + e);
          });
    };
 
@@ -251,7 +251,7 @@ const Admin = ({ appVersions, user }) => {
             }
          })
          .catch((e) => {
-            console.lof("Error: " + e);
+            console.log("Error: " + e);
          });
    };
 

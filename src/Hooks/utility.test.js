@@ -2,7 +2,8 @@ import {
    compareAppVersions,
    isNewerAppVersion,
    hasValidReleaseDate,
-   releaseDateHasArrived
+   releaseDateHasArrived,
+   escapeHtml
 } from "./utility";
 
 describe("compareAppVersions", () => {
@@ -28,5 +29,14 @@ describe("release dates", () => {
       expect(releaseDateHasArrived("")).toBe(true);
       expect(releaseDateHasArrived("1/1/2000")).toBe(true);
       expect(releaseDateHasArrived("1/1/2999")).toBe(false);
+   });
+});
+
+describe("escapeHtml", () => {
+   test("encodes markup characters instead of echoing them", () => {
+      expect(escapeHtml('<img src=x onerror="alert(1)">')).toBe(
+         "&lt;img src&#x3D;x onerror&#x3D;&quot;alert(1)&quot;&gt;"
+      );
+      expect(escapeHtml("a & b")).toBe("a &amp; b");
    });
 });

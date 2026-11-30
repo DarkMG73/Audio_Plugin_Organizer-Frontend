@@ -128,7 +128,7 @@ const Home = ({ appVersions, isDesktopApp }) => {
             }
          })
          .catch((e) => {
-            console.lof("Error: " + e);
+            console.log("Error: " + e);
          });
    };
 

@@ -8,8 +8,8 @@ import { deleteAllPlugins } from "../../storage/audioToolsDB";
 function OutputControls(props) {
    const exportData = useExportData();
    const user = useSelector((state) => state.auth.user);
-   function exportCVSButtonHandler() {
-      exportData({ type: "cvs" });
+   function exportCSVButtonHandler() {
+      exportData({ type: "csv" });
    }
    function exportJSONButtonHandler() {
       exportData({ type: "json" });
@@ -80,12 +80,12 @@ function OutputControls(props) {
                      }
                   })
                   .catch((e) => {
-                     console.lof("Error: " + e);
+                     console.log("Error: " + e);
                   });
             }
          })
          .catch((e) => {
-            console.lof("Error: " + e);
+            console.log("Error: " + e);
          });
    }
    <Fragment>
@@ -122,9 +122,9 @@ function OutputControls(props) {
                value="session-record"
                data-value="export-cvs"
                size="medium"
-               onClick={exportCVSButtonHandler}
+               onClick={exportCSVButtonHandler}
             >
-               Export CVS
+               Export CSV
             </PushButton>
             <PushButton
                inputOrButton="button"

@@ -9,10 +9,8 @@ import {
 import { authActions } from '../../../store/authSlice';
 import GatherToolData from '../../../Hooks/GatherToolData';
 import { audioToolDataActions } from '../../../store/audioToolDataSlice';
-import { toTitleCase } from '../../../Hooks/utility';
-import usePasswordValidator, {
-  passwordRequirements,
-} from '../../../Hooks/usePasswordValidator';
+import usePasswordValidator from '../../../Hooks/usePasswordValidator';
+import { validateRegisterInputs } from '../../../Hooks/validateRegisterInputs';
 
 const Register = (props) => {
   const dispatch = useDispatch();
@@ -36,78 +34,8 @@ const Register = (props) => {
   const horizontalDisplay = props.horizontalDisplay ? 'horizontal-display' : '';
   const passwordValidator = usePasswordValidator();
 
-  const inputsValidate = (inputNameObject) => {
-    /////////////////
-    //INPUT CRITERIA
-    //////////////////
-    const validEmailRegex =
-      /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/;
-
-    for (const key in inputNameObject) {
-      if (
-        !inputNameObject[key].constructor === String ||
-        !inputNameObject[key].length > 0
-      ) {
-        return {
-          valid: false,
-          message:
-            'The "' +
-            toTitleCase(key, true) +
-            '" field is empty. Please fill this in.',
-        };
-      } else if (
-        key === 'email' &&
-        !inputNameObject[key].match(validEmailRegex)
-      ) {
-        return {
-          valid: false,
-          message:
-            'The email address is not a valid email format. Please use a standard email address.',
-        };
-      } else if (key === 'email' && !inputNameObject[key].includes('.')) {
-        // If not period, ask if that was intended
-        if (!inputNameObject[key].includes('.')) {
-          const confirmPeriod = window.confirm(
-            'There does not appear to be period "." in the email address. If there is no period in this email address, click "OK" to submit the form. <br/><br/>Most email addresses have a period and a suffix like ".com" or ".net". If this email address should have a period, then click "CANCEL" to return to the registration form',
-          );
-          if (!confirmPeriod) return;
-        }
-      } else if (key === 'password') {
-        const passwordValidCheck = passwordValidator(
-          inputNameObject[key],
-          true,
-        );
-
-        if (!passwordValidCheck.isValid) {
-          if (process.env.NODE_ENV === 'development')
-            console.log(
-              '%c --> %cline:117%cpasswordTestResults',
-              'color:#fff;background:#ee6f57;padding:3px;border-radius:2px',
-              'color:#fff;background:#1f3c88;padding:3px;border-radius:2px',
-              'color:#fff;background:rgb(3, 101, 100);padding:3px;border-radius:2px',
-              passwordValidCheck,
-            );
-          return {
-            valid: false,
-            message: `The password does not meet the requirements. It failed with these errors:<br/><br/>${passwordValidCheck.details
-              .map((error, i) => {
-                const groomedMessage = error.message
-                  .replace('string', 'password')
-                  .replace('digit', 'number');
-                return '   ' + (i + 1) + ': ' + groomedMessage + '. ';
-              })
-              .join(
-                '\n',
-              )}\n\nHere are all of the password requirements: ${passwordRequirements}`,
-          };
-        }
-      }
-    }
-    return {
-      valid: true,
-      message: 'Everything checked out OK',
-    };
-  };
+  const inputsValidate = (inputNameObject) =>
+    validateRegisterInputs(inputNameObject, passwordValidator);
 
   const completeSignInProcedures = (res) => {
     setLoginError(false);
@@ -267,8 +195,7 @@ const Register = (props) => {
             placeholder="Create a password"
           />
           <span className={styles['hint']}>
-            7–14 characters, with an uppercase letter, a lowercase letter, and a
-            number.
+            At least 10 characters, with a letter and a number.
           </span>
         </label>
 

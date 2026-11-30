@@ -234,7 +234,7 @@ function AddAToolFormElms(props) {
         }
       })
       .catch((e) => {
-        console.lof('Error: ' + e);
+        console.log('Error: ' + e);
       });
   }
 

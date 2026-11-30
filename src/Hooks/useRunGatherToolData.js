@@ -8,7 +8,8 @@ const useRunGatherToolData = () => {
       user,
       setLocalError,
       GatherToolData,
-      successCallback
+      successCallback,
+      finallyCallback
    ) => {
       GatherToolData(user)
          .then((data) => {
@@ -53,6 +54,9 @@ const useRunGatherToolData = () => {
                      err
                });
             }
+         })
+         .finally(() => {
+            if (finallyCallback) finallyCallback();
          });
    };
    return outputFunction;

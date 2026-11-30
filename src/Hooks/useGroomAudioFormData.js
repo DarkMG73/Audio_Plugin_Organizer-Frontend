@@ -18,7 +18,8 @@ const useGroomAudioFormData = () => {
          if (entriesRequiringNumbers.includes(entry[0])) {
             sortedDataEntries.push([entry[0], parseInt(entry[1])]);
          } else if (entriesRequiringBoolean.includes(entry[0])) {
-            if (entry[1] === "True") {
+            const boolValue = String(entry[1]).trim().toLowerCase();
+            if (boolValue === "true") {
                sortedDataEntries.push([entry[0], true]);
             } else {
                sortedDataEntries.push([entry[0], false]);

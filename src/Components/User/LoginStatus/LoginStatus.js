@@ -42,20 +42,27 @@ function LoginStatus(props) {
           try {
             deleteUserCookie();
             dispatch(authActions.logOut());
-            GatherToolData().then((data) => {
-              if (process.env.NODE_ENV === 'development')
-                console.log(
-                  '%c Getting tool data from DB:',
-                  'color:#fff;background:#028218;padding:14px;border-radius:0 25px 25px 0',
-                  data,
+            GatherToolData()
+              .then((data) => {
+                if (process.env.NODE_ENV === 'development')
+                  console.log(
+                    '%c Getting tool data from DB:',
+                    'color:#fff;background:#028218;padding:14px;border-radius:0 25px 25px 0',
+                    data,
+                  );
+                dispatch(audioToolDataActions.initState(data));
+                setLoginError(false);
+                if (callback) callback();
+              })
+              .catch((error) => {
+                setLoginError(
+                  'Unfortunately, we could not log you out. Please contact general@glassinteractive.com if the problem continues. Error received: ' +
+                    error.message,
                 );
-              dispatch(audioToolDataActions.initState(data));
-              setTimeout(() => {
+              })
+              .finally(() => {
                 dispatch(loadingRequestsActions.removeFromLoadRequest());
-              }, 2000);
-            });
-            setLoginError(false);
-            if (callback) callback();
+              });
           } catch (error) {
             setLoginError(
               'Unfortunately, we could not log you out. Please contact general@glassinteractive.com if the problem continues. Error received: ' +
@@ -66,7 +73,7 @@ function LoginStatus(props) {
         }
       })
       .catch((e) => {
-        console.lof('Error: ' + e);
+        console.log('Error: ' + e);
       });
   };
 

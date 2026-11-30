@@ -10,7 +10,7 @@ import Home from "./Pages/Home/Home";
 import Header from "./Components/Header/Header";
 import Admin from "./Components/Admin/Admin";
 import GatherToolData from "./Hooks/GatherToolData";
-import { getUserCookie } from "./storage/userDB";
+import { getUserCookie, deleteUserCookie } from "./storage/userDB";
 import { audioToolDataActions } from "./store/audioToolDataSlice";
 import { authActions } from "./store/authSlice";
 import LocalErrorDisplay from "./Components/ErrorHandling/LocalErrorDisplay/LocalErrorDisplay";
@@ -69,6 +69,18 @@ const PluginOrganizerApp = () => {
                err
             );
 
+            const responseURL =
+               Object.hasOwn(err, "request") &&
+               Object.hasOwn(err.request, "responseURL")
+                  ? err.request.responseURL
+                  : "";
+            const details =
+               (err.status || "") +
+               " |" +
+               (err.statusText || "") +
+               " | " +
+               responseURL;
+
             if (Object.hasOwn(err, "status") && err.status >= 500) {
                setLocalError({
                   active: true,
@@ -77,79 +89,41 @@ const PluginOrganizerApp = () => {
                      err.statusText +
                      `***\n\nIt looks like we can not make a connection. Please refresh the browser plus make sure there is an internet connection and  nothing like a firewall of some sort blocking this request.\n\nIt is also possible that the server's security software detected abnormally high traffic between this IP address and the server.  This is nothing anyone did wrong, just a rare occurrence with a highly-secured server. This will clear itself sometime within the next thirty minutes or so.\n\nPlease contact us if you find you are online and this error does not clear within an hour.\n\nSorry for the trouble. 😢`
                });
+            } else if (err.status === 401) {
+               deleteUserCookie();
+               dispatch(authActions.logOut());
+               setLocalError({
+                  active: true,
+                  message:
+                     "Your session expired. Please log in again.  -->  " +
+                     details
+               });
+            } else if (err.status === 403) {
+               setLocalError({
+                  active: true,
+                  message:
+                     "You do not have permission to do that. You are still logged in.  -->  " +
+                     details
+               });
             } else if (Object.hasOwn(err, "status")) {
-               console.log(
-                  "%c --> %cline:55%cerr",
-                  "color:#fff;background:#ee6f57;padding:3px;border-radius:2px",
-                  "color:#fff;background:#1f3c88;padding:3px;border-radius:2px",
-                  "color:#fff;background:rgb(114, 83, 52);padding:3px;border-radius:2px",
-                  err
-               );
-
-               if (err.status >= 401 || err.status >= 403) {
-                  console.log(
-                     "%c --> %cline:66%cerr",
-                     "color:#fff;background:#ee6f57;padding:3px;border-radius:2px",
-                     "color:#fff;background:#1f3c88;padding:3px;border-radius:2px",
-                     "color:#fff;background:rgb(3, 38, 58);padding:3px;border-radius:2px",
-                     err
-                  );
-
-                  const responseURL =
-                     Object.hasOwn(err, "request") &&
-                     Object.hasOwn(err.request, "responseURL")
-                        ? err.request.responseURL
-                        : "";
-                  setLocalError({
-                     active: true,
-                     message:
-                        "Oh no! There appears to be an authorization issue. make sure you are using teh correct credentials and try again. If the problem continues. If the problem continues, please contact general@glassinteractive.com with the following information  -->  " +
-                        err.status +
-                        " |" +
-                        err.statusText +
-                        " | " +
-                        responseURL
-                  });
-               } else {
-                  setLocalError({
-                     active: true,
-                     message:
-                        "Oh no! Something went wrong. Please try again or contact general@glassinteractive.com with the following information if the problem continues -->  " +
-                        err.status +
-                        " |" +
-                        err.statusText +
-                        " | " +
-                        err.request.responseURL
-                  });
-               }
-            } else {
-               console.log(
-                  "%c --> %cline:66%cerr",
-                  "color:#fff;background:#ee6f57;padding:3px;border-radius:2px",
-                  "color:#fff;background:#1f3c88;padding:3px;border-radius:2px",
-                  "color:#fff;background:rgb(3, 38, 58);padding:3px;border-radius:2px",
-                  err
-               );
-
-               const responseURL =
-                  Object.hasOwn(err, "request") &&
-                  Object.hasOwn(err.request, "responseURL")
-                     ? err.request.responseURL
-                     : "";
                setLocalError({
                   active: true,
                   message:
                      "Oh no! Something went wrong. Please try again or contact general@glassinteractive.com with the following information if the problem continues -->  " +
-                     err.status +
-                     " |" +
-                     err.statusText +
-                     " | " +
-                     responseURL
+                     details
+               });
+            } else {
+               setLocalError({
+                  active: true,
+                  message:
+                     "Oh no! Something went wrong. Please try again or contact general@glassinteractive.com with the following information if the problem continues -->  " +
+                     details
                });
             }
+         })
+         .finally(() => {
+            removeLoadingRequest();
          });
-
-      removeLoadingRequest();
    };
 
    function isElectron() {
@@ -308,7 +282,10 @@ const PluginOrganizerApp = () => {
    /// HANDLERS
    ////////////////////////////////////////
    const localErrorButtonHandler = () => {
-      setLocalError({ active: !localError, message: localError.message });
+      setLocalError((prev) => ({
+         ...prev,
+         active: false
+      }));
    };
 
    const loginSlidePanelToggleButtonHandler = () => {

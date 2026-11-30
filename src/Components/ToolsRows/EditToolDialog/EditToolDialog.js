@@ -74,10 +74,13 @@ function EditToolDialog({ tool, toolId, onClose, onDeleted }) {
 
   const runGatherToolData = () => {
     makeLoadingRequest();
-    getRunGatherToolData(user, setLocalError, GatherToolData);
-    setTimeout(() => {
-      removeLoadingRequest();
-    }, 2000);
+    getRunGatherToolData(
+      user,
+      setLocalError,
+      GatherToolData,
+      undefined,
+      removeLoadingRequest,
+    );
   };
 
   const requestClose = useCallback(() => {
