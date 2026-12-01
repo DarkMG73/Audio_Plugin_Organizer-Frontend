@@ -61,29 +61,33 @@ const Home = ({ appVersions, isDesktopApp }) => {
 
   useEffect(() => {
     let cancelled = false;
-    storage('GET', false, 'apo-version-delay').then((savedVersionDelayObj) => {
-      if (cancelled) return;
-      let delayed = false;
-      if (
-        savedVersionDelayObj &&
-        Object.hasOwn(savedVersionDelayObj, 'delayType')
-      ) {
+    Promise.resolve(storage('GET', false, 'apo-version-delay')).then(
+      (savedVersionDelayObj) => {
+        if (cancelled) return;
+        let delayed = false;
         if (
-          savedVersionDelayObj.delayType === 'time' &&
-          Object.hasOwn(savedVersionDelayObj, 'threshold') &&
-          dateAIsLaterThanB(savedVersionDelayObj.threshold, new Date())
-        )
-          delayed = true;
-        if (
-          savedVersionDelayObj.delayType === 'release' &&
-          Object.hasOwn(savedVersionDelayObj, 'threshold') &&
-          compareAppVersions(savedVersionDelayObj.threshold, desktopVersion) >=
-            0
-        )
-          delayed = true;
-      }
-      setUserRequestedVersionDelay(delayed);
-    });
+          savedVersionDelayObj &&
+          Object.hasOwn(savedVersionDelayObj, 'delayType')
+        ) {
+          if (
+            savedVersionDelayObj.delayType === 'time' &&
+            Object.hasOwn(savedVersionDelayObj, 'threshold') &&
+            dateAIsLaterThanB(savedVersionDelayObj.threshold, new Date())
+          )
+            delayed = true;
+          if (
+            savedVersionDelayObj.delayType === 'release' &&
+            Object.hasOwn(savedVersionDelayObj, 'threshold') &&
+            compareAppVersions(
+              savedVersionDelayObj.threshold,
+              desktopVersion,
+            ) >= 0
+          )
+            delayed = true;
+        }
+        setUserRequestedVersionDelay(delayed);
+      },
+    );
     return () => {
       cancelled = true;
     };

@@ -24,6 +24,7 @@
       "react-papaparse": "^4.0.2",
       "react-redux": "^8.0.1",
       "react-scripts": "5.0.1",
+      "sass": "^1.77.6",
       "screen-size-detector": "^1.0.4",
       "web-vitals": "^2.1.4"
    },

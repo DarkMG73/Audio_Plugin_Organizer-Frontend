@@ -1,1 +1,1 @@
-export { default } from '../../clientController';
+export { default } from '../clientController';
