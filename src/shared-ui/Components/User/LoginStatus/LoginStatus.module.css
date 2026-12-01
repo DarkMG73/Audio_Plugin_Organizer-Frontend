@@ -1,308 +1,311 @@
 .db-login-container {
-  padding: 0.45rem 0.75rem;
-  margin: 0 auto 0.65rem;
-  border-radius: var(--apo-radius-md);
-  box-shadow: none;
-  border: var(--apo-hairline);
-  background: color-mix(in srgb, var(--iq-color-foreground) 72%, transparent);
+   padding: 0.45rem 0.75rem;
+   margin: 0 auto 0.65rem;
+   border-radius: var(--apo-radius-md);
+   box-shadow: none;
+   border: var(--apo-hairline);
+   background: color-mix(in srgb, var(--iq-color-foreground) 72%, transparent);
 }
 
 .db-login-container.is-demo:not(.horizontal-display) {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr));
-  align-items: start;
-  justify-items: stretch;
-  gap: 0.95rem 1.6rem;
-  width: 100%;
-  max-width: 58rem;
-  margin: 0 auto 0.75rem;
-  padding: 1.05rem 1.2rem 1.15rem;
-  border: 1px solid color-mix(in srgb, #e0a45a 42%, transparent);
-  background:
-    var(--apo-sheen),
-    color-mix(in srgb, #e0a45a 12%, color-mix(in srgb, var(--iq-color-foreground) 90%, #1b2748));
-  box-shadow: 0 0 28px -16px #e0a45a;
+   display: grid;
+   grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr));
+   align-items: start;
+   justify-items: stretch;
+   gap: 0.95rem 1.6rem;
+   width: 100%;
+   max-width: 58rem;
+   margin: 0 auto 0.75rem;
+   padding: 1.05rem 1.2rem 1.15rem;
+   border: 1px solid color-mix(in srgb, #e0a45a 42%, transparent);
+   background:
+      var(--apo-sheen),
+      color-mix(
+         in srgb,
+         #e0a45a 12%,
+         color-mix(in srgb, var(--iq-color-foreground) 90%, #1b2748)
+      );
+   box-shadow: 0 0 28px -16px #e0a45a;
 }
 
 .db-login-container h4 {
-  margin: 0;
-  padding: 0;
-  font: var(--iq-font-subheading);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.55;
+   margin: 0;
+   padding: 0;
+   font: var(--iq-font-subheading);
+   letter-spacing: 0.08em;
+   text-transform: uppercase;
+   opacity: 0.55;
 }
 
 .db-login-container,
 .button-container {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  width: 100%;
-  gap: 0.5rem 0.75rem;
-  margin: 0 0 0.5rem;
+   display: flex;
+   flex-direction: row;
+   flex-wrap: wrap;
+   justify-content: center;
+   align-items: center;
+   text-align: center;
+   width: 100%;
+   gap: 0.5rem 0.75rem;
+   margin: 0 0 0.5rem;
 }
 
 .button-container > * {
-  max-width: 11rem;
-  width: auto;
-  flex-grow: 0;
+   max-width: 11rem;
+   width: auto;
+   flex-grow: 0;
 }
 
 .button-container > button,
 .button-container > span {
-  font-size: 0.9em;
+   font-size: 0.9em;
 }
 
 .db-login-container p {
-  margin: 0;
-  padding: 0;
+   margin: 0;
+   /* padding: 0; */
 }
 
 .db-login-container button {
-  margin-top: 0;
+   margin-top: 0;
 }
 .db-login-status {
-  margin: 1em;
+   margin: 1em;
 }
 
 .db-login-status {
-  margin: auto;
+   margin: auto;
 }
 
 .login-text {
-  display: inline-flex;
-  align-items: center;
-  margin: 0;
-  padding: 0.2em 0.7em;
-  font-weight: 600;
-  width: auto;
-  box-shadow: none;
-  border: var(--apo-hairline);
-  background: color-mix(in srgb, var(--iq-color-accent) 16%, transparent);
-  color: inherit;
-  border-radius: var(--apo-radius-pill);
+   display: inline-flex;
+   align-items: center;
+   margin: 0;
+   padding: 0.2em 0.7em;
+   font-weight: 600;
+   width: auto;
+   box-shadow: none;
+   border: var(--apo-hairline);
+   background: color-mix(in srgb, var(--iq-color-accent) 16%, transparent);
+   color: inherit;
+   border-radius: var(--apo-radius-pill);
 }
 
 .demo-banner,
 .not-logged-in-text {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.22rem;
-  width: 100%;
-  max-width: 36rem;
-  margin: 0;
-  padding: 0.1rem 0.15rem 0.1rem 0;
-  text-align: left;
-  font: 500 1rem/1.45 var(--apo-font-ui);
-  font-weight: 500;
-  color: inherit;
-  background: none;
-  border: none;
-  box-shadow: none;
+   display: flex;
+   flex-direction: column;
+   align-items: flex-start;
+   gap: 0.22rem;
+   width: 100%;
+   max-width: 36rem;
+   margin: 0;
+   padding: 0.1rem 0.15rem 0.1rem 0;
+   text-align: left;
+   font: 500 1rem/1.45 var(--apo-font-ui);
+   font-weight: 500;
+   color: inherit;
+   background: none;
+   border: none;
+   box-shadow: none;
 }
 
 .demo-kicker {
-  display: inline-flex;
-  align-items: center;
-  margin: 0 0 0.18rem;
-  padding: 0.14rem 0.58rem;
-  border-radius: var(--apo-radius-pill);
-  font: 600 0.72rem/1 var(--apo-font-label);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #1b1408;
-  opacity: 1;
-  background:
-    var(--apo-sheen),
-    linear-gradient(180deg, #f3d089 0%, #e0a45a 100%);
-  box-shadow: 0 0 18px -8px #e0a45a;
+   display: inline-flex;
+   align-items: center;
+   margin: 0 0 0.18rem;
+   padding: 0.14rem 0.58rem;
+   border-radius: var(--apo-radius-pill);
+   font: 600 0.72rem/1 var(--apo-font-label);
+   letter-spacing: 0.12em;
+   text-transform: uppercase;
+   color: #1b1408;
+   opacity: 1;
+   background:
+      var(--apo-sheen), linear-gradient(180deg, #f3d089 0%, #e0a45a 100%);
+   box-shadow: 0 0 18px -8px #e0a45a;
 }
 
 .demo-title {
-  margin: 0;
-  font: 600 1.35rem/1.15 var(--apo-font-display);
-  letter-spacing: var(--iq-spacing-heading);
+   margin: 0;
+   font: 600 1.35rem/1.15 var(--apo-font-display);
+   letter-spacing: var(--iq-spacing-heading);
 }
 
 .demo-copy {
-  margin: 0.08rem 0 0;
-  max-width: 42ch;
-  font: 500 0.92rem/1.45 var(--apo-font-ui);
-  opacity: 0.78;
+   margin: 0.08rem 0 0;
+   max-width: 42ch;
+   font: 500 0.92rem/1.45 var(--apo-font-ui);
+   opacity: 0.78;
 }
 
 .db-login-container.is-demo:not(.horizontal-display) .db-login-status-container,
 .db-login-container.is-demo:not(.horizontal-display) .db-login-status {
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  min-width: 0;
+   width: 100%;
+   max-width: none;
+   margin: 0;
+   padding: 0;
+   min-width: 0;
 }
 
 .db-login-container.is-demo:not(.horizontal-display) .form-container {
-  box-shadow: none;
-  width: 100%;
-  max-width: none;
-  padding: 0;
-  margin: 0;
-  border: none;
-  border-radius: 0;
-  background: transparent;
+   box-shadow: none;
+   width: 100%;
+   max-width: none;
+   padding: 0;
+   margin: 0;
+   border: none;
+   border-radius: 0;
+   background: transparent;
 }
 
 .db-login-container.is-demo:not(.horizontal-display) .button-container {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: center;
-  width: 100%;
-  max-width: none;
-  min-width: 0;
-  margin: 0;
-  gap: 0.45rem;
+   display: flex;
+   flex-direction: column;
+   align-items: stretch;
+   justify-content: center;
+   width: 100%;
+   max-width: none;
+   min-width: 0;
+   margin: 0;
+   gap: 0.45rem;
 }
 
 .db-login-container.is-demo:not(.horizontal-display) .button-container > * {
-  max-width: none;
-  width: 100%;
+   max-width: none;
+   width: 100%;
 }
 
 .db-login-container.is-demo:not(.horizontal-display) .form-container > div {
-  width: 100%;
-  margin: 0;
+   width: 100%;
+   margin: 0;
 }
 
 .form-container {
-  box-shadow: none;
-  width: 100%;
-  max-width: none;
-  border-radius: var(--apo-radius-md);
-  margin: 0;
-  padding: 0;
-  background: transparent;
+   box-shadow: none;
+   width: 100%;
+   max-width: none;
+   border-radius: var(--apo-radius-md);
+   margin: 0;
+   padding: 0;
+   background: transparent;
 }
 
 .button-container > button {
-  margin: 0;
-  padding: 0.35em 1em;
-  width: auto;
-  min-width: 6.5rem;
-  flex-grow: 0;
-  justify-content: center;
-  align-items: center;
-  background: transparent;
-  color: inherit;
-  box-shadow: none;
-  border: var(--apo-hairline);
-  font: var(--iq-font-body-text);
-  font-size: 0.85rem;
-  font-weight: 600;
+   margin: 0;
+   padding: 0.35em 1em;
+   width: auto;
+   min-width: 6.5rem;
+   flex-grow: 0;
+   justify-content: center;
+   align-items: center;
+   background: transparent;
+   color: inherit;
+   box-shadow: none;
+   border: var(--apo-hairline);
+   font: var(--iq-font-body-text);
+   font-size: 0.85rem;
+   font-weight: 600;
 }
 
 /* HORIZONTAL DISPLAY */
 .db-login-container.horizontal-display {
-  display: flex;
-  flex-direction: row;
-  margin: 0 auto;
-  padding: 0;
-  max-width: max-content;
-  font: inherit;
-  max-height: 100%;
-  height: fit-content;
+   display: flex;
+   flex-direction: row;
+   margin: 0 auto;
+   padding: 0;
+   max-width: max-content;
+   font: inherit;
+   max-height: 100%;
+   height: fit-content;
 }
 .db-login-container.horizontal-display * {
-  display: flex;
-  flex-direction: row;
-  margin: 0 auto;
-  padding: 0;
-  max-width: max-content;
-  font: inherit;
-  /* height: 30px; */
-  min-height: fit-content;
-  max-width: 100%;
+   display: flex;
+   flex-direction: row;
+   margin: 0 auto;
+   padding: 0;
+   max-width: max-content;
+   font: inherit;
+   /* height: 30px; */
+   min-height: fit-content;
+   max-width: 100%;
 }
 
 .db-login-container.horizontal-display form input,
 .db-login-container.horizontal-display form button {
-  min-height: 30px;
-  height: 100%;
-  max-height: none;
+   min-height: 30px;
+   height: 100%;
+   max-height: none;
 }
 
 .db-login-container.horizontal-display span {
-  display: flex;
-  align-items: center;
+   display: flex;
+   align-items: center;
 }
 
 .db-login-container.horizontal-display span * {
-  min-height: 30px;
+   min-height: 30px;
 }
 
 .db-login-container.horizontal-display span button {
-  margin-left: 1em;
-  color: var(--iq-color-foreground);
-  text-shadow: 0 0 3px wheat;
-  background: linear-gradient(
-    var(--iq-color-accent) 37%,
-    rgba(0, 0, 0, 1) 100%
-  );
-  max-height: min-content;
-  min-height: max-content;
-  margin: auto;
+   margin-left: 1em;
+   color: var(--iq-color-foreground);
+   text-shadow: 0 0 3px wheat;
+   background: linear-gradient(
+      var(--iq-color-accent) 37%,
+      rgba(0, 0, 0, 1) 100%
+   );
+   max-height: min-content;
+   min-height: max-content;
+   margin: auto;
 }
 .db-login-container.horizontal-display label {
-  display: none;
+   display: none;
 }
 .db-login-container.horizontal-display input::placeholder {
-  color: #0000005e;
-  opacity: 1;
-  font-weight: 700;
+   color: #0000005e;
+   opacity: 1;
+   font-weight: 700;
 }
 .db-login-container.horizontal-display input {
-  border: 1px inset #c8c8c8;
+   border: 1px inset #c8c8c8;
 }
 .db-login-container.horizontal-display button {
-  margin: 0 1em 0 0;
-  padding: 0 1em;
+   margin: 0 1em 0 0;
+   padding: 0 1em;
 }
 
 .db-login-container.horizontal-display p {
-  margin: 0;
+   margin: 0;
 }
 .db-login-container.horizontal-display .not-logged-in-text,
 .db-login-container.horizontal-display h4,
 .db-login-container.horizontal-display h3 {
-  display: none;
+   display: none;
 }
 
 .db-login-container.horizontal-display .button-container,
 .db-login-container.horizontal-display .form-container {
-  margin: 0 auto;
-  padding: 0;
-  box-shadow: none;
+   margin: 0 auto;
+   padding: 0;
+   box-shadow: none;
 }
 
 .db-login-container.horizontal-display .not-logged-in-text {
-  display: none;
+   display: none;
 }
 
 .db-login-container.horizontal-display .login-question {
-  margin-right: 3em;
+   margin-right: 3em;
 }
 
 .db-login-container.horizontal-display .login-text {
-  padding: 0 1em;
-  background: none;
-  color: inherit;
-  border: none;
-  box-shadow: none;
-  align-items: center;
-  max-width: max-content;
-  min-width: 10em;
+   padding: 0 1em;
+   background: none;
+   color: inherit;
+   border: none;
+   box-shadow: none;
+   align-items: center;
+   max-width: max-content;
+   min-width: 10em;
 }
