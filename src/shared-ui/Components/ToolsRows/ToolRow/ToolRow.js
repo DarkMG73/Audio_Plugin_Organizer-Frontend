@@ -2,7 +2,7 @@ import { useState, useEffect, memo } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import styles from './ToolRow.module.css';
 import layoutStyles from './ToolLayouts.module.css';
-import { isValidHttpUrl } from '../../../Hooks/utility';
+import { isValidHttpUrl, preferHttpsUrl } from '../../../Hooks/utility';
 import CardSecondary from '../../../UI/Cards/CardSecondary/CardSecondary';
 import useDefaultImageIsAvailable from '../../../Hooks/useDefaultImageIsAvailable';
 import useFindSelectedImage from '../../../Hooks/useFindSelectedImage';
@@ -30,7 +30,7 @@ const CHIP_CLASS = {
 
 function resolvePhotoSrc(tool, functions, findSelectedImage, defaultImageIsAvailable, defaultImages) {
   const raw = tool && tool.photoURL;
-  if (isValidHttpUrl(raw)) return raw;
+  if (isValidHttpUrl(raw)) return preferHttpsUrl(raw);
   if (raw) return findSelectedImage(raw) || placeholderImage;
   return defaultImageIsAvailable(functions, defaultImages) || placeholderImage;
 }

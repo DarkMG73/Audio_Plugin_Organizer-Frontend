@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useSelector } from 'react-redux';
 import styles from './ToolDetailDialog.module.css';
-import { isValidHttpUrl } from '../../../Hooks/utility';
+import { isValidHttpUrl, preferHttpsUrl } from '../../../Hooks/utility';
 import useDefaultImageIsAvailable from '../../../Hooks/useDefaultImageIsAvailable';
 import useFindSelectedImage from '../../../Hooks/useFindSelectedImage';
 import placeholderImage from '../../../assets/images/generic_plugin_images/default.jpg';
@@ -75,7 +75,7 @@ function groupFunctionItems(items) {
 
 function resolvePhotoSrc(tool, functions, findSelectedImage, defaultImageIsAvailable, defaultImages) {
   const raw = tool && tool.photoURL;
-  if (isValidHttpUrl(raw)) return raw;
+  if (isValidHttpUrl(raw)) return preferHttpsUrl(raw);
   if (raw) return findSelectedImage(raw) || placeholderImage;
   return defaultImageIsAvailable(functions, defaultImages) || placeholderImage;
 }
@@ -98,10 +98,11 @@ function formatOversampling(value) {
 function formatPhotoSource(tool) {
   const raw = tool && tool.photoURL ? String(tool.photoURL).trim() : '';
   if (isValidHttpUrl(raw)) {
+    const href = preferHttpsUrl(raw);
     try {
-      return { href: raw, label: new URL(raw).hostname.replace(/^www\./, '') };
+      return { href, label: new URL(href).hostname.replace(/^www\./, '') };
     } catch (error) {
-      return { href: raw, label: raw };
+      return { href, label: href };
     }
   }
   if (raw) return { href: '', label: 'Custom image' };

@@ -11,7 +11,12 @@ const Footer = ({
 }) => {
   const { localData, desktopVersion, desktopVersionDownloadLink, webVersion } =
     appVersions || {};
-  const webVersionLabel = process.env.REACT_APP_VERSION || webVersion || '';
+  const webVersionLabel =
+    (typeof process !== 'undefined' &&
+      process.env &&
+      process.env.REACT_APP_VERSION) ||
+    webVersion ||
+    '';
   return (
     <div className={styles['footer-container']}>
       {' '}

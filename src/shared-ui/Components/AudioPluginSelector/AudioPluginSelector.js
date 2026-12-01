@@ -5,7 +5,7 @@ import GatherToolData from '../../Hooks/GatherToolData';
 import PushButton from '../../UI/Buttons/PushButton/PushButton';
 import CardPrimaryLarge from '../../UI/Cards/CardPrimaryLarge/CardPrimaryLarge';
 import CardSecondary from '../../UI/Cards/CardSecondary/CardSecondary';
-import { isValidHttpUrl } from '../../Hooks/utility';
+import { isValidHttpUrl, preferHttpsUrl } from '../../Hooks/utility';
 import useRunGatherToolData from '../../Hooks/useRunGatherToolData';
 import useSortToolsList from '../../Hooks/useSortToolsList';
 import useSubmitSelectionsHandler from '../../Hooks/useSubmitSelectionsHandler';
@@ -71,7 +71,9 @@ const AudioPluginSelector = ({
 
     if (isValidLink) {
       // value = <img key={title + value} src={value} alt={title} />;
-      output = <img key={title + value} src={value} alt={title} />;
+      output = (
+        <img key={title + value} src={preferHttpsUrl(value)} alt={title} />
+      );
     } else if (value !== undefined) {
       const photoSrc =
         value !== ''

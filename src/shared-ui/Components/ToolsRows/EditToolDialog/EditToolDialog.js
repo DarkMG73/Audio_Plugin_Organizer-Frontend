@@ -11,14 +11,14 @@ import useGroomAudioFormData from '../../../Hooks/useGroomAudioFormData';
 import useSaveAudioFormData from '../../../Hooks/useSaveAudioFormData';
 import useRunGatherToolData from '../../../Hooks/useRunGatherToolData';
 import useFindSelectedImage from '../../../Hooks/useFindSelectedImage';
-import { groomFormOutput, isValidHttpUrl } from '../../../Hooks/utility';
+import { groomFormOutput, isValidHttpUrl, preferHttpsUrl } from '../../../Hooks/utility';
 import { deleteAPlugin as deleteDocFromDb } from '../../../storage/audioToolsDB';
 import { loadingRequestsActions } from '../../../store/loadingRequestsSlice';
 import placeholderImage from '../../../assets/images/generic_plugin_images/default.jpg';
 
 function resolvePhotoSrc(tool, findSelectedImage) {
   const raw = tool && tool.photoURL;
-  if (isValidHttpUrl(raw)) return raw;
+  if (isValidHttpUrl(raw)) return preferHttpsUrl(raw);
   if (raw) return findSelectedImage(raw) || placeholderImage;
   return placeholderImage;
 }

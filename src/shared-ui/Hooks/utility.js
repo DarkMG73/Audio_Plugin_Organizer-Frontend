@@ -61,6 +61,18 @@ export function isValidHttpUrl(string) {
   return url.protocol === 'http:' || url.protocol === 'https:';
 }
 
+export function preferHttpsUrl(string) {
+  if (!isValidHttpUrl(string)) return string;
+  try {
+    const url = new URL(string);
+    if (url.protocol === 'http:') {
+      url.protocol = 'https:';
+      return url.toString();
+    }
+  } catch (_) {}
+  return string;
+}
+
 /// Refresh Tokens /////////////////////////////
 export const refreshTokenSetup = (res) => {
   // Timing to renew access token

@@ -127,6 +127,11 @@ const PluginOrganizerApp = () => {
          });
    };
 
+   function authUserKey(u) {
+      if (!u) return "";
+      return String(u._id || u.id || "");
+   }
+
    function isElectron() {
       // Renderer process
       if (
@@ -215,10 +220,20 @@ const PluginOrganizerApp = () => {
          runGatherToolData(user);
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
-   }, [user, dispatch]);
+   }, [authUserKey(user), dispatch]);
 
    useEffect(() => {
-      setUser(userLoggedIn);
+      if (!userLoggedIn) {
+         setUser(function (prev) {
+            return prev ? false : prev;
+         });
+         return;
+      }
+      setUser(function (prev) {
+         return authUserKey(prev) === authUserKey(userLoggedIn)
+            ? prev
+            : userLoggedIn;
+      });
    }, [userLoggedIn]);
 
    // useEffect(() => {
