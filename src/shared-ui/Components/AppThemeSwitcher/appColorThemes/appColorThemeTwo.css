@@ -95,10 +95,29 @@ https://colordesigner.io/color-palette-builder?mode=lch#121232-C1E6F6-43BDE9-2F5
    --iq-color-background-contrast: #f6ebc1;
    /*** Foreground ***/
    --iq-color-foreground: #121232;
+   --iq-color-foreground-dark: hsl(240, 47%, 6.5%);
+   --iq-color-foreground-light: hsl(240, 47%, 19.5%);
    --iq-color-foreground-gradient: linear-gradient(
       177deg,
-      hsl(240, 47%, 53%) -17%,
+      #43bde9 -17%,
       #121232 36%
+   );
+   /* --iq-color-foreground-gradient: linear-gradient(
+      177deg,
+      hsl(240 70.5% 19.5% / 1) -17%,
+      #121232 36%
+   );
+   --iq-color-foreground-gradient: linear-gradient(
+      177deg,
+      var(--iq-color-accent) -17%,
+      #121232 36%
+   ); */
+   --iq-color-foreground-gradient: linear-gradient(
+      180deg,
+      var(--iq-color-foreground-light) 0%,
+      #121232 12.5%,
+      #121232 87.5%,
+      var(--iq-color-foreground-dark) 100%
    );
    --iq-color-foreground-radial-gradient: radial-gradient(
       var(--iq-color-accent) 20%,
