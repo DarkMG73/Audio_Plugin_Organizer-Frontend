@@ -28,41 +28,39 @@ export class ErrorBoundary extends Component {
       return (
         <CardPrimary
           styles={{
-            boxShadow:
-              'inset 4px 4px 14px -7px rgb(255 255 255), inset -4px -4px 14px -7px rgb(0 0 0 / 50%), 0 0 30px var(--iq-color-accent)',
-            margin: '30px auto',
-            background: 'var(--iq-color-foreground-gradient)',
+            width: '100%',
+            maxWidth: '42rem',
+            margin: '1.5rem auto',
           }}
         >
-          <div className={styles['error-container']}>
-            <h1>Oh No! This component is not working!</h1>
-            <h2>Gremlins must have messed with the wires!</h2>
-            <div className={styles['error-text-container']}>
-              <p>
-                Sorry about this. :( Something did not quite work right. Make
-                sure the browser is connected to the internet and any firewalls
-                are not preventing this app from reaching out to the database.
-                Then refresh the browser and see if thr worker elves kicked
-                those gremlins' behinds outta here!
-              </p>
-              <p>
-                {' '}
-                if the problem continues, please send a quick email so this can
-                be looked into
-              </p>{' '}
-              Click this link for a fully populated and ready-to-send email.
-              <a
-                href={`mailto:general@glassinteractive.com?body=${encodeURIComponent(
-                  'Hello! an error has occured on the Production Tools Organizer: ' +
-                    this.state.error.toString() +
-                    ' ||| ' +
-                    this.state.errorInfo.componentStack,
-                )}`}
-              >
-                Send the email {'\u2B95'}
-              </a>
-              <p>The error: {this.state.error.toString()}</p>
-            </div>
+          <div className={styles.panel} role="alert">
+            <p className={styles.kicker}>Component error</p>
+            <h1 className={styles.title}>
+              Oh no! This component is not working.
+            </h1>
+            <p className={styles.message}>
+              Something did not load correctly. Check the connection, then
+              refresh and try again.
+            </p>
+            {this.state.error ? (
+              <p className={styles.detail}>{this.state.error.toString()}</p>
+            ) : null}
+            <p className={styles.help}>
+              If this keeps happening, send a quick note so we can look into it.
+            </p>
+            <a
+              className={styles.mail}
+              href={`mailto:general@glassinteractive.com?body=${encodeURIComponent(
+                'Hello! An error occurred in Audio Plugin Organizer: ' +
+                  this.state.error.toString() +
+                  ' ||| ' +
+                  (this.state.errorInfo && this.state.errorInfo.componentStack
+                    ? this.state.errorInfo.componentStack
+                    : ''),
+              )}`}
+            >
+              Email support
+            </a>
           </div>
         </CardPrimary>
       );

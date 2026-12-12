@@ -3,7 +3,7 @@
 }
 
 .filter-hint {
-   font-size: 0.72rem;
+   font-size: var(--apo-text-sm);
    letter-spacing: 0.04em;
    opacity: 0.7;
    margin: 0.4em 0.75em 0.6em;
@@ -215,7 +215,7 @@
 .slide-button-inner-wrap input[type="checkbox"] + label {
    flex-grow: 1;
    padding: 0.2em 0.35em;
-   font-size: 12px;
+   font-size: var(--apo-text-md);
    font-weight: 600;
    border: none;
 }
@@ -233,9 +233,7 @@
 }
 .slide-button-inner-wrap input[type="checkbox"]:active,
 .slide-button-inner-wrap input[type="checkbox"]:checked:active {
-   box-shadow:
-      0 1px 2px rgba(0, 0, 0, 0.05),
-      inset 0px 1px 3px rgba(0, 0, 0, 0.1);
+   box-shadow: var(--apo-boxshadow-sunken);
 }
 
 .slide-button-inner-wrap input[type="checkbox"]:checked {
@@ -258,7 +256,7 @@ div[class*="MobileSlideContainer_container"]
 }
 .slide-button-inner-wrap input[type="checkbox"]:checked:after {
    content: "\2714";
-   font-size: 14px;
+   font-size: var(--apo-text-lg);
    position: absolute;
    font-weight: 700;
    top: 50%;

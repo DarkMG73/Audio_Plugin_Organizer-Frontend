@@ -27,7 +27,7 @@
 /* defaults */
 
 html {
-   font-size: 10px;
+   font-size: 87.5%;
    background: var(--iq-color-foreground);
    color: var(--iq-color-background-warm);
 }
@@ -123,9 +123,7 @@ strong {
 .popup > * {
    position: relative;
    border: 3px solid var(--iq-color-accent-2);
-   box-shadow:
-      0 0 20px 0 var(--iq-color-accent-2),
-      inset 0 0 20px 0 var(--iq-color-accent-2);
+   box-shadow: var(--apo-boxshadow-overlay);
    border-radius: var(--apo-radius-lg);
    padding: 1.25rem;
    color: var(--iq-color-background-contrast);

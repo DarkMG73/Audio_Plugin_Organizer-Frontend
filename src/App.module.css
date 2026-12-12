@@ -74,7 +74,7 @@
    flex-direction: column;
    align-items: center;
    justify-content: center;
-   font-size: calc(10px + 2vmin);
+   font-size: calc(0.7143rem + 2vmin);
    color: white;
 }
 
@@ -127,18 +127,15 @@
 }
 
 .error-wrapper {
-   border-radius: var(--apo-radius-md) var(--apo-radius-md) 0 0;
    position: fixed;
-   bottom: 0;
+   bottom: 1.25rem;
    left: 50%;
-   transform: translate(-50%, 100%) scale(1, 0);
+   transform: translate(-50%, calc(100% + 2.5rem));
    z-index: 100000;
-   transition: 0.3s all ease;
-   transform-origin: bottom;
-   transition-timing-function: cubic-bezier(0.02, 1.03, 0.36, 5);
-   max-height: 100%;
+   width: min(42rem, calc(100% - 2rem));
    max-width: 100%;
-   width: 100%;
+   pointer-events: none;
+   transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .error-wrapper > * {
@@ -147,20 +144,38 @@
 }
 
 .error-active {
-   transform: translate(-50%, 0) scale(1, 1);
-   max-width: 100%;
-   min-width: 0;
+   transform: translate(-50%, 0);
+   pointer-events: auto;
 }
 
 .error-close-button {
    position: absolute;
-   right: 24px;
-   top: 24px;
-   background: transparent;
-   border: none;
+   right: 0.7rem;
+   top: 0.7rem;
+   z-index: 1;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 1.85rem;
+   height: 1.85rem;
+   padding: 0;
+   border-radius: var(--apo-radius-pill);
+   border: var(--apo-hairline);
+   background:
+      var(--apo-sheen),
+      color-mix(in srgb, var(--iq-color-foreground) 42%, #243056);
    color: inherit;
-   text-shadow: 0 0 1px var(--iq-color-accent);
-   font-size: 18px;
+   font: 600 var(--apo-text-xl)/1 var(--apo-font-ui);
+   cursor: pointer;
+   box-shadow: var(--apo-boxshadow-small-glow-inner);
+   transition:
+      background var(--apo-ease),
+      box-shadow var(--apo-ease),
+      transform var(--apo-ease);
+}
+
+body[class*='can-hover'] .error-close-button:hover {
+   box-shadow: var(--apo-glow-soft), var(--apo-boxshadow-small-glow-inner);
 }
 
 .loader-wrap {
@@ -173,9 +188,7 @@
    border-radius: var(--apo-radius-md) 0 0 var(--apo-radius-md);
    background: var(--iq-color-foreground);
    color: var(--iq-color-background-warm);
-   box-shadow:
-      inset 3px 3px 11px -7px,
-      7px 7px 10px -7px black;
+   box-shadow: var(--apo-boxshadow-outer);
 }
 
 .loader-wrap div {
@@ -213,11 +226,7 @@
    color: var(--iq-color-background) !important;
    border-radius: var(--apo-radius-md);
    border: none;
-   box-shadow:
-      3px 3px 7px -4px white inset,
-      -3px -3px 7px -4px black inset,
-      0 0 30px 0 var(--iq-color-accent-light),
-      0 0 7px 2px var(--iq-color-accent) inset;
+   box-shadow: var(--apo-boxshadow-overlay);
    margin: auto !important;
    position: fixed !important;
    top: 50% !important;
@@ -243,9 +252,7 @@
    z-index: 1;
 }
 :global(.modal_default_main) button {
-   box-shadow:
-      3px 3px 7px -4px white inset,
-      -3px -3px 7px -4px black inset;
+   box-shadow: var(--apo-boxshadow-small-glow-inner);
    background: var(--iq-color-accent);
    color: var(--iq-color-foreground);
    border-radius: 0;

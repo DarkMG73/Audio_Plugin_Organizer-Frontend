@@ -6,8 +6,8 @@ import './appColorThemes/appColorThemeTwo.css';
 import '../../designSystem.css';
 
 const themeOptions = {
-  themeOne: 'Steel Theme',
-  themeTwo: 'Night Theme',
+  themeOne: 'Steel',
+  themeTwo: 'Night',
 };
 const defaultTheme = 'themeOne';
 
@@ -21,40 +21,49 @@ function applyBodyTheme(theme) {
 const AppThemeSwitcher = () => {
   const [savedTheme, setSavedTheme] = useState(defaultTheme);
 
-  const handleThemeChange = (e) => {
-    const theme = e.target.value;
+  const handleThemeChange = (theme) => {
     applyBodyTheme(theme);
     setSavedTheme(theme);
     storage('ADD', { appTheme: theme }, 'appTheme', false);
+    window.dispatchEvent(new Event('apo-chrome-change'));
   };
 
   useEffect(() => {
     let cancelled = false;
-    Promise.resolve(storage('GET', {}, 'appTheme')).then((themeSelection) => {
-      if (cancelled) return;
-      const theme =
-        themeSelection && themeOptions[themeSelection.appTheme]
-          ? themeSelection.appTheme
-          : defaultTheme;
-      applyBodyTheme(theme);
-      setSavedTheme(theme);
-    });
+    const syncFromStorage = () => {
+      Promise.resolve(storage('GET', {}, 'appTheme')).then((themeSelection) => {
+        if (cancelled) return;
+        const theme =
+          themeSelection && themeOptions[themeSelection.appTheme]
+            ? themeSelection.appTheme
+            : defaultTheme;
+        applyBodyTheme(theme);
+        setSavedTheme(theme);
+      });
+    };
+    syncFromStorage();
+    window.addEventListener('apo-chrome-change', syncFromStorage);
     return () => {
       cancelled = true;
+      window.removeEventListener('apo-chrome-change', syncFromStorage);
     };
   }, []);
 
   return (
-    <div>
-      <div className={Styles['button-wrap']}>
-        <select name="theme" value={savedTheme} onChange={handleThemeChange}>
-          {Object.entries(themeOptions).map((entry) => (
-            <option key={entry[0]} value={entry[0]}>
-              {entry[1]}
-            </option>
-          ))}
-        </select>
-      </div>
+    <div className={Styles.switcher} role="group" aria-label="Color theme">
+      {Object.entries(themeOptions).map(([id, label]) => (
+        <button
+          key={id}
+          type="button"
+          className={`${Styles.option}${
+            savedTheme === id ? ` ${Styles.active}` : ''
+          }`}
+          aria-pressed={savedTheme === id}
+          onClick={() => handleThemeChange(id)}
+        >
+          {label}
+        </button>
+      ))}
     </div>
   );
 };

@@ -26,7 +26,7 @@
          #e0a45a 12%,
          color-mix(in srgb, var(--iq-color-foreground) 90%, #1b2748)
       );
-   box-shadow: 0 0 28px -16px #e0a45a;
+   box-shadow: var(--apo-glow);
 }
 
 .db-login-container h4 {
@@ -59,7 +59,7 @@
 
 .button-container > button,
 .button-container > span {
-   font-size: 0.9em;
+   font-size: var(--apo-text-base);
 }
 
 .db-login-container p {
@@ -103,7 +103,7 @@
    margin: 0;
    padding: 0.1rem 0.15rem 0.1rem 0;
    text-align: left;
-   font: 500 1rem/1.45 var(--apo-font-ui);
+   font: 500 var(--apo-text-lg)/1.45 var(--apo-font-ui);
    font-weight: 500;
    color: inherit;
    background: none;
@@ -117,26 +117,26 @@
    margin: 0 0 0.18rem;
    padding: 0.14rem 0.58rem;
    border-radius: var(--apo-radius-pill);
-   font: 600 0.72rem/1 var(--apo-font-label);
+   font: 600 var(--apo-text-sm)/1 var(--apo-font-label);
    letter-spacing: 0.12em;
    text-transform: uppercase;
    color: #1b1408;
    opacity: 1;
    background:
       var(--apo-sheen), linear-gradient(180deg, #f3d089 0%, #e0a45a 100%);
-   box-shadow: 0 0 18px -8px #e0a45a;
+   box-shadow: var(--apo-glow);
 }
 
 .demo-title {
    margin: 0;
-   font: 600 1.35rem/1.15 var(--apo-font-display);
+   font: 600 var(--apo-text-2xl)/1.15 var(--apo-font-display);
    letter-spacing: var(--iq-spacing-heading);
 }
 
 .demo-copy {
    margin: 0.08rem 0 0;
    max-width: 42ch;
-   font: 500 1.2rem/1.45 var(--apo-font-ui);
+   font: 500 var(--apo-text-2xl)/1.45 var(--apo-font-ui);
    opacity: 0.78;
 }
 
@@ -207,7 +207,7 @@
    box-shadow: none;
    border: var(--apo-hairline);
    font: var(--iq-font-body-text);
-   font-size: 0.85rem;
+   font-size: var(--apo-text-md);
    font-weight: 600;
 }
 

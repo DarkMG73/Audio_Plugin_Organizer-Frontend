@@ -1,7 +1,71 @@
-.error-container {
-  padding: 3em;
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  padding: 0.35rem 0.2rem 0.2rem;
+  text-align: left;
 }
 
-.error-text-container {
-  max-width: 800px;
+.kicker {
+  margin: 0;
+  font: 600 var(--apo-text-sm)/1.3 var(--apo-font-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.62;
+}
+
+.title {
+  margin: 0;
+  font: 600 var(--apo-text-2xl)/1.2 var(--apo-font-display);
+  letter-spacing: var(--iq-spacing-heading);
+}
+
+.message,
+.help,
+.detail {
+  margin: 0;
+  font: 500 var(--apo-text-md)/1.45 var(--apo-font-ui);
+}
+
+.help {
+  font-size: var(--apo-text-md);
+  opacity: 0.78;
+}
+
+.detail {
+  margin-top: 0.2rem;
+  padding: 0.55rem 0.7rem;
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: var(--apo-radius-sm);
+  border: var(--apo-hairline);
+  background: var(--apo-surface-sunken, transparent);
+  white-space: pre-wrap;
+  font-size: var(--apo-text-sm);
+  opacity: 0.88;
+}
+
+.mail {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.45rem 0 0;
+  min-height: 1.95rem;
+  padding: 0 0.95rem;
+  border-radius: var(--apo-radius-pill);
+  border: var(--apo-hairline);
+  background:
+    var(--apo-sheen),
+    color-mix(in srgb, var(--iq-color-foreground) 42%, #243056);
+  color: inherit;
+  font: 600 var(--apo-text-sm)/1 var(--apo-font-ui);
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  box-shadow: var(--apo-boxshadow-small-glow-inner);
+}
+
+body[class*='can-hover'] .mail:hover {
+  box-shadow: var(--apo-glow-soft), var(--apo-boxshadow-small-glow-inner);
+  transform: translateY(-1px);
 }

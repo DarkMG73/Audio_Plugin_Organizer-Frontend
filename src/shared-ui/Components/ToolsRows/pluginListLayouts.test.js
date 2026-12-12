@@ -28,4 +28,14 @@ describe('pluginListLayouts', () => {
     expect(asItemList(true)).toEqual(['true']);
     expect(asItemList('')).toEqual([]);
   });
+
+  test('asItemList drops blanks and spacer rows', () => {
+    expect(asItemList(['EQ', ' ', '', 'SPACER-User Added ~ User Added'])).toEqual(
+      ['EQ'],
+    );
+    expect(asItemList(['Vibey Analog', ' ', '/', ''])).toEqual(['Vibey Analog']);
+    expect(asItemList(['  Digital Precision  ', '—', '-'])).toEqual([
+      'Digital Precision',
+    ]);
+  });
 });

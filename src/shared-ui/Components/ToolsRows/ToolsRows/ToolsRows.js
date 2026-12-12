@@ -94,7 +94,10 @@ function ToolsRows(props) {
         ) : (
           <Card
             key="toolsrows-2"
-            styles={{ borderRadius: '30px', padding: '3em' }}
+            styles={{
+              borderRadius: 'var(--apo-radius-lg)',
+              padding: '3em',
+            }}
           >
             {!props.showLoader && (
               <Fragment>

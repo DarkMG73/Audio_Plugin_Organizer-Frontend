@@ -5,7 +5,12 @@
    "homepage": "./",
    "dependencies": {
       "@daypilot/modal": "^3.17.0",
+      "@fontsource/bruno-ace-sc": "^5.3.1",
+      "@fontsource/ibm-plex-sans-kr": "^5.3.1",
       "@fontsource/kodchasan": "^4.5.10",
+      "@fontsource/martel": "^5.3.1",
+      "@fontsource/noto-sans": "^5.3.1",
+      "@fontsource/noto-sans-nandinagari": "^5.3.1",
       "@reduxjs/toolkit": "^1.8.1",
       "@tanstack/react-virtual": "^3.14.26",
       "@testing-library/jest-dom": "^5.16.4",
@@ -53,6 +58,8 @@
       ]
    },
    "devDependencies": {
+      "baseline-browser-mapping": "^2.11.43",
+      "caniuse-lite": "^1.0.30001832",
       "react-error-overlay": "6.0.9"
    }
 }

@@ -58,7 +58,7 @@
 
 .button-section-container button,
 .button-section-container span {
-  font-size: 0.9em;
+  font-size: var(--apo-text-base);
 }
 
 .button-section-container button:hover {
@@ -83,24 +83,19 @@
   align-items: center;
   background: var(--iq-color-background-warm-gradient) !important;
   color: var(--iq-color-foreground) !important;
-  box-shadow:
-    inset 1px 1px 1px rgb(255 255 255 / 25%),
-    inset 1px -1px 1px rgb(0 0 0 / 15%),
-    1px 1px 5px -3px black;
+  box-shadow: var(--apo-boxshadow-small-glow-inner);
   border: none;
   font: var(--iq-font-body-text);
-  font-size: 1em;
+  font-size: var(--apo-text-lg);
   font-weight: 700;
 }
 
 .form-container {
-  box-shadow:
-    3px 3px 10px -7px inset black,
-    -3px -3px 10px -7px inset white;
+  box-shadow: var(--apo-boxshadow-sunken);
   width: 100%;
   max-width: none;
   padding: 1em;
-  border-radius: 10px;
+  border-radius: var(--apo-radius-md);
   margin: 1em;
 }
 
@@ -113,9 +108,7 @@
   width: 100%;
   max-width: 100%;
   padding: 1em;
-  box-shadow:
-    7px 7px 10px -7px black inset,
-    -7px -7px 10px -7px #b8b8b8 inset;
+  box-shadow: var(--apo-boxshadow-sunken);
   border-radius: var(--apo-radius-control);
 }
 

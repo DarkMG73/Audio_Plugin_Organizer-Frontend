@@ -27,5 +27,5 @@
 }
 
 .special-character {
-  font-family: Kodchasan, sans-serif;
+  font-family: var(--apo-font-ui);
 }

@@ -9,12 +9,41 @@ import PluginSearch from "../../PluginSearch/PluginSearch";
 import EditToolDialog from "../EditToolDialog/EditToolDialog";
 import ToolDetailDialog from "../ToolDetailDialog/ToolDetailDialog";
 import { hasActiveFilters } from "../../../Hooks/SetFilteredToolList";
+import storage from "../../../storage/storage";
+import {
+   DEFAULT_LAYOUT,
+   normalizeDisplayFormat
+} from "../pluginListLayouts";
+
+const DISPLAY_FORMAT_STORAGE_KEY = "appDisplayFormat";
+
+function readSavedDisplayFormat() {
+   try {
+      const saved = storage("GET", {}, DISPLAY_FORMAT_STORAGE_KEY);
+      if (saved && saved.displayFormat) {
+         return normalizeDisplayFormat(saved.displayFormat);
+      }
+   } catch (error) {
+      /* keep default */
+   }
+   return DEFAULT_LAYOUT;
+}
 
 const PluginFinder = lazy(() => import("../../PluginFinder/PluginFinder"));
 
 function ToolsRowsList(props) {
    const [toolsAreReady, setToolsAreReady] = useState(false);
-   const [displayFormat, setDisplayFormat] = useState("essentials");
+   const [displayFormat, setDisplayFormatState] = useState(readSavedDisplayFormat);
+   const setDisplayFormat = useCallback((format) => {
+      const next = normalizeDisplayFormat(format);
+      setDisplayFormatState(next);
+      storage(
+         "ADD",
+         { displayFormat: next },
+         DISPLAY_FORMAT_STORAGE_KEY,
+         false
+      );
+   }, []);
    const [openAll, setOpenAll] = useState(false);
    const [scanOpen, setScanOpen] = useState(false);
    const [editingTool, setEditingTool] = useState(null);

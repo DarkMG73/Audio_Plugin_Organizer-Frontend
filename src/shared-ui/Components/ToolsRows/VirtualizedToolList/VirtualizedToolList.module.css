@@ -42,12 +42,12 @@
 }
 
 .virtual-list[data-display-format='essentials'] .virtual-row {
-  grid-auto-rows: 16.5rem;
+  grid-auto-rows: 17.5rem;
 }
 
 .virtual-list[data-display-format='essentials'] .virtual-row > * {
-  height: 16.5rem;
-  max-height: 16.5rem;
+  height: 17.5rem;
+  max-height: 17.5rem;
   overflow: hidden;
 }
 

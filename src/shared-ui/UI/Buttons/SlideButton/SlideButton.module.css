@@ -22,9 +22,7 @@
   right: 0;
   bottom: 0;
   background: var(--iq-color-background-warm-gradient);
-  box-shadow: inset 1px 1px 7px -5px black,
-    inset 30px 30px 30px -15px rgba(0, 0, 0, 0.077), 1px 1px 7px -5px white,
-    inset -1px -1px 7px -5px white;
+  box-shadow: var(--apo-boxshadow-sunken);
   -webkit-transition: 0.4s;
   transition: 0.2s all linear;
 }
@@ -36,9 +34,7 @@
   width: 50%;
   left: 0;
   background: var(--iq-color-background-warm-gradient);
-  box-shadow: inset -1px -1px 7px -5px black,
-    inset 30px 30px 30px -15px rgb(255 255 255 / 51%), 1px 1px 7px -5px white,
-    inset 1px 1px 7px -5px white, 2px 2px 7px -5px black;
+  box-shadow: var(--apo-boxshadow-small-glow-inner);
   transition: 0.2s all linear;
 }
 
@@ -58,7 +54,7 @@ input:checked + .slider:before {
 
 /* Rounded sliders */
 .slider {
-  border-radius: 34px;
+  border-radius: var(--apo-radius-pill);
   background: transparent;
 }
 

@@ -95,9 +95,7 @@ body[class*='largeForms'] .form-group-wrap.editVariant {
   width: 100%;
   height: 100%;
   /* background: red; */
-  box-shadow:
-    inset 0px 10px 11px -10px var(--iq-color-accent-dark),
-    inset 0px 0px 50px -11px var(--iq-color-accent-dark);
+  box-shadow: var(--apo-boxshadow-inner);
   pointer-events: none;
 }
 
@@ -122,7 +120,7 @@ body:not([class*='largeForms']) .form-group-wrap > [class*='input-container'] {
   height: 100%;
   box-shadow: var(--apo-form-gradient);
   pointer-events: none;
-  border-radius: 11px;
+  border-radius: var(--apo-radius-lg);
 }
 
 .form-group-wrap > [class*='input-container']:not([class*='FormInput_name']) {
@@ -209,7 +207,7 @@ body [class*='FormInput_input-oversampling'] {
   min-width: fit-content;
   padding: 0.25em 0 0 0;
   z-index: 2;
-  font-size: 1em;
+  font-size: var(--apo-text-lg);
   margin: auto;
   margin-top: -0.5em;
   transform: translate(-50%, 2.5%);
@@ -268,7 +266,7 @@ body [class*='FormInput_id'] {
    background: transparent;
    color: inherit;
    border: none;
-   font-size: 12px;
+   font-size: var(--apo-text-md);
    font-weight: 700;
    transform: scale(1.25, 1);
    transition: all 0.2s ease;
@@ -287,13 +285,11 @@ body [class*='FormInput_id'] {
   /* transform: none; */
   text-transform: uppercase;
   opacity: 0.75;
-  font-size: 0.75em;
+  font-size: var(--apo-text-sm);
   font-weight: 700;
-  box-shadow:
-    3px 3px 7px -4px rgba(255, 255, 255, 0.8588235294) inset,
-    -3px -3px 7px -4px black inset;
+  box-shadow: var(--apo-boxshadow-small-glow-inner);
   padding: 0 1em;
-  border-radius: 6.125px;
+  border-radius: var(--apo-radius-control);
   background: var(--iq-color-accent-2);
   color: var(--iq-color-foreground);
   border: none;
@@ -310,11 +306,8 @@ body [class*='FormInput_id'] {
   left: 0;
   width: 10em;
   padding: 1em;
-  border-radius: 25px;
-  box-shadow:
-    2px 2px 3px -2px rgba(0, 0, 0, 0.502),
-    inset 3px 3px 3px -2px rgb(255, 255, 255),
-    inset -3px -3px 3px -2px rgba(0, 0, 0, 0.502);
+  border-radius: var(--apo-radius-lg);
+  box-shadow: var(--apo-boxshadow-outer);
   background: var(--iq-color-background-warm-gradient);
   color: var(--iq-color-foreground);
   transform: scale(0);
@@ -329,7 +322,7 @@ body[class*='can-hover'] .close-item-form-button:hover:after {
   top: 1em;
   left: 1.25em;
   padding: 0.5em;
-  border-radius: 0 25px 25px 25px;
+  border-radius: 0 var(--apo-radius-lg) var(--apo-radius-lg) var(--apo-radius-lg);
   box-shadow: 2px 2px 3px -2px rgba(0, 0, 0, 0.502),
     inset 3px 3px 3px -2px rgb(255, 255, 255),
     inset -3px -3px 3px -2px rgba(0, 0, 0, 0.502);
@@ -366,7 +359,7 @@ body[class*='can-hover']body[class*='largeForms']
   position: relative;
   padding: 0 1em;
   margin: 0 auto 2%;
-  box-shadow: 0px 25px 30px -25px #494949;
+  box-shadow: var(--apo-boxshadow-sunken);
   border-radius: var(--apo-radius-control);
   background: var(--iq-add-tool-background);
   color: var(--apo-add-tool-color);

@@ -8,7 +8,7 @@
 }
 
 .admin-download-row span {
-  font-size: 10px;
+  font-size: var(--apo-text-sm);
   background: white;
   color: black;
   transform: scale(1, 2);

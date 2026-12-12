@@ -6,7 +6,8 @@ import reportWebVitals from "./reportWebVitals";
 import { Provider } from "react-redux";
 import store from "./shared-ui/store/store";
 import { ErrorBoundary } from "./shared-ui/Components/ErrorHandling/ErrorBoundary/ErrorBoundary";
-import "@fontsource/kodchasan";
+import "@fontsource/bruno-ace-sc";
+import "@fontsource/ibm-plex-sans-kr";
 import axios from "axios";
 import {
    applyAuthToRequest,

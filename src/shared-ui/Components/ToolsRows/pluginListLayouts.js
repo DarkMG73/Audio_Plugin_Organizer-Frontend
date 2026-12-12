@@ -27,13 +27,20 @@ export function isGridLayout(format) {
   return id === 'essentials' || id === 'full';
 }
 
+function isSpacerOrBlank(item) {
+  const text = String(item).trim();
+  if (!text) return true;
+  if (text === '—' || text === '-' || text === '/') return true;
+  const compact = text.replace(/\s+/g, '');
+  return compact.toUpperCase().startsWith('SPACER');
+}
+
 export function asItemList(value) {
   if (value === undefined || value === null || value === '') return [];
-  if (Array.isArray(value)) {
-    return value
-      .filter((item) => item !== undefined && item !== null && item !== '')
-      .map((item) => String(item));
-  }
-  if (typeof value === 'boolean') return [value ? 'true' : 'false'];
-  return [String(value)];
+  const source = Array.isArray(value) ? value : [value];
+  return source
+    .flatMap((item) => (Array.isArray(item) ? item : [item]))
+    .filter((item) => item !== undefined && item !== null)
+    .map((item) => (typeof item === 'boolean' ? (item ? 'true' : 'false') : String(item).trim()))
+    .filter((item) => item && !isSpacerOrBlank(item));
 }

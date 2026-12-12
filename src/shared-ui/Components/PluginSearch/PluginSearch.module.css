@@ -9,10 +9,7 @@
   background: color-mix(in srgb, var(--iq-color-foreground) 78%, transparent);
   color: var(--iq-color-background);
   backdrop-filter: blur(16px) saturate(1.15);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 12px 22px -14px rgba(0, 0, 0, 0.55),
-    0 1px 0 color-mix(in srgb, var(--iq-color-accent) 22%, transparent);
+  box-shadow: var(--apo-boxshadow-outer);
 }
 
 .primaryRow {
@@ -49,7 +46,7 @@
   background: var(--iq-color-background);
   color: var(--iq-color-foreground);
   padding: 0 2.1em 0 0.95em;
-  font-size: 1rem;
+  font-size: var(--apo-text-lg);
   outline: none;
   box-shadow: var(--apo-boxshadow-sunken);
 }
@@ -79,7 +76,7 @@
   border-radius: var(--apo-radius-pill);
   background: color-mix(in srgb, var(--iq-color-foreground) 18%, transparent);
   color: var(--iq-color-foreground);
-  font-size: 1.05rem;
+  font-size: var(--apo-text-xl);
   line-height: 1;
   cursor: pointer;
   box-shadow: none;
@@ -212,9 +209,7 @@ body[class*='can-hover'] .expandAll:hover {
   );
   color: var(--iq-color-foreground);
   border-color: transparent;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 4px 10px -6px var(--iq-color-accent);
+  box-shadow: var(--apo-boxshadow-accent);
 }
 
 .chipClear {

@@ -4,31 +4,88 @@ import { useSelector, useDispatch } from 'react-redux';
 import styles from './Header.module.css';
 import PushButton from '../../UI/Buttons/PushButton/PushButton';
 import LoginStatus from '../User/LoginStatus/LoginStatus';
-// import { audioToolDataActions } from '../../store/audioToolDataSlice';
 import { headerDimensionsActions } from '../../store/elementDimensionsSlice';
-
-// import { ReactComponent as Logo } from '../../assets/logos/PTO_Logo-192x192.svg';
 import Logo from '../../assets/logos/icon.png';
 import AppThemeSwitcher from '../AppThemeSwitcher/AppThemeSwitcher';
+
+const HeaderBar = ({
+  instance,
+  user,
+  loginSlidePanelOpen,
+  onLoginToggle,
+}) => {
+  return (
+    <Fragment>
+      <a href="#top" className={styles['section-title-wrap']}>
+        <h1 className="section-title animate">
+          {' '}
+          <span className={styles['logo-wrap']}>
+            <img src={Logo} alt="logo" />
+          </span>
+          Audio Plugin Organizer
+        </h1>
+      </a>
+      <div className={styles.chrome}>
+        <nav className={styles.auth} aria-label="Account">
+          {loginSlidePanelOpen ? (
+            <button
+              type="button"
+              className={styles.chromeBtn}
+              id={`close-auth-btn-${instance}`}
+              value="close"
+              onClick={onLoginToggle}
+            >
+              Close
+            </button>
+          ) : user ? (
+            <button
+              type="button"
+              className={styles.chromeBtn}
+              id={`logout-btn-${instance}`}
+              value="logout"
+              onClick={onLoginToggle}
+            >
+              Log out
+            </button>
+          ) : (
+            <Fragment>
+              <button
+                type="button"
+                className={styles.chromeBtn}
+                id={`login-btn-${instance}`}
+                value="login"
+                onClick={onLoginToggle}
+              >
+                Log in
+              </button>
+              <button
+                type="button"
+                className={`${styles.chromeBtn} ${styles.chromeBtnAccent}`}
+                id={`signup-btn-${instance}`}
+                value="signup"
+                onClick={onLoginToggle}
+              >
+                Sign up
+              </button>
+            </Fragment>
+          )}
+        </nav>
+        <AppThemeSwitcher />
+      </div>
+    </Fragment>
+  );
+};
 
 const Header = () => {
   const [scrolledUp, setScrolledUp] = useState(false);
   const [loginSlidePanelOpen, setLoginSlidePanelOpen] = useState(false);
   const [showSignUpInLoginSlide, setShowSignUpInLoginSlide] = useState(false);
   const [navbarHeight, setNavbarHeight] = useState(null);
-  // const navbarRef = useRef(null); // unused now, but leaving for a planned change
   const user = useSelector((state) => state.auth.user);
   const showNavbarClass = scrolledUp ? 'show-navbar' : 'hide-navbar';
   const dispatch = useDispatch();
   const scrollPositionToAtivateNavbar = 95;
 
-  ////////////////////////////////////////
-  /// HANDLERS
-  ////////////////////////////////////////
-  // unused now, but leaving for a planned change
-  // const addAToolButtonHandler = () => {
-  //   dispatch(audioToolDataActions.goToAddATool());
-  // };
   const closeLoginSlidePanel = (open) => {
     setShowSignUpInLoginSlide(open);
     setLoginSlidePanelOpen(open);
@@ -43,17 +100,12 @@ const Header = () => {
     }
   };
 
-  ////////////////////////////////////////
-  /// EFFECTS
-  ////////////////////////////////////////
   useEffect(() => {
     function onScroll() {
-      const currentPosition = window.pageYOffset; // or use document.documentElement.scrollTop;
+      const currentPosition = window.pageYOffset;
       if (currentPosition < scrollPositionToAtivateNavbar) {
-        // downscroll code
         setScrolledUp(false);
       } else {
-        // upscroll code
         setScrolledUp(true);
       }
     }
@@ -85,11 +137,24 @@ const Header = () => {
       dispatch(headerDimensionsActions.updateHeaderDimensions(navbarHeight));
   }, [navbarHeight]);
 
-  ////////////////////////////////////////
-  /// OUTPUT
-  ////////////////////////////////////////
   return (
     <Fragment>
+      <div
+        className={
+          styles['navbar-container'] +
+          ' ' +
+          styles['header-bar'] +
+          ' ' +
+          styles[showNavbarClass]
+        }
+      >
+        <HeaderBar
+          instance="dropin"
+          user={user}
+          loginSlidePanelOpen={loginSlidePanelOpen}
+          onLoginToggle={loginSlidePanelToggleButtonHandler}
+        />
+      </div>
       <Measure
         bounds
         onResize={(contentRect) => {
@@ -97,142 +162,46 @@ const Header = () => {
         }}
       >
         {({ measureRef }) => (
-          <div
-            ref={measureRef}
-            className={
-              styles['navbar-container'] + ' ' + styles[showNavbarClass]
-            }
-          >
-            <a href="#" className={styles['section-title-wrap']}>
-              <h1 key="home" className="section-title animate">
-                {' '}
-                <span className={styles['logo-wrap']}>
-                  <img src={Logo} alt="logo" />
-                </span>
-                Audio Plugin Organizer
-              </h1>
-            </a>
-            <div className={`${styles['button-outer-container']} `}>
-              <div className={`${styles['login-button-wrap']} `}>
-                {!user && (
-                  <div
-                    className={`${styles['login-button-inner-wrap']} ${styles['show-on-small-screens']}`}
-                  >
-                    <PushButton
-                      inputOrButton="button"
-                      id="create-entry-btn"
-                      colorType="secondary"
-                      value="Add a Question"
-                      data="login-or-signup-button"
-                      size="small"
-                      onClick={loginSlidePanelToggleButtonHandler}
-                      styles={{ margin: '0 auto' }}
-                    >
-                      {loginSlidePanelOpen && <span>CLOSE</span>}
-                      {!loginSlidePanelOpen && (
-                        <span>
-                          Login or
-                          <br />
-                          Sign up
-                        </span>
-                      )}
-                    </PushButton>
-                  </div>
-                )}
-                {user && (
-                  <PushButton
-                    inputOrButton="button"
-                    id="create-entry-btn"
-                    colorType="secondary"
-                    value="Add a Question"
-                    data=""
-                    size="small"
-                    onClick={loginSlidePanelToggleButtonHandler}
-                    styles={{ margin: '0 auto' }}
-                  >
-                    {loginSlidePanelOpen && <span>CLOSE Login/logout</span>}
-                    {!loginSlidePanelOpen && <span>Logout</span>}
-                  </PushButton>
-                )}
-              </div>
-              {!user && (
-                <div
-                  className={`${styles['login-button-wrap']} ${styles['hide-on-small-screens']}`}
-                >
-                  {!loginSlidePanelOpen && (
-                    <Fragment>
-                      <PushButton
-                        inputOrButton="button"
-                        id="create-entry-btn"
-                        colorType="secondary"
-                        value="login"
-                        data=""
-                        size="small"
-                        onClick={loginSlidePanelToggleButtonHandler}
-                        styles={{ margin: '0 auto' }}
-                      >
-                        {loginSlidePanelOpen && <span>CLOSE Login</span>}
-                        {!loginSlidePanelOpen && <span>Login</span>}
-                      </PushButton>
-                      <PushButton
-                        inputOrButton="button"
-                        id="create-entry-btn"
-                        colorType="secondary"
-                        value="signup"
-                        data=""
-                        size="small"
-                        onClick={loginSlidePanelToggleButtonHandler}
-                        styles={{ margin: '0 auto' }}
-                      >
-                        {loginSlidePanelOpen && <span>CLOSE Sign Up</span>}
-                        {!loginSlidePanelOpen && <span>Sign up</span>}
-                      </PushButton>
-                    </Fragment>
-                  )}
-                </div>
-              )}
-              {loginSlidePanelOpen && (
-                <div className={`${styles['login-slide-panel']} `}>
-                  <LoginStatus
-                    horizontalDisplay={false}
-                    showLoginForm={!showSignUpInLoginSlide}
-                    showSignupForm={showSignUpInLoginSlide}
-                    callback={closeLoginSlidePanel}
-                  />
-                  <div className={`${styles['login-slide-panel-close-wrap']} `}>
-                    <PushButton
-                      inputOrButton="button"
-                      id="create-entry-btn"
-                      colorType="secondary"
-                      value="close"
-                      data=""
-                      size="small"
-                      onClick={loginSlidePanelToggleButtonHandler}
-                      styles={{ margin: '0 auto' }}
-                    >
-                      <span>Cancel</span>
-                    </PushButton>
-                  </div>
-                </div>
-              )}
-              <div className={`${styles['theme-selector-wrap']}`}>
-                <AppThemeSwitcher />
-              </div>
+          <div ref={measureRef} className={styles['header-container']}>
+            <div
+              className={
+                styles['fixed-header-container'] + ' ' + styles['header-bar']
+              }
+            >
+              <HeaderBar
+                instance="page"
+                user={user}
+                loginSlidePanelOpen={loginSlidePanelOpen}
+                onLoginToggle={loginSlidePanelToggleButtonHandler}
+              />
             </div>
           </div>
         )}
       </Measure>
-      <div className={styles['header-container']}>
-        <div className={styles['fixed-header-container']}>
-          <h1 key="home" className="section-title animate">
-            {' '}
-            <span className={styles['logo-wrap']}>
-              <img src={Logo} alt="logo" />
-            </span>
-            Audio Plugin Organizer
-          </h1>
+      {loginSlidePanelOpen && (
+        <div className={styles['login-slide-panel']}>
+          <LoginStatus
+            horizontalDisplay={false}
+            showLoginForm={!showSignUpInLoginSlide}
+            showSignupForm={showSignUpInLoginSlide}
+            callback={closeLoginSlidePanel}
+          />
+          <div className={styles['login-slide-panel-close-wrap']}>
+            <PushButton
+              inputOrButton="button"
+              id="login-slide-close-btn"
+              colorType="secondary"
+              value="close"
+              data=""
+              size="small"
+              onClick={loginSlidePanelToggleButtonHandler}
+              styles={{ margin: '0 auto' }}
+            >
+              <span>Cancel</span>
+            </PushButton>
+          </div>
         </div>
-      </div>
+      )}
     </Fragment>
   );
 };

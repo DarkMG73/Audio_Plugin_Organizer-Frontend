@@ -39,10 +39,38 @@ function isFavoriteValue(value) {
   return value === true || value === 'true' || value === 'True';
 }
 
+function statusClassKey(status) {
+  return String(status || '').replace(/\s+/g, '');
+}
+
+function StatusPill({ status }) {
+  const key = statusClassKey(status);
+  return (
+    <div className={layoutStyles.statusRail} aria-hidden={!status || undefined}>
+      {status ? (
+        <span
+          className={`${layoutStyles.listStatus} ${
+            layoutStyles[`listStatus${key}`] || ''
+          }`}
+        >
+          {status}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+function rowStatusClass(status) {
+  const key = statusClassKey(status);
+  return key && layoutStyles[`rowStatus${key}`]
+    ? layoutStyles[`rowStatus${key}`]
+    : '';
+}
+
 function ChipList({ items, tone, limit, hideEmpty }) {
   if (!items.length) {
     if (hideEmpty) return null;
-    return <span className={layoutStyles.plainValue}>—</span>;
+    return <span className={layoutStyles.plainValue}>None set</span>;
   }
   const cap = limit || items.length;
   const shown = items.slice(0, cap);
@@ -265,9 +293,12 @@ function ToolRow(props) {
   const showStatusMark = status && status.toLowerCase() !== 'active';
 
   let body;
+  const rowMark = showStatusMark ? rowStatusClass(status) : '';
+
   if (layout === 'list') {
     body = (
-      <div className={layoutStyles.listRow}>
+      <div className={`${layoutStyles.listRow} ${rowMark}`.trim()}>
+        <StatusPill status={showStatusMark ? status : ''} />
         {favoriteButton(
           `${layoutStyles.listFav}${favOn ? ` ${layoutStyles.listFavOn}` : ''}`,
         )}
@@ -288,12 +319,7 @@ function ToolRow(props) {
           >
             {tool.name}
           </button>
-          <p className={layoutStyles.listCompany}>
-            {company || ' '}
-            {showStatusMark && (
-              <span className={layoutStyles.listStatus}>{status}</span>
-            )}
-          </p>
+          <p className={layoutStyles.listCompany}>{company || ' '}</p>
         </div>
         <div className={layoutStyles.listChips}>
           <ChipList items={functionItems} tone="functions" limit={limits.functions} hideEmpty />
@@ -310,18 +336,21 @@ function ToolRow(props) {
     );
   } else if (layout === 'compact') {
     body = (
-      <div className={layoutStyles.compactRow}>
+      <div className={`${layoutStyles.compactRow} ${rowMark}`.trim()}>
+        <StatusPill status={showStatusMark ? status : ''} />
         {favoriteButton(
           `${layoutStyles.listFav}${favOn ? ` ${layoutStyles.listFavOn}` : ''}`,
         )}
-        <button
-          type="button"
-          className={layoutStyles.listName}
-          title={`Open ${tool.name}`}
-          onClick={rowViewButtonHandler}
-        >
-          {tool.name}
-        </button>
+        <div className={layoutStyles.compactIdentity}>
+          <button
+            type="button"
+            className={layoutStyles.listName}
+            title={`Open ${tool.name}`}
+            onClick={rowViewButtonHandler}
+          >
+            {tool.name}
+          </button>
+        </div>
         <div className={layoutStyles.listChips}>
           <ChipList items={functionItems} tone="functions" limit={limits.functions} hideEmpty />
           <ChipList items={colorItems} tone="color" limit={limits.color} hideEmpty />

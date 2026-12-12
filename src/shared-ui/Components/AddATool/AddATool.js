@@ -92,15 +92,14 @@ function AddATool(props) {
     letterSpacing: '0.25em',
     textShadow:
       'rgb(0 0 0 / 50%) -1px -1px 1px, rgb(255 255 255 / 50%) 1px 1px 1px, 0 0 22px wheat',
-    boxShadow:
-      'inset -7px -7px 10px -7px #000000,    inset 7px 7px 10px -7px var(--iq-color-accent-2-light), 7px 7px 7px -7px #0000008a',
+    boxShadow: 'var(--apo-boxshadow-accent)',
     border: 'none',
   };
 
   let audioPluginLibraryButtonStyles = {};
   if (showAddFromLibrary)
     audioPluginLibraryButtonStyles = {
-      boxShadow: 'inset 0 0 47px -7px var(--iq-color-accent)',
+      boxShadow: 'var(--apo-glow)',
     };
 
   ////////////////////////////////////////

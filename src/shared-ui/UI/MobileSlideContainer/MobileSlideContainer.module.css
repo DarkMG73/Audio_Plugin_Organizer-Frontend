@@ -28,7 +28,7 @@
   padding: 0.5em 2em 0.5em;
   font: var(--iq-color-accent-gradient);
   justify-content: center;
-  border-radius: 0 0 25px 25px;
+  border-radius: 0 0 var(--apo-radius-lg) var(--apo-radius-lg);
   background: var(--iq-color-background-warm-gradient);
   color: var(--iq-color-foreground);
   text-transform: uppercase;

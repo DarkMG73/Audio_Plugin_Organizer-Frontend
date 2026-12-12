@@ -282,7 +282,7 @@ const AudioPluginSelector = ({
                 margin: '0 auto',
                 width: '100%',
                 borderRadius: 'inherit',
-                boxShadow: '0 0 20px var(--iq-color-accent)',
+                boxShadow: 'var(--apo-glow)',
                 padding: '1em',
               }}
             />

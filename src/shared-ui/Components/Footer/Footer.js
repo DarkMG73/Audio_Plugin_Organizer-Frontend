@@ -83,25 +83,14 @@ const Footer = ({
                     <PushButton
                       inputOrButton="button"
                       id="create-entry-btn"
-                      colorType=""
+                      colorType="secondary"
                       value="download-new-version"
                       data=""
-                      size="large"
-                      styles={{
-                        margin: '1em auto',
-                        borderRadius: 'var(--apo-radius-control)',
-                        padding: ' 0.75em 3em',
-                        fontVariant: 'small-caps',
-                        minWidth: 'min-content',
-                        flexBasis: '40%',
-                        flexGrow: ' 1',
-                        background:
-                          'var(--apo-button-background-version-download)',
-                        color: 'var(--apo-button-text-version-download)',
-                      }}
+                      size="medium"
+                      className={styles.downloadBtn}
                       onClick={handleDesktopVersionLinkButton}
                     >
-                      Click to Download the new version now!
+                      Download update
                     </PushButton>
                   </li>
                 </ul>

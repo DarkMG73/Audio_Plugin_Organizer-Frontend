@@ -299,8 +299,7 @@ function AddAToolForm(props) {
             ...props.buttonStyles,
             ...props.submitButtonStyles,
             background: 'var(--iq-color-accent-2) !important',
-            boxShadow:
-              'inset -7px -7px 10px -7px #000000,    inset 7px 7px 10px -7px var(--iq-color-accent-2-light), 7px 7px 7px -7px #0000008a',
+            boxShadow: 'var(--apo-boxshadow-accent)',
             border: 'none',
             zIndex: '1000000',
           }}
@@ -328,8 +327,7 @@ function AddAToolForm(props) {
             // margin: 'auto',
             fontVariant: 'small-caps',
             textTransform: 'uppercase',
-            boxShadow:
-              'black -3px -3px 7px -4px inset, white 3px 3px 7px -4px inset, 0 0 14px 0px var(--iq-color-accent-light)',
+            boxShadow: 'var(--apo-boxshadow-small-glow-inner)',
             background: 'var(--iq-color-background)',
             color: 'var(--iq-color-foreground)',
             letterSpacing: '0.5em',
@@ -355,7 +353,7 @@ function AddAToolForm(props) {
                 display: 'block',
                 background: 'var(--iq-color-foreground)',
                 padding: 0,
-                boxShadow: ' 15px 15px 30px -15px black',
+                boxShadow: 'var(--apo-boxshadow-outer)',
               }}
             >
               {props.removeAddMoreButton && (
@@ -399,8 +397,7 @@ function AddAToolForm(props) {
                       margin: 'auto',
                       fontVariant: 'small-caps',
                       textTransform: 'uppercase',
-                      boxShadow:
-                        'inset -3px -3px 7px -4px black,inset 3px 3px 7px -4px white',
+                      boxShadow: 'var(--apo-boxshadow-sunken)',
                       background: 'var(--iq-color-background)',
                       color: 'var(--iq-color-foreground)',
                       letterSpacing: '0.5em',

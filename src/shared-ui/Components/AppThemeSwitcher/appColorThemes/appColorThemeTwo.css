@@ -129,14 +129,14 @@ https://colordesigner.io/color-palette-builder?mode=lch#121232-C1E6F6-43BDE9-2F5
    --iq-color-alert-text: white;
 
    /*** TEXT ***/
-   --iq--font-heading: 600 20px/1.15 "Kodchasan", sans-serif;
-   --iq--font-heading-2: 600 16px/1.2 "Kodchasan", sans-serif;
-   --iq--font-heading-3: 600 14px/1.25 "Kodchasan", sans-serif;
+   --iq--font-heading: 400 var(--apo-text-2xl)/1.2 var(--apo-font-display);
+   --iq--font-heading-2: 400 var(--apo-text-xl)/1.25 var(--apo-font-display);
+   --iq--font-heading-3: 400 var(--apo-text-lg)/1.3 var(--apo-font-ui);
    --apo-general-font-letter-spacing: 0.015em;
    --iq-spacing-heading: 0.04em;
    --iq-spacing-subheading: 0.06em;
-   --iq-font-subheading: 600 11px/1.35 "Kodchasan", sans-serif;
-   --iq-font-body-text: 500 13px/1.45 "Kodchasan", "Avenir Next", sans-serif;
+   --iq-font-subheading: 600 var(--apo-text-sm)/1.35 var(--apo-font-label);
+   --iq-font-body-text: 500 var(--apo-text-base)/1.45 var(--apo-font-ui);
 
    /*** SHADOWS ***/
    --apo-boxshadow-small-glow-inner: inset 0 0 0 1px rgba(67, 189, 233, 0.28);
@@ -156,7 +156,7 @@ https://colordesigner.io/color-palette-builder?mode=lch#121232-C1E6F6-43BDE9-2F5
    --apo-login-status-form-boxshadow: none;
    --iq-color-nav-buttons-background: var(--iq-color-background-warm-gradient);
    --apo-color-navbar-title-wrap: none;
-   --apo-border-radius-navbar-title-wrap: 8px;
+   --apo-border-radius-navbar-title-wrap: var(--apo-radius-lg);
    --apo-box-shadow-navbar-title-wrap: none;
    --iq-color-nav-buttons-color: var(--iq-color-foreground);
    --iq-color-scrollbar-track: var(--iq-color-foreground-gradient);
@@ -189,7 +189,7 @@ https://colordesigner.io/color-palette-builder?mode=lch#121232-C1E6F6-43BDE9-2F5
    background: var(--iq-color-background) !important;
    color: var(--iq-color-foreground);
    /* box-shadow: 0px 7px 4px 3px #12123200, 0px 0px 4px 3px black; */
-   border-radius: 12.5px !important;
+   border-radius: var(--apo-radius-lg) !important;
 }
 
 .themeTwo:not([class*="largeForms"]) div[class*="FormInput_input-"] > label {
@@ -223,12 +223,7 @@ https://colordesigner.io/color-palette-builder?mode=lch#121232-C1E6F6-43BDE9-2F5
    -webkit-appearance: none;
    background-color: var(--iq-color-background);
    border: 1px solid var(--iq-color-foreground);
-   box-shadow:
-      2px 2px 5px -1px rgba(255, 255, 255, 0.5),
-      inset 3px 3px 5px -1px hsla(0, 0%, 0%, 0.5);
-   box-shadow:
-      inset -2px -2px 5px -1px rgba(255, 255, 255, 0.5),
-      inset 1px 1px 5px -1px hsla(0, 0%, 0%, 0.5);
+   box-shadow: var(--apo-boxshadow-sunken);
    padding: 9px;
    border-radius: var(--apo-radius-control);
    display: inline-block;
@@ -277,9 +272,7 @@ https://colordesigner.io/color-palette-builder?mode=lch#121232-C1E6F6-43BDE9-2F5
    /* border-radius: var(--apo-radius-control); */
    /* padding: 0; */
    position: relative;
-   box-shadow:
-      1px 1px 3px -2px black inset,
-      -1px -1px 3px -2px white inset;
+   box-shadow: var(--apo-boxshadow-sunken);
    appearance: none;
    padding: 0.5em;
    background: #e3e3e3;
@@ -304,7 +297,7 @@ https://colordesigner.io/color-palette-builder?mode=lch#121232-C1E6F6-43BDE9-2F5
    div[class*="FormInput_input-favorite"]
    input[type="radio"]:checked:after {
    content: "✔";
-   font-size: 2em;
+   font-size: var(--apo-text-3xl);
    position: absolute;
    font-weight: 900;
    top: 50%;
@@ -341,7 +334,7 @@ https://colordesigner.io/color-palette-builder?mode=lch#121232-C1E6F6-43BDE9-2F5
    width: 100%;
    transform: none;
    background: transparent;
-   border-radius: 12.5px;
+   border-radius: var(--apo-radius-lg);
 }
 
 .themeTwo div[class*="FormInput_input-productURL"] a:hover,
@@ -463,14 +456,7 @@ body.themeTwo
 }
 
 .themeTwo [data-group^="SPACER"]:after {
-   content: "";
-   position: absolute;
-   display: block;
-   top: 0;
-   left: 0;
-   width: 100%;
-   height: 100%;
-   box-shadow: inset 0px 12px 14px -10px;
+   content: none;
 }
 
 /* .themeTwo

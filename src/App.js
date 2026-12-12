@@ -349,8 +349,9 @@ const PluginOrganizerApp = () => {
                   key="error-close-button"
                   className={styles["error-close-button"]}
                   onClick={localErrorButtonHandler}
+                  aria-label="Dismiss error"
                >
-                  X
+                  ×
                </button>
                {localError.active && (
                   <LocalErrorDisplay

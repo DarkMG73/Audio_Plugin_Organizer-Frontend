@@ -1,0 +1,41 @@
+.switcher {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem;
+  gap: 0.08rem;
+  border: var(--apo-hairline);
+  border-radius: var(--apo-radius-pill);
+  background: color-mix(in srgb, var(--iq-color-foreground) 55%, transparent);
+  box-shadow: var(--apo-boxshadow-sunken);
+}
+
+.option {
+  appearance: none;
+  min-height: 1.45rem;
+  margin: 0;
+  padding: 0 0.65rem;
+  border: none;
+  border-radius: var(--apo-radius-pill);
+  background: transparent;
+  color: inherit;
+  font: 600 var(--apo-text-xs)/1 var(--apo-font-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.55;
+  cursor: pointer;
+}
+
+body[class*='can-hover'] .option:hover {
+  opacity: 0.9;
+}
+
+.option.active {
+  opacity: 1;
+  background: color-mix(in srgb, var(--iq-color-accent) 22%, transparent);
+  box-shadow: var(--apo-boxshadow-small-glow-inner);
+}
+
+.option:focus-visible {
+  outline: none;
+  box-shadow: var(--apo-focus-ring);
+}

@@ -2,34 +2,48 @@ import styles from './LocalErrorDisplay.module.css';
 import CardPrimary from '../../../UI/Cards/CardPrimary/CardPrimary';
 
 const LocalErrorDisplay = (props) => {
+  const title = props.title || 'Oh no! Something is wrong.';
+  const message = props.message;
+  const mailBody = encodeURIComponent(
+    'Hello! An error occurred in Audio Plugin Organizer: ' + (message || ''),
+  );
+
   return (
-    <CardPrimary
-      styles={{
-        boxShadow:
-          'inset 4px 4px 14px -7px rgb(255 255 255), inset -4px -4px 14px -7px rgb(0 0 0 / 50%), 0 0 30px var(--iq-color-accent)',
-        background: 'var(--iq-color-foreground-gradient)',
-      }}
-    >
-      <div className={styles['error-container']}>
-        {props.title ? (
-          <h3>{props.title}</h3>
-        ) : (
-          <h3>Oh No! Something is wrong.</h3>
-        )}
-        <div className={styles['error-text-container']}>
-          <p>{props.message}</p>
-          <p>
-            {' '}
-            if the problem continues, please send a quick email:
-            <a
-              href={`mailto:general@glassinteractive.com?body=${encodeURIComponent(
-                'Hello! an error has occurred on the Production Tools Organizer: ' +
-                  props.message,
-              )}`}
-            >
-              Send the email {'\u2B95'}
-            </a>
+    <CardPrimary styles={{ width: '100%', maxWidth: '42rem' }}>
+      <div className={styles.panel} role="alert">
+        <div className={styles.mark} aria-hidden="true">
+          <svg viewBox="0 0 24 24" className={styles.icon}>
+            <circle
+              cx="12"
+              cy="12"
+              r="9.2"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+            />
+            <path
+              d="M12 7.4v6.1"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+            <circle cx="12" cy="16.7" r="1.05" fill="currentColor" />
+          </svg>
+        </div>
+        <div className={styles.body}>
+          <p className={styles.kicker}>Error</p>
+          <h3 className={styles.title}>{title}</h3>
+          {message ? <p className={styles.message}>{message}</p> : null}
+          <p className={styles.help}>
+            If this keeps happening, send a quick note so we can look into it.
           </p>
+          <a
+            className={styles.mail}
+            href={`mailto:general@glassinteractive.com?body=${mailBody}`}
+          >
+            Email support
+          </a>
         </div>
       </div>
     </CardPrimary>

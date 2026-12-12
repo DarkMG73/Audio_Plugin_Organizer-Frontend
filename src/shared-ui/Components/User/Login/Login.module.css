@@ -18,7 +18,7 @@
 .title {
   margin: 0;
   padding: 0;
-  font: 600 1.2rem/1.2 var(--apo-font-display);
+  font: 600 var(--apo-text-2xl)/1.2 var(--apo-font-display);
   letter-spacing: var(--iq-spacing-heading);
 }
 
@@ -28,7 +28,7 @@
   align-items: center;
   gap: 0.4rem 0.55rem;
   margin: 0;
-  font: 500 0.88rem/1.35 var(--apo-font-ui);
+  font: 500 var(--apo-text-md)/1.35 var(--apo-font-ui);
   opacity: 0.8;
 }
 
@@ -61,7 +61,7 @@
     var(--apo-sheen),
     color-mix(in srgb, var(--iq-color-foreground) 42%, #243056);
   color: inherit;
-  font: 600 0.78rem/1 var(--apo-font-ui);
+  font: 600 var(--apo-text-sm)/1 var(--apo-font-ui);
   letter-spacing: 0.04em;
   box-shadow: var(--apo-boxshadow-small-glow-inner);
 }
@@ -101,7 +101,7 @@
 }
 
 .label {
-  font: 600 0.72rem/1.3 var(--apo-font-label);
+  font: 600 var(--apo-text-sm)/1.3 var(--apo-font-label);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   opacity: 0.62;
@@ -117,7 +117,7 @@
   border-radius: var(--apo-radius-control);
   background: color-mix(in srgb, var(--iq-color-background) 9%, transparent);
   color: inherit;
-  font: 500 0.95rem/1.3 var(--apo-font-ui);
+  font: 500 var(--apo-text-base)/1.3 var(--apo-font-ui);
   box-shadow: none;
   outline: none;
 }
@@ -139,7 +139,7 @@
   align-items: center;
   gap: 0.5rem;
   margin: 0;
-  font: 500 0.82rem/1.35 var(--apo-font-ui);
+  font: 500 var(--apo-text-md)/1.35 var(--apo-font-ui);
   opacity: 0.82;
   cursor: pointer;
 }
@@ -164,7 +164,7 @@
   background: none;
   box-shadow: none;
   color: inherit;
-  font: 600 0.78rem/1.3 var(--apo-font-ui);
+  font: 600 var(--apo-text-sm)/1.3 var(--apo-font-ui);
   letter-spacing: 0.02em;
   opacity: 0.62;
   text-decoration: underline;
@@ -188,7 +188,7 @@ body[class*='can-hover'] .error-close:hover {
   border-radius: var(--apo-radius-pill);
   border: 1px solid color-mix(in srgb, var(--iq-color-accent) 55%, white);
   color: var(--iq-color-foreground);
-  font: 600 0.92rem/1 var(--apo-font-ui);
+  font: 600 var(--apo-text-base)/1 var(--apo-font-ui);
   letter-spacing: 0.04em;
   background:
     var(--apo-sheen),
@@ -197,9 +197,7 @@ body[class*='can-hover'] .error-close:hover {
       color-mix(in srgb, var(--iq-color-accent) 82%, white),
       var(--iq-color-accent)
     );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.34),
-    0 4px 10px -6px rgba(var(--iq-color-accent-RGB), 0.55);
+  box-shadow: var(--apo-boxshadow-accent);
 }
 
 body[class*='can-hover'] .switch-btn:hover,
@@ -228,12 +226,12 @@ body[class*='can-hover'] .submit:hover {
 .error p {
   margin: 0;
   white-space: pre-wrap;
-  font: 500 0.82rem/1.4 var(--apo-font-ui);
+  font: 500 var(--apo-text-md)/1.4 var(--apo-font-ui);
 }
 
 .help {
   margin: 0;
-  font: 500 0.82rem/1.4 var(--apo-font-ui);
+  font: 500 var(--apo-text-md)/1.4 var(--apo-font-ui);
   opacity: 0.78;
 }
 
@@ -243,7 +241,7 @@ body[class*='can-hover'] .submit:hover {
   border-radius: var(--apo-radius-sm);
   border: 1px solid color-mix(in srgb, var(--iq-color-accent) 42%, transparent);
   background: color-mix(in srgb, var(--iq-color-accent) 14%, transparent);
-  font: 500 0.82rem/1.4 var(--apo-font-ui);
+  font: 500 var(--apo-text-md)/1.4 var(--apo-font-ui);
 }
 
 .error-close {
@@ -254,7 +252,7 @@ body[class*='can-hover'] .submit:hover {
   background: none;
   box-shadow: none;
   color: inherit;
-  font: 600 0.72rem/1 var(--apo-font-label);
+  font: 600 var(--apo-text-sm)/1 var(--apo-font-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   opacity: 0.7;

@@ -166,7 +166,7 @@ const Home = ({ appVersions, isDesktopApp }) => {
               overflowY: 'auto',
               top: '38px',
               paddingBottom: '7em',
-              borderRadius: '12px 12px 0 0',
+              borderRadius: 'var(--apo-radius-md) var(--apo-radius-md) 0 0',
             }}
           >
             <ErrorBoundary>
@@ -221,27 +221,16 @@ const Home = ({ appVersions, isDesktopApp }) => {
                         <PushButton
                           inputOrButton="button"
                           id="create-entry-btn"
-                          colorType=""
+                          colorType="secondary"
                           value="download-new-version"
                           data=""
-                          size="large"
-                          styles={{
-                            margin: '1em auto',
-                            borderRadius: '8px',
-                            padding: ' 0.75em 3em',
-                            fontVariant: 'small-caps',
-                            minWidth: 'min-content',
-                            flexBasis: '40%',
-                            flexGrow: ' 1',
-                            background:
-                              'var(--apo-button-background-version-download)',
-                            color: 'var(--apo-button-text-version-download)',
-                          }}
+                          size="medium"
+                          className={styles.downloadBtn}
                           onClick={handleDesktopVersionLinkButton}
                         >
                           {isDesktopApp
-                            ? 'Click to Download the new version now!'
-                            : 'Download the desktop app'}
+                            ? 'Download update'
+                            : 'Download desktop app'}
                         </PushButton>
                       </li>
                     </ul>
@@ -263,7 +252,7 @@ const Home = ({ appVersions, isDesktopApp }) => {
                       size="medium"
                       styles={{
                         margin: '0 auto',
-                        borderRadius: '8px',
+                        borderRadius: 'var(--apo-radius-control)',
                         padding: ' 0.75em 3em',
                         fontVariant: 'small-caps',
                         minWidth: 'min-content',
@@ -284,7 +273,7 @@ const Home = ({ appVersions, isDesktopApp }) => {
                         size="medium"
                         styles={{
                           margin: '0 auto',
-                          borderRadius: '8px',
+                          borderRadius: 'var(--apo-radius-control)',
                           padding: ' 0.75em 3em',
                           fontVariant: 'small-caps',
                           minWidth: 'min-content',
@@ -306,7 +295,7 @@ const Home = ({ appVersions, isDesktopApp }) => {
                         size="medium"
                         styles={{
                           margin: '0 auto',
-                          borderRadius: '8px',
+                          borderRadius: 'var(--apo-radius-control)',
                           padding: ' 0.75em 3em',
                           fontVariant: 'small-caps',
                           minWidth: 'min-content',
