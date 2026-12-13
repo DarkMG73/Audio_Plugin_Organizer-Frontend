@@ -397,9 +397,9 @@ function ToolRow(props) {
             position: 'relative',
             minWidth: 0,
             width: '100%',
-            height: isFull ? 'max-content' : '100%',
+            height: '100%',
             minHeight: isFull ? '18rem' : undefined,
-            overflow: isFull ? 'visible' : 'hidden',
+            overflow: 'visible',
             padding: isFull ? '0.7rem 0.8rem 0.5rem' : '0.45rem 0.65rem 0.35rem',
             textAlign: 'left',
           }}

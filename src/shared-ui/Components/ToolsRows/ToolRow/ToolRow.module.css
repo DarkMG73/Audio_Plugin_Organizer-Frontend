@@ -318,7 +318,7 @@ button.edit {
 }
 
 .tool-row-wrap:global(.layout-full) {
-   height: max-content;
+   height: 100%;
    min-height: 18rem;
    overflow: visible;
    box-sizing: border-box;
@@ -362,11 +362,13 @@ button.edit {
 }
 
 :global(.display-format-essentials) .tool-row-wrap {
+   height: 100%;
    min-height: 16.5rem;
-   overflow: hidden;
+   overflow: visible;
 }
 
 :global(.display-format-full) .tool-row-wrap {
+   height: 100%;
    min-height: 18rem;
 }
 

@@ -105,7 +105,7 @@
   min-width: 0;
   flex: 1 1 auto;
   padding: 0 0.1rem;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .field {
@@ -129,7 +129,7 @@
 
 .chips {
   display: flex;
-  flex-wrap: no-wrap;
+  flex-wrap: wrap;
   gap: 0.22rem;
   min-width: 0;
 }
@@ -140,7 +140,7 @@
   max-width: 100%;
   padding: 0.5rem 1rem 0.25em;
   border-radius: var(--apo-radius-pill);
-  font-size: var(--apo-text-md);
+  font-size: var(--apo-text-xs);
   line-height: 1.25;
   letter-spacing: 0.01em;
   overflow: hidden;
@@ -273,18 +273,21 @@ body[class*='can-hover'] .listEditBtn:hover,
   text-align: left;
 }
 
-.essentials .chips {
-  flex-wrap: nowrap;
-  overflow: hidden;
+.essentials .chips,
+.full .chips {
+  flex-wrap: wrap;
+  overflow: visible;
 }
 
-.essentials .chip {
-  flex: 0 1 auto;
+.essentials .chip,
+.full .chip {
+  flex: 0 0 auto;
   min-width: 0;
-  /* max-width: 7.5rem; */
+  max-width: 100%;
 }
 
-.essentials .chipMore {
+.essentials .chipMore,
+.full .chipMore {
   flex: 0 0 auto;
   max-width: none;
 }
@@ -305,7 +308,7 @@ body[class*='can-hover'] .listEditBtn:hover,
 }
 
 .full {
-  height: auto;
+  height: 100%;
   min-height: 100%;
 }
 
@@ -507,7 +510,7 @@ body[class*='can-hover'] .listEditBtn:hover,
   border-radius: 0;
   writing-mode: vertical-rl;
   transform: rotate(180deg);
-  font: 600 var(--apo-text-xs)/1 var(--apo-font-label);
+  font: 600 var(--apo-text-xs) / 1 var(--apo-font-label);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   white-space: nowrap;
