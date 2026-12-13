@@ -7,7 +7,7 @@ export const PLUGIN_GRID_GAP = '0.75rem';
 const ROW_HEIGHT_ESTIMATES = {
   essentials: { collapsed: 264, expanded: 264 },
   full: { collapsed: 520, expanded: 520 },
-  list: { collapsed: 64, expanded: 64 },
+  list: { collapsed: 96, expanded: 96 },
   compact: { collapsed: 42, expanded: 42 },
 };
 

@@ -33,6 +33,9 @@ describe('pluginListVirtualization', () => {
     expect(getPluginRowEstimate('list', false)).toBeLessThan(
       getPluginRowEstimate('full', false),
     );
+    expect(getPluginRowEstimate('list', false)).toBeGreaterThan(
+      getPluginRowEstimate('compact', false),
+    );
   });
 
   test('chunks a 300-plugin grid into 75 rows of four', () => {

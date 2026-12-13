@@ -18,7 +18,6 @@ import {
 
 const CHIP_LIMITS = {
   essentials: { functions: 3, color: 2, precision: 2 },
-  list: { functions: 3, color: 2, precision: 1 },
   compact: { functions: 2, color: 1, precision: 1 },
 };
 
@@ -102,6 +101,16 @@ function Field({ label, items, tone, limit, children, showEmpty }) {
     <div className={layoutStyles.field}>
       <span className={layoutStyles.fieldLabel}>{label}</span>
       {children || <ChipList items={items || []} tone={tone} limit={limit} />}
+    </div>
+  );
+}
+
+function ListChipGroup({ label, items, tone }) {
+  if (!items || items.length === 0) return null;
+  return (
+    <div className={layoutStyles.listChipGroup}>
+      <span className={layoutStyles.fieldLabel}>{label}</span>
+      <ChipList items={items} tone={tone} hideEmpty />
     </div>
   );
 }
@@ -319,12 +328,9 @@ function ToolRow(props) {
           >
             {tool.name}
           </button>
-          <p className={layoutStyles.listCompany}>{company || ' '}</p>
-        </div>
-        <div className={layoutStyles.listChips}>
-          <ChipList items={functionItems} tone="functions" limit={limits.functions} hideEmpty />
-          <ChipList items={colorItems} tone="color" limit={limits.color} hideEmpty />
-          <ChipList items={precisionItems} tone="precision" limit={limits.precision} hideEmpty />
+          {company ? (
+            <p className={layoutStyles.listCompany}>{company}</p>
+          ) : null}
         </div>
         {ratingLabel ? (
           <div className={layoutStyles.listRating}>{ratingLabel}</div>
@@ -332,6 +338,23 @@ function ToolRow(props) {
           <div className={layoutStyles.listRating} />
         )}
         {listActions}
+        {(functionItems.length > 0 ||
+          colorItems.length > 0 ||
+          precisionItems.length > 0) && (
+          <div className={layoutStyles.listChips}>
+            <ListChipGroup
+              label="functions"
+              items={functionItems}
+              tone="functions"
+            />
+            <ListChipGroup label="color" items={colorItems} tone="color" />
+            <ListChipGroup
+              label="precision"
+              items={precisionItems}
+              tone="precision"
+            />
+          </div>
+        )}
       </div>
     );
   } else if (layout === 'compact') {

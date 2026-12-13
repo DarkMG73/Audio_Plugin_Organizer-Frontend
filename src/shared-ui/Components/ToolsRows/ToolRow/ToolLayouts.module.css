@@ -344,8 +344,70 @@ body[class*='can-hover'] .listEditBtn:hover,
 }
 
 .listRow {
-  grid-template-columns: 1.2rem 1.5rem 3.4rem minmax(10rem, 0.7fr) minmax(0, 1.5fr) 3.2rem auto;
-  min-height: 3.9rem;
+  grid-template-columns: 1.2rem 1.5rem 3.4rem minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'status fav thumb identity rating actions'
+    'status . . chips chips chips';
+  align-items: center;
+  row-gap: 0.28rem;
+  min-height: 0;
+}
+
+.listRow .statusRail {
+  grid-area: status;
+}
+
+.listRow .listFav {
+  grid-area: fav;
+}
+
+.listRow .listThumb {
+  grid-area: thumb;
+}
+
+.listRow .listIdentity {
+  grid-area: identity;
+}
+
+.listRow .listRating {
+  grid-area: rating;
+}
+
+.listRow .listEdit {
+  grid-area: actions;
+}
+
+.listRow .listChips {
+  grid-area: chips;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1rem;
+  min-width: 0;
+  overflow: visible;
+}
+
+.listRow .listChips .chips {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.listRow .listChips .chip {
+  flex: 0 0 auto;
+  padding: 0.22rem 0.7rem 0.12em;
+  max-width: 100%;
+}
+
+.listChipGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+.listRow .listChipGroup .fieldLabel {
+  padding-top: 0;
 }
 
 .compactRow {
@@ -382,8 +444,10 @@ body[class*='can-hover'] .listEditBtn:hover,
 .listIdentity {
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 0.75rem;
   overflow: hidden;
   text-align: left;
 }
@@ -391,7 +455,9 @@ body[class*='can-hover'] .listEditBtn:hover,
 .listName {
   appearance: none;
   display: block;
-  width: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
   margin: 0;
   padding: 0;
   border: 0;
@@ -409,16 +475,16 @@ body[class*='can-hover'] .listEditBtn:hover,
 }
 
 .listCompany {
-  margin: 0.12rem 0 0;
+  margin: 0;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 42%;
   font-size: var(--apo-text-sm);
   opacity: 0.62;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 1em;
+  display: block;
 }
 
 .statusRail {
@@ -562,14 +628,12 @@ body[class*='can-hover'] .compactRow:hover {
 @media screen and (max-width: 900px) {
   .listRow {
     grid-template-columns: 1.2rem 1.5rem 3.4rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      'status fav thumb identity actions'
+      'status . . chips chips';
   }
 
-  .listChips {
-    grid-column: 4 / -1;
-    flex-wrap: wrap;
-  }
-
-  .listRating {
+  .listRow .listRating {
     display: none;
   }
 }
