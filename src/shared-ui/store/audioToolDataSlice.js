@@ -14,6 +14,7 @@ function InitState() {
   initialState.defaultImages = null;
   initialState.appUserNameMemory = null;
   initialState.searchQuery = '';
+  initialState.syncError = null;
 
   return initialState;
 }
@@ -36,6 +37,7 @@ export const audioToolDataSlice = createSlice({
       state.officialImages = toolsData.officialImages;
       state.defaultImages = toolsData.defaultImages;
       state.appUserNameMemory = toolsData.appUserNameMemory;
+      state.syncError = toolsData.syncError || null;
     },
 
     /// PARTIAL STATE RESET /////////////////////////////
@@ -52,6 +54,7 @@ export const audioToolDataSlice = createSlice({
       state.officialImages = toolsData.officialImages;
       state.defaultImages = toolsData.defaultImages;
       state.appUserNameMemory = toolsData.appUserNameMemory;
+      state.syncError = toolsData.syncError || state.syncError || null;
     },
     /// ADD TO FILTERS /////////////////////////////
     addToToolFilters: (state, action) => {

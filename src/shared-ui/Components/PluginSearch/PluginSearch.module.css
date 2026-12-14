@@ -176,6 +176,11 @@ body[class*='can-hover'] .expandAll:hover {
   white-space: nowrap;
 }
 
+.catalogName {
+  letter-spacing: 0.08em;
+  opacity: 0.95;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;

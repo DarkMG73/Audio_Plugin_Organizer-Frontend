@@ -85,6 +85,33 @@ describe('audioToolsDB list paging', () => {
     expect(axios.get.mock.calls[1][1].params.library).toBe('master');
   });
 
+  test('desktop uses local sqlite rows when the API is down', async () => {
+    window.electron = {
+      ipcRenderer: { invoke: jest.fn() },
+    };
+    axios.get.mockReset();
+    axios.get.mockRejectedValue(new Error('network down'));
+    ipcExchange.mockResolvedValue({
+      items: [{ _id: 'local-1', name: 'ValhallaRoom' }],
+      toPush: [],
+      syncError: 'network down',
+    });
+
+    const data = await getData({ id: 'u1', token: 't' });
+    expect(data.audioPlugins.map((plugin) => plugin.name)).toEqual([
+      'ValhallaRoom',
+    ]);
+    expect(data.syncError).toBe('network down');
+    expect(ipcExchange).toHaveBeenCalledWith(
+      'plugins:local-sync',
+      expect.objectContaining({
+        userId: 'u1',
+        remoteItems: [],
+      }),
+    );
+    delete window.electron;
+  });
+
   test('forwards q on every page request', async () => {
     axios.get.mockReset();
     axios.get.mockImplementation((url, config) => {

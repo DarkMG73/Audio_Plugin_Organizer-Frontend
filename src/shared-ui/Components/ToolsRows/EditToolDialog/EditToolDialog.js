@@ -4,7 +4,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import styles from './EditToolDialog.module.css';
 import AddAToolFormElms from '../../AddATool/AddAToolFormElms';
 import LocalErrorDisplay from '../../ErrorHandling/LocalErrorDisplay/LocalErrorDisplay';
-import Login from '../../User/Login/Login';
 import GatherToolData from '../../../Hooks/GatherToolData';
 import GetPluginFormInputsWithOptions from '../../../Hooks/GetPluginFormInputsWithOptions';
 import useGroomAudioFormData from '../../../Hooks/useGroomAudioFormData';
@@ -14,6 +13,7 @@ import useFindSelectedImage from '../../../Hooks/useFindSelectedImage';
 import { groomFormOutput, isValidHttpUrl, preferHttpsUrl } from '../../../Hooks/utility';
 import { deleteAPlugin as deleteDocFromDb } from '../../../storage/audioToolsDB';
 import { loadingRequestsActions } from '../../../store/loadingRequestsSlice';
+import { authActions } from '../../../store/authSlice';
 import placeholderImage from '../../../assets/images/generic_plugin_images/default.jpg';
 
 function resolvePhotoSrc(tool, findSelectedImage) {
@@ -37,7 +37,6 @@ function EditToolDialog({ tool, toolId, onClose, onDeleted }) {
   const getRunGatherToolData = useRunGatherToolData();
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [showLoginModal, setShowLoginModal] = useState(false);
   const [localError, setLocalError] = useState({
     active: false,
     message: null,
@@ -130,7 +129,7 @@ function EditToolDialog({ tool, toolId, onClose, onDeleted }) {
       false,
       () => {
         setSaving(false);
-        setShowLoginModal(true);
+        dispatch(authActions.openLoginPanel());
       },
     );
     setTimeout(() => {
@@ -326,26 +325,6 @@ function EditToolDialog({ tool, toolId, onClose, onDeleted }) {
             </div>
           </footer>
         </form>
-
-        {showLoginModal && (
-          <div className={styles.loginPanel}>
-            <Login
-              callback={() => {
-                window.DayPilot.alert(
-                  'You are now logged back in and can save your work.',
-                );
-                setShowLoginModal(false);
-              }}
-            />
-            <button
-              type="button"
-              className={styles.ghostBtn}
-              onClick={() => setShowLoginModal(false)}
-            >
-              Cancel
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );

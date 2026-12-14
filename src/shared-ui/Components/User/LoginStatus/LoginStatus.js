@@ -102,8 +102,8 @@ function LoginStatus(props) {
                 This is a demo version
               </strong>
               <span className={styles['demo-copy']}>
-                Enjoy browsing the sample library. Log in or sign up when you
-                want your own custom plugin collection.
+                Enjoy browsing the Master catalog. Log in or sign up to use My
+                library.
               </span>
             </span>
           )}
@@ -154,7 +154,7 @@ function LoginStatus(props) {
       {props.showAddAToolButton && (
         <PushButton
           inputOrButton="button"
-          id="create-entry-btn"
+          id="login-status-add-plugin-btn"
           colorType="secondary"
           value="Add a Question"
           data=""

@@ -4,6 +4,8 @@ const initState = {
   user: false,
   authToken: false,
   refreshUser: false,
+  loginPanelOpen: false,
+  loginPanelMode: 'login',
 };
 
 export const authSlice = createSlice({
@@ -18,6 +20,7 @@ export const authSlice = createSlice({
       }
       state.user = user;
       state.authToken = false;
+      state.loginPanelOpen = false;
     },
 
     logOut: () => {
@@ -25,6 +28,18 @@ export const authSlice = createSlice({
     },
     refreshUser: (state, action) => {
       state.refreshUser = action.payload;
+    },
+    openLoginPanel: (state, action) => {
+      const mode =
+        action.payload === 'signup' ||
+        (action.payload && action.payload.mode === 'signup')
+          ? 'signup'
+          : 'login';
+      state.loginPanelOpen = true;
+      state.loginPanelMode = mode;
+    },
+    closeLoginPanel: (state) => {
+      state.loginPanelOpen = false;
     },
   },
 });

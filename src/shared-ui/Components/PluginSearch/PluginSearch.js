@@ -36,6 +36,8 @@ function PluginSearch({
    const inputRef = useRef(null);
    const { allTools, currentFilters, filteredToolsIds, searchQuery } =
       useSelector((state) => state.toolsData);
+   const user = useSelector((state) => state.auth.user);
+   const catalogName = user ? "My library" : "Master catalog";
    const headerBottom = useSelector((state) => {
       const header = state.elementDimensions.header;
       return header && typeof header.bottom === "number" ? header.bottom : null;
@@ -218,9 +220,10 @@ function PluginSearch({
          </div>
          <div className={styles.metaRow}>
             <p className={styles.count}>
+               <span className={styles.catalogName}>{catalogName}</span>
                {filtersOn
-                  ? `${visibleCount} of ${totalCount}`
-                  : `${totalCount} plugins`}
+                  ? ` · ${visibleCount} of ${totalCount}`
+                  : ` · ${totalCount} plugins`}
             </p>
             <div className={styles.chips}>
                <button

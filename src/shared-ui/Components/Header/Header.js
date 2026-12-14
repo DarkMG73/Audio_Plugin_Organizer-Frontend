@@ -5,6 +5,7 @@ import styles from './Header.module.css';
 import PushButton from '../../UI/Buttons/PushButton/PushButton';
 import LoginStatus from '../User/LoginStatus/LoginStatus';
 import { headerDimensionsActions } from '../../store/elementDimensionsSlice';
+import { authActions } from '../../store/authSlice';
 import Logo from '../../assets/logos/icon.png';
 import AppThemeSwitcher from '../AppThemeSwitcher/AppThemeSwitcher';
 
@@ -78,25 +79,28 @@ const HeaderBar = ({
 
 const Header = () => {
   const [scrolledUp, setScrolledUp] = useState(false);
-  const [loginSlidePanelOpen, setLoginSlidePanelOpen] = useState(false);
-  const [showSignUpInLoginSlide, setShowSignUpInLoginSlide] = useState(false);
   const [navbarHeight, setNavbarHeight] = useState(null);
   const user = useSelector((state) => state.auth.user);
+  const loginSlidePanelOpen = useSelector(
+    (state) => state.auth.loginPanelOpen,
+  );
+  const loginPanelMode = useSelector((state) => state.auth.loginPanelMode);
+  const showSignUpInLoginSlide = loginPanelMode === 'signup';
   const showNavbarClass = scrolledUp ? 'show-navbar' : 'hide-navbar';
   const dispatch = useDispatch();
   const scrollPositionToAtivateNavbar = 95;
 
-  const closeLoginSlidePanel = (open) => {
-    setShowSignUpInLoginSlide(open);
-    setLoginSlidePanelOpen(open);
+  const closeLoginSlidePanel = () => {
+    dispatch(authActions.closeLoginPanel());
   };
   const loginSlidePanelToggleButtonHandler = (e) => {
     const { value } = e.target.closest('button');
     if (value === 'close') {
-      closeLoginSlidePanel(false);
+      closeLoginSlidePanel();
     } else {
-      setLoginSlidePanelOpen(true);
-      if (value === 'signup') setShowSignUpInLoginSlide(true);
+      dispatch(
+        authActions.openLoginPanel(value === 'signup' ? 'signup' : 'login'),
+      );
     }
   };
 

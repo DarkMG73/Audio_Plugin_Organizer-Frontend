@@ -3,6 +3,14 @@
   max-width: 100%;
 }
 
+.sync-error {
+  margin: 0.5em 1em 0;
+  padding: 0.65em 0.9em;
+  border: 1px solid var(--iq-color-alert-red, #c44);
+  border-radius: var(--apo-radius-md, 8px);
+  color: var(--iq-color-alert-red, #c44);
+}
+
 .show-on-small-screens {
   display: none;
 }

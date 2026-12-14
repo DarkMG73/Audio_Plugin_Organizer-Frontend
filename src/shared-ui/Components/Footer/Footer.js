@@ -82,7 +82,7 @@ const Footer = ({
                   <li>
                     <PushButton
                       inputOrButton="button"
-                      id="create-entry-btn"
+                      id="footer-download-update-btn"
                       colorType="secondary"
                       value="download-new-version"
                       data=""

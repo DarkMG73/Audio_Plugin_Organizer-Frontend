@@ -19,6 +19,15 @@
   margin: 0 auto 3em;
 }
 
+.catalogBanner {
+  margin: 0 0.9rem 0.6em;
+  padding: 0.55em 0.75em;
+  border: var(--apo-hairline);
+  border-radius: var(--apo-radius-md);
+  font: 500 var(--apo-text-sm, 0.75rem) / 1.4 var(--apo-font-ui, inherit);
+  opacity: 0.88;
+}
+
 .add-a-tool-wrap div[class*='card'] {
   /* border: 3px solid red;
   max-width: 100%;

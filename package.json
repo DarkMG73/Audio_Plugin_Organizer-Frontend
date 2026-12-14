@@ -4,7 +4,6 @@
    "private": true,
    "homepage": "./",
    "dependencies": {
-      "@daypilot/modal": "^3.17.0",
       "@fontsource/bruno-ace-sc": "^5.3.1",
       "@fontsource/ibm-plex-sans-kr": "^5.3.1",
       "@fontsource/kodchasan": "^4.5.10",
@@ -38,6 +37,7 @@
       "build": "vite build",
       "preview": "vite preview",
       "test": "react-scripts test",
+      "test:ci": "CI=true react-scripts test --watchAll=false",
       "eject": "react-scripts eject"
    },
    "eslintConfig": {

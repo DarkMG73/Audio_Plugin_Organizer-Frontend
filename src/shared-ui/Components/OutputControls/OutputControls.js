@@ -8,6 +8,27 @@ import { deleteAllPlugins } from '../../storage/audioToolsDB';
 function OutputControls(props) {
   const exportData = useExportData();
   const user = useSelector((state) => state.auth.user);
+  const isDesktop =
+    typeof window !== 'undefined' &&
+    Boolean(window.electron && window.electron.ipcRenderer);
+
+  function backupLibraryHandler() {
+    if (!isDesktop || !window.electron.ipcRenderer.invoke) return;
+    window.electron.ipcRenderer.invoke('plugins:backup-export', {
+      userId: user && (user.id || user._id),
+    });
+  }
+
+  function restoreLibraryHandler() {
+    if (!isDesktop || !window.electron.ipcRenderer.invoke) return;
+    window.electron.ipcRenderer
+      .invoke('plugins:backup-import', {
+        userId: user && (user.id || user._id),
+      })
+      .then((result) => {
+        if (result && result.ok) window.location.reload();
+      });
+  }
   function exportCSVButtonHandler() {
     exportData({ type: 'csv' });
   }
@@ -137,6 +158,32 @@ function OutputControls(props) {
         >
           Export JSON
         </PushButton>
+        {isDesktop && (
+          <PushButton
+            inputOrButton="button"
+            id="backup-library-btn"
+            colorType="secondary"
+            value="backup-library"
+            data-value="backup-library"
+            size="medium"
+            onClick={backupLibraryHandler}
+          >
+            Backup library
+          </PushButton>
+        )}
+        {isDesktop && (
+          <PushButton
+            inputOrButton="button"
+            id="restore-library-btn"
+            colorType="secondary"
+            value="restore-library"
+            data-value="restore-library"
+            size="medium"
+            onClick={restoreLibraryHandler}
+          >
+            Restore library
+          </PushButton>
+        )}
         <br />
         <br></br>
         <br></br>

@@ -7,7 +7,7 @@ const useSubmitSelectionsHandler = () => {
     selectedTools,
     user,
     successCallback,
-    setShowLoginModal,
+    onNeedLogin,
     cleanStr,
   ) => {
     window.DayPilot.confirm(
@@ -69,7 +69,7 @@ const useSubmitSelectionsHandler = () => {
                   console.log('Error: ' + e);
                 });
             } else if (res.response.status === 401) {
-              setShowLoginModal(true);
+              if (typeof onNeedLogin === 'function') onNeedLogin();
             } else {
               window.DayPilot.alert(
                 'There was an error when trying to save the new entry. Here is the message from the server: ' +

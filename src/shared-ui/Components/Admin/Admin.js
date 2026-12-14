@@ -288,8 +288,9 @@ const Admin = ({ appVersions, user }) => {
               <ul className={styles['new-version-release-checklist']}>
                 <h3>Software Release Checklist</h3>
                 <h2>Pre-Push Checklist</h2>
-                {softwareReleaseChecklist.prePush.map((item) => (
+                {softwareReleaseChecklist.prePush.map((item, index) => (
                   <li
+                    key={'pre-' + index}
                     className={
                       releaseCheckboxes.includes(cleanStr(item)) &&
                       styles.checked
@@ -297,20 +298,23 @@ const Admin = ({ appVersions, user }) => {
                   >
                     <input
                       type="checkbox"
-                      id={item.replaceAll(' ', '')}
-                      name={item.replaceAll(' ', '')}
+                      id={'admin-checklist-pre-' + index}
+                      name={'admin-checklist-pre-' + index}
                       value={item}
                       checked={releaseCheckboxes.includes(cleanStr(item))}
                       onChange={handleToggleReleaseCheckbox}
                     />
-                    <label for={item.replaceAll(' ', '')}>{item}</label>
+                    <label htmlFor={'admin-checklist-pre-' + index}>
+                      {item}
+                    </label>
                     <br />
                   </li>
                 ))}
 
                 <h2>Post-Push Checklist</h2>
-                {softwareReleaseChecklist.postPush.map((item) => (
+                {softwareReleaseChecklist.postPush.map((item, index) => (
                   <li
+                    key={'post-' + index}
                     className={
                       releaseCheckboxes.includes(cleanStr(item)) &&
                       styles.checked
@@ -318,13 +322,15 @@ const Admin = ({ appVersions, user }) => {
                   >
                     <input
                       type="checkbox"
-                      id={item.replaceAll(' ', '')}
-                      name={item.replaceAll(' ', '')}
+                      id={'admin-checklist-post-' + index}
+                      name={'admin-checklist-post-' + index}
                       value={item}
                       checked={releaseCheckboxes.includes(cleanStr(item))}
                       onChange={handleToggleReleaseCheckbox}
                     />
-                    <label for={item.replaceAll(' ', '')}>{item}</label>
+                    <label htmlFor={'admin-checklist-post-' + index}>
+                      {item}
+                    </label>
                     <br />
                   </li>
                 ))}

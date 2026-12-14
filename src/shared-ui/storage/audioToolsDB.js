@@ -26,6 +26,24 @@ const handleError = (error, functionName) => {
 const PLUGIN_LIST_LIMIT = 50;
 const PLUGIN_LIST_MAX_PAGES = 50;
 
+function isElectronRenderer() {
+  return (
+    typeof window !== 'undefined' &&
+    Boolean(window.electron && window.electron.ipcRenderer && window.electron.ipcRenderer.invoke)
+  );
+}
+
+function userKey(user) {
+  if (!user) return '';
+  return String(user.id || user._id || '');
+}
+
+async function rememberLocalPlugin(user, plugin) {
+  const userId = userKey(user);
+  if (!isElectronRenderer() || !userId || !plugin) return;
+  await ipcExchange('plugins:local-upsert', { userId, plugin });
+}
+
 export function listPluginsFromResponse(data) {
   if (!data || typeof data !== 'object') return [];
   if (Array.isArray(data.items)) return data.items;
@@ -41,8 +59,7 @@ async function fetchPluginPage(params, axiosConfig) {
   return res.data;
 }
 
-/// GET THE PLUGINS/////////////////////////////
-export const getData = async (user, options) => {
+async function fetchAllPluginPages(user, options) {
   const axiosConfig = { timeout: 60000 };
   const baseParams = user ? {} : { library: 'master' };
   const q =
@@ -76,7 +93,83 @@ export const getData = async (user, options) => {
     if (typeof next.total === 'number') total = next.total;
   }
 
-  return { audioPlugins: items, imagesOEMData };
+  return { audioPlugins: items, imagesOEMData, syncError: null };
+}
+
+async function pushLocalPlugins(user, rows) {
+  const toPatch = {};
+  const toCreate = [];
+  (rows || []).forEach((row) => {
+    const id = String((row && row._id) || '');
+    if (/^[a-f0-9]{24}$/i.test(id)) toPatch[id] = row;
+    else toCreate.push(row);
+  });
+  if (Object.keys(toPatch).length > 0) {
+    await UpdateManyAudioPlugins(toPatch, user);
+  }
+  if (toCreate.length > 0) {
+    await saveManyPlugins({ user, theData: toCreate });
+  }
+}
+
+/// GET THE PLUGINS/////////////////////////////
+export const getData = async (user, options) => {
+  let remote = { audioPlugins: [], imagesOEMData: [], syncError: null };
+  let remoteError = null;
+  try {
+    remote = await fetchAllPluginPages(user, options);
+  } catch (err) {
+    remoteError = err;
+    remote.syncError =
+      (err && err.message) || 'Could not reach the plugin server.';
+  }
+
+  const userId = userKey(user);
+  if (isElectronRenderer() && userId) {
+    const synced = await ipcExchange('plugins:local-sync', {
+      userId,
+      remoteItems: remote.syncError ? [] : remote.audioPlugins,
+      syncError: remote.syncError,
+    });
+    if (synced && synced.status !== 524 && Array.isArray(synced.items)) {
+      if (
+        Array.isArray(synced.toPush) &&
+        synced.toPush.length > 0 &&
+        !remote.syncError
+      ) {
+        try {
+          await pushLocalPlugins(user, synced.toPush);
+        } catch (err) {
+          synced.syncError =
+            synced.syncError ||
+            (err && err.message) ||
+            'Sync push failed.';
+        }
+      }
+      return {
+        audioPlugins: synced.items,
+        imagesOEMData: remote.imagesOEMData,
+        syncError: synced.syncError || remote.syncError,
+      };
+    }
+    const local = await ipcExchange('plugins:local-list', { userId });
+    if (local && Array.isArray(local.items)) {
+      return {
+        audioPlugins: local.items,
+        imagesOEMData: remote.imagesOEMData,
+        syncError:
+          remote.syncError ||
+          (local.items.length > 0
+            ? 'Using the on-disk library. Sync did not finish.'
+            : remote.syncError),
+      };
+    }
+  }
+
+  if (remoteError && !isElectronRenderer()) {
+    throw remoteError;
+  }
+  return remote;
 };
 
 /// GET ONE PLUGIN /////////////////////////////
@@ -149,6 +242,12 @@ export async function savePlugin(userAndDataObject) {
       // console.log("errors", err.response.data.err.message);
       return err;
     });
+  if (response && response.status < 300) {
+    await rememberLocalPlugin(
+      userAndDataObject.user,
+      response.data || userAndDataObject.theData,
+    );
+  }
   return response;
 }
 
@@ -171,6 +270,17 @@ export async function saveManyPlugins(userAndDataObject) {
       // console.log("errors", err.response.data.err.message);
       return err;
     });
+  if (response && response.status < 300) {
+    const saved = response.data;
+    const rows = Array.isArray(saved)
+      ? saved
+      : Array.isArray(userAndDataObject.theData)
+        ? userAndDataObject.theData
+        : [];
+    await Promise.all(
+      rows.map((row) => rememberLocalPlugin(userAndDataObject.user, row)),
+    );
+  }
   return response;
 }
 
@@ -193,6 +303,9 @@ export async function updateAPlugin(id, dataObj, user) {
       // console.log("errors", err.response.data.err.message);
       return err;
     });
+  if (response && response.status < 300) {
+    await rememberLocalPlugin(user, response.data || { ...dataObj, _id: id });
+  }
   return response;
 }
 /// UPDATE MANY//////////////////////////////////
@@ -235,6 +348,12 @@ export async function deleteAPlugin(id, user) {
       console.log('errors', err.response.data.err.message);
       return err;
     });
+  if (response && response.status < 300 && isElectronRenderer()) {
+    await ipcExchange('plugins:local-delete', {
+      userId: userKey(user),
+      id,
+    });
+  }
   return response;
 }
 

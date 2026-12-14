@@ -3,7 +3,6 @@ import { useSelector, useDispatch } from "react-redux";
 import styles from "./ToolsRowsList.module.css";
 import ToolsRows from "../ToolsRows/ToolsRows";
 import { audioToolDataActions } from "../../../store/audioToolDataSlice";
-import LoginStatus from "../../User/LoginStatus/LoginStatus";
 import BarLoader from "../../../UI/Loaders/BarLoader/BarLoader";
 import PluginSearch from "../../PluginSearch/PluginSearch";
 import EditToolDialog from "../EditToolDialog/EditToolDialog";
@@ -180,11 +179,10 @@ function ToolsRowsList(props) {
          <div className={styles["add-a-tool-wrap"]}>
             {!toolsAreReady && <BarLoader />}
             {toolsAreReady && !user && (
-               <LoginStatus
-                  key="login-status"
-                  horizontalDisplay={false}
-                  showAddAToolButton={false}
-               />
+               <p className={styles.catalogBanner} role="status">
+                  You are browsing the Master catalog. Log in to use My library
+                  and copy plugins into it.
+               </p>
             )}
          </div>
          {toolsAreReady && (

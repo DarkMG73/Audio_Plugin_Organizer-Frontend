@@ -11,8 +11,8 @@ import CardPrimary from '../../UI/Cards/CardPrimary/CardPrimary';
 import LocalErrorDisplay from '../ErrorHandling/LocalErrorDisplay/LocalErrorDisplay';
 import { loadingRequestsActions } from '../../store/loadingRequestsSlice';
 import BarLoader from '../../UI/Loaders/BarLoader/BarLoader';
-import Login from '../User/Login/Login';
 import GetPluginFormInputsWithOptions from '../../Hooks/GetPluginFormInputsWithOptions';
+import { authActions } from '../../store/authSlice';
 import { groomFormOutput } from '../../Hooks/utility';
 
 function AddAToolForm(props) {
@@ -46,7 +46,6 @@ function AddAToolForm(props) {
     dispatch(loadingRequestsActions.removeFromLoadRequest());
   };
   const headerPosition = useSelector((state) => state.elementDimensions.header);
-  const [showLoginModal, setShowLoginModal] = useState(false);
   const [localError, setLocalError] = useState({
     active: false,
     message: null,
@@ -137,11 +136,6 @@ function AddAToolForm(props) {
   const noUserCallback = () => {
     props.setFormParentOpen(false);
   };
-
-  const sucessCallback = () => {
-    window.DayPilot.alert('You are now logged back in and can save your work.');
-    setShowLoginModal(false);
-  };
   ////////////////////////////////////////
   /// HANDLERS
   ////////////////////////////////////////
@@ -179,10 +173,6 @@ function AddAToolForm(props) {
     }
   }
 
-  const loginSlidePanelToggleButtonHandler = () => {
-    setShowLoginModal(false);
-  };
-
   ////////////////////////////////////////
   /// EFFECTS
   ////////////////////////////////////////
@@ -216,7 +206,7 @@ function AddAToolForm(props) {
         successCallback(unsavedItems);
       };
       const loginExpiredCallback = () => {
-        setShowLoginModal(true);
+        dispatch(authActions.openLoginPanel());
       };
       if (groomedToolsData && Object.keys(groomedToolsData).length > 0)
         saveAudioFormData(
@@ -257,30 +247,6 @@ function AddAToolForm(props) {
       id="add-quest-form"
       className={styles['inner-wrap form'] + ' ' + 'inner-wrap form'}
     >
-      {showLoginModal && (
-        <div className={`${styles['login-slide-panel']} `}>
-          <Login
-            // toggleSignupLoginButtonHandler={toggleSignupLoginButtonHandler}
-
-            // signUpButtonStyles={props.signUpButtonStyles}
-            callback={sucessCallback}
-          />
-          <div className={`${styles['login-slide-panel-close-wrap']} `}>
-            <PushButton
-              inputOrButton="button"
-              id="create-entry-btn"
-              colorType="secondary"
-              value="close"
-              data=""
-              size="small"
-              onClick={loginSlidePanelToggleButtonHandler}
-              styles={{ margin: '0 auto' }}
-            >
-              <span>Cancel</span>
-            </PushButton>
-          </div>
-        </div>
-      )}
       <div
         style={{ top: headerPosition.bottom - 18 + 'px' }}
         data-data="add-tool-submit-2-wrap"

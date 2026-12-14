@@ -312,9 +312,10 @@ const Login = (props) => {
             Enter the email address for your account. If it is registered, we
             will send a reset link.
           </p>
-          <label className={styles['field']}>
+          <label className={styles['field']} htmlFor="apo-login-reset-email">
             <span className={styles['label']}>Email</span>
             <input
+              id="apo-login-reset-email"
               type="email"
               name="resetEmail"
               value={resetEmail}
@@ -339,9 +340,10 @@ const Login = (props) => {
         </form>
       ) : (
       <form className={styles['form']} onSubmit={submitLogin} noValidate>
-        <label className={styles['field']}>
+        <label className={styles['field']} htmlFor="apo-login-email">
           <span className={styles['label']}>Email</span>
           <input
+            id="apo-login-email"
             type="email"
             name="1#email"
             value={user.email}
@@ -359,7 +361,7 @@ const Login = (props) => {
           </datalist>
         )}
 
-        <label className={styles['field']}>
+        <label className={styles['field']} htmlFor="apo-login-password">
           <span className={styles['label-row']}>
             <span className={styles['label']}>Password</span>
             <button
@@ -371,6 +373,7 @@ const Login = (props) => {
             </button>
           </span>
           <input
+            id="apo-login-password"
             type="password"
             name="1#password"
             value={user.password}
@@ -380,8 +383,9 @@ const Login = (props) => {
           />
         </label>
 
-        <label className={styles['remember']}>
+        <label className={styles['remember']} htmlFor="apo-login-remember">
           <input
+            id="apo-login-remember"
             type="checkbox"
             checked={rememberEmail}
             onChange={(e) => setRememberEmail(e.target.checked)}

@@ -1,18 +1,19 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import styles from './AddATool.module.css';
 import PushButton from '../../UI/Buttons/PushButton/PushButton';
 import AddAToolForm from './AddAToolForm';
 
-import LoginStatus from '../User/LoginStatus/LoginStatus';
 import AudioPluginSelector from '../AudioPluginSelector/AudioPluginSelector';
 import BarLoader from '../../UI/Loaders/BarLoader/BarLoader';
+import { authActions } from '../../store/authSlice';
 
 const CSVReader = lazy(() => import('./CSVReader/CSVReader'));
 
 function AddATool(props) {
   const { allTools, goToAddATool } = useSelector((state) => state.toolsData);
   const user = useSelector((state) => state.auth.user);
+  const dispatch = useDispatch();
   const [showAddQuestionForm, setShowAddQuestionForm] = useState(false);
   const [showAddFromLibrary, setShowAddFromLibrary] = useState(false);
   const [fileUploadArray, setFileUploadArray] = useState(false);
@@ -132,26 +133,26 @@ function AddATool(props) {
           </p>
         )}
 
-        {allTools && !doNotShowLogin && (
+        {allTools && !doNotShowLogin && !user && (
           <div
             key="add-a-tool-db-login-container"
-            id="db-login-container"
-            className={`${styles['inner-wrap']}  ${styles['db-login-status-container']} 'inner-wrap' 'db-login-status-container'`}
+            className={`${styles['inner-wrap']}  ${styles['db-login-status-container']}`}
           >
-            <LoginStatus key="login-status" />
-            {!user && (
-              <div
-                key="add-a-tool-form-container"
-                className={`${styles['not-logged-in-error']} ${styles['form-container']} 'not-logged-in-error' 'form-container'`}
-              >
-                <p>
-                  You must be logged in to access or submit production tools to
-                  the database. If you do not have an account, the entry form
-                  will be emailed to the site admin for review before it is
-                  entered into he database .
-                </p>
-              </div>
-            )}
+            <p className={styles['not-logged-in-error']}>
+              Copying from the Master catalog into My library requires an
+              account. Use Log in in the header, or the button below.
+            </p>
+            <PushButton
+              inputOrButton="button"
+              id="add-tool-open-login-btn"
+              colorType="secondary"
+              value="login"
+              size="medium"
+              onClick={() => dispatch(authActions.openLoginPanel())}
+              styles={{ margin: '0 auto 1em' }}
+            >
+              Log in
+            </PushButton>
           </div>
         )}
         {allTools && !doNotShowAddButtons && (
@@ -170,7 +171,7 @@ function AddATool(props) {
               <PushButton
                 key="add-a-tool-form-library-button"
                 inputOrButton="button"
-                id="create-entry-btn"
+                id="add-from-master-btn"
                 colorType="secondary"
                 value="Add a Question"
                 data={showAddFromLibrary && 'addFromLibrary-open'}
@@ -193,7 +194,7 @@ function AddATool(props) {
             >
               <PushButton
                 inputOrButton="button"
-                id="create-entry-btn"
+                id="manual-entry-form-btn"
                 colorType="secondary"
                 value="Cancel the Manual Entry Form"
                 data={showAddQuestionForm && 'addQuestionForm-open'}
@@ -282,7 +283,7 @@ function AddATool(props) {
             <PushButton
               key="add-a-tool-form-library-button"
               inputOrButton="button"
-              id="create-entry-btn"
+              id="cancel-upload-btn"
               colorType="secondary"
               value="Add a Question"
               data={showAddFromLibrary && 'addFromLibrary-open'}

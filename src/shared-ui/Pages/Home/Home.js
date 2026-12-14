@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useSelector } from 'react-redux';
 import styles from './Home.module.css';
 import CardPrimary from '../../UI/Cards/CardPrimary/CardPrimary';
 import CardPrimaryLarge from '../../UI/Cards/CardPrimaryLarge/CardPrimaryLarge';
@@ -21,6 +22,7 @@ import {
 import storage from '../../storage/storage';
 
 const Home = ({ appVersions, isDesktopApp }) => {
+  const syncError = useSelector((state) => state.toolsData.syncError);
   if (!appVersions) {
     appVersions = {
       desktopVersionMsg: '',
@@ -220,7 +222,7 @@ const Home = ({ appVersions, isDesktopApp }) => {
                       <li>
                         <PushButton
                           inputOrButton="button"
-                          id="create-entry-btn"
+                          id="download-update-btn"
                           colorType="secondary"
                           value="download-new-version"
                           data=""
@@ -245,7 +247,7 @@ const Home = ({ appVersions, isDesktopApp }) => {
                   >
                     <PushButton
                       inputOrButton="button"
-                      id="create-entry-btn"
+                      id="remind-later-btn"
                       colorType=""
                       value="remind-me-later"
                       data=""
@@ -266,7 +268,7 @@ const Home = ({ appVersions, isDesktopApp }) => {
                     {isDesktopApp && (
                       <PushButton
                         inputOrButton="button"
-                        id="create-entry-btn"
+                        id="remind-week-btn"
                         colorType=""
                         value="remind-me-later"
                         data=""
@@ -288,7 +290,7 @@ const Home = ({ appVersions, isDesktopApp }) => {
                     {isDesktopApp && (
                       <PushButton
                         inputOrButton="button"
-                        id="create-entry-btn"
+                        id="skip-release-btn"
                         colorType=""
                         value="remind-me-later"
                         data=""
@@ -310,6 +312,11 @@ const Home = ({ appVersions, isDesktopApp }) => {
                   </div>
                 </div>
               )}
+            {syncError && (
+              <p className={styles['sync-error']} role="status">
+                {syncError} Showing your on-disk library.
+              </p>
+            )}
             <ToolsRowsList
               setToolListTopRef={setToolListTopRef}
               isDesktopApp={isDesktopApp}

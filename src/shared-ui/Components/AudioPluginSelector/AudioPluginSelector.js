@@ -4,15 +4,14 @@ import styles from './AudioPluginSelector.module.css';
 import GatherToolData from '../../Hooks/GatherToolData';
 import PushButton from '../../UI/Buttons/PushButton/PushButton';
 import CardPrimaryLarge from '../../UI/Cards/CardPrimaryLarge/CardPrimaryLarge';
-import CardSecondary from '../../UI/Cards/CardSecondary/CardSecondary';
 import { isValidHttpUrl, preferHttpsUrl } from '../../Hooks/utility';
 import useRunGatherToolData from '../../Hooks/useRunGatherToolData';
 import useSortToolsList from '../../Hooks/useSortToolsList';
 import useSubmitSelectionsHandler from '../../Hooks/useSubmitSelectionsHandler';
 import placeholderImage from '../../assets/images/generic_plugin_images/default.jpg';
 import LocalErrorDisplay from '../ErrorHandling/LocalErrorDisplay/LocalErrorDisplay';
-import LoginStatus from '../User/LoginStatus/LoginStatus';
 import useDefaultImageIsAvailable from '../../Hooks/useDefaultImageIsAvailable';
+import { authActions } from '../../store/authSlice';
 import useFindSelectedImage from '../../Hooks/useFindSelectedImage';
 
 const AudioPluginSelector = ({
@@ -25,8 +24,8 @@ const AudioPluginSelector = ({
   const [toolsFromLibrary, setToolsFromLibrary] = useState(false);
   const [refreshList, setRefreshList] = useState(false);
   const [selectedTools, setSelectedTools] = useState([]);
-  const [showLoginModal, setShowLoginModal] = useState(false);
   const user = useSelector((state) => state.auth.user);
+  const dispatch = useDispatch();
   const { toolsMetadata, defaultImages } = useSelector(
     (state) => state.toolsData,
   );
@@ -182,7 +181,7 @@ const AudioPluginSelector = ({
       selectedTools,
       user,
       successCallback,
-      setShowLoginModal,
+      () => dispatch(authActions.openLoginPanel()),
       cleanStr,
     );
   };
@@ -192,10 +191,6 @@ const AudioPluginSelector = ({
       ...prev,
       active: false,
     }));
-  };
-
-  const loginModalCloseButtonHandler = () => {
-    setShowLoginModal(false);
   };
 
   ////////////////////////////////////////
@@ -250,45 +245,6 @@ const AudioPluginSelector = ({
       data="ap-selector"
     >
       {' '}
-      {showLoginModal && (
-        <div className={styles['login-modal-container']}>
-          <CardPrimaryLarge
-            key="login-container"
-            styles={{ maxWidth: '800px' }}
-          >
-            <CardSecondary
-              key="login-container"
-              styles={{ maxWidth: '100%', padding: '2em 4em' }}
-            >
-              <p>
-                It is necessary to be logged in before adding any items from the
-                library. If you do not yet have an account, it is quick and easy
-                to make one. Login and Signup forms are available below.
-              </p>
-            </CardSecondary>
-            <LoginStatus />
-            <PushButton
-              key={'cancelandreturn'}
-              inputOrButton="input"
-              type="button"
-              id="quest-submit-btn"
-              colorType="secondary"
-              value="Cancel and return ->"
-              data=""
-              size="large"
-              onClick={loginModalCloseButtonHandler}
-              styles={{
-                maxWidth: '80%',
-                margin: '0 auto',
-                width: '100%',
-                borderRadius: 'inherit',
-                boxShadow: 'var(--apo-glow)',
-                padding: '1em',
-              }}
-            />
-          </CardPrimaryLarge>
-        </div>
-      )}
       <div
         className={
           styles['audio-plugin-selector-container'] +

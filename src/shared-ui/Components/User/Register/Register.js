@@ -160,9 +160,10 @@ const Register = (props) => {
       </header>
 
       <form className={styles['form']} onSubmit={egister} noValidate>
-        <label className={styles['field']}>
+        <label className={styles['field']} htmlFor="apo-register-name">
           <span className={styles['label']}>Name</span>
           <input
+            id="apo-register-name"
             type="text"
             name="1#userName"
             value={user.userName}
@@ -172,9 +173,10 @@ const Register = (props) => {
           />
         </label>
 
-        <label className={styles['field']}>
+        <label className={styles['field']} htmlFor="apo-register-email">
           <span className={styles['label']}>Email</span>
           <input
+            id="apo-register-email"
             type="email"
             name="1#email"
             value={user.email}
@@ -184,9 +186,10 @@ const Register = (props) => {
           />
         </label>
 
-        <label className={styles['field']}>
+        <label className={styles['field']} htmlFor="apo-register-password">
           <span className={styles['label']}>Password</span>
           <input
+            id="apo-register-password"
             type="password"
             name="1#password"
             value={user.password}
@@ -199,8 +202,9 @@ const Register = (props) => {
           </span>
         </label>
 
-        <label className={styles['remember']}>
+        <label className={styles['remember']} htmlFor="apo-register-remember">
           <input
+            id="apo-register-remember"
             type="checkbox"
             checked={rememberEmail}
             onChange={(e) => setRememberEmail(e.target.checked)}

@@ -157,6 +157,7 @@ export default async function GatherToolData(user) {
 
   allToolsData.officialImages = sortedGroomedAllImages;
   allToolsData.defaultImages = {};
+  allToolsData.syncError = allTools.syncError || null;
   ////////////////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////
   const userNameMemoryData = await getUserNameMemory();

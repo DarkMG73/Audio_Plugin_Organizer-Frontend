@@ -1,7 +1,5 @@
 import React, { useEffect, useState, Fragment, lazy, Suspense } from "react";
 import { Provider, useSelector, useDispatch } from "react-redux";
-import { Modal } from "@daypilot/modal";
-// import ReactDOM from 'react-dom/client';
 import store from "./shared-ui/store/store";
 import { ErrorBoundary } from "./shared-ui/Components/ErrorHandling/ErrorBoundary/ErrorBoundary";
 import "@fontsource/kodchasan";
@@ -16,12 +14,12 @@ import LocalErrorDisplay from "./shared-ui/Components/ErrorHandling/LocalErrorDi
 import BarLoader from "./shared-ui/UI/Loaders/BarLoader/BarLoader";
 import { loadingRequestsActions } from "./shared-ui/store/loadingRequestsSlice";
 import { getAppVersions } from "./shared-ui/storage/versionDB";
-import Login from "./shared-ui/Components/User/Login/Login";
-import PushButton from "./shared-ui/UI/Buttons/PushButton/PushButton";
+import { installAppDialog } from "./shared-ui/UI/Dialog/appDialog";
+
+installAppDialog();
 
 const Admin = lazy(() => import("./shared-ui/Components/Admin/Admin"));
 const PluginOrganizerApp = () => {
-   window.DayPilot = Modal;
    const isDesktopApp = isElectron();
    const dispatch = useDispatch();
    const [user, setUser] = useState(false);
@@ -39,7 +37,6 @@ const PluginOrganizerApp = () => {
    const pendingLoadRequests = useSelector(
       (state) => state.loadingRequests.pendingLoadRequests
    );
-   const [showLoginModal, setShowLoginModal] = useState(false);
    const makeLoadingRequest = function () {
       return dispatch(loadingRequestsActions.addToLoadRequest());
    };
@@ -304,10 +301,6 @@ const PluginOrganizerApp = () => {
       }));
    };
 
-   const loginSlidePanelToggleButtonHandler = () => {
-      setShowLoginModal(false);
-   };
-
    ////////////////////////////////////////
    /// OUTPUT
    ////////////////////////////////////////
@@ -379,30 +372,6 @@ const PluginOrganizerApp = () => {
                      />
                   </Suspense>
                </Fragment>
-            )}
-            {showLoginModal && (
-               <div className={`${styles["login-slide-panel"]} `}>
-                  <Login
-                  // toggleSignupLoginButtonHandler={toggleSignupLoginButtonHandler}
-
-                  // signUpButtonStyles={props.signUpButtonStyles}
-                  // callback={callback}
-                  />
-                  <div className={`${styles["login-slide-panel-close-wrap"]} `}>
-                     <PushButton
-                        inputOrButton="button"
-                        id="create-entry-btn"
-                        colorType="secondary"
-                        value="close"
-                        data=""
-                        size="small"
-                        onClick={loginSlidePanelToggleButtonHandler}
-                        styles={{ margin: "0 auto" }}
-                     >
-                        <span>Cancel</span>
-                     </PushButton>
-                  </div>
-               </div>
             )}
             <div
                key="content-container"
