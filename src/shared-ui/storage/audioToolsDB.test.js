@@ -1,5 +1,11 @@
 import axios from 'axios';
-import { getData, listPluginsFromResponse } from './audioToolsDB';
+import ipcExchange from '../clientController';
+import { getData, getLocalPluginData, listPluginsFromResponse } from './audioToolsDB';
+
+jest.mock('../clientController', () => ({
+  __esModule: true,
+  default: jest.fn(),
+}));
 
 jest.mock('axios');
 
@@ -77,5 +83,48 @@ describe('audioToolsDB list paging', () => {
     expect(data.audioPlugins[119].name).toBe('Plugin 120');
     expect(axios.get.mock.calls[0][1].params.library).toBe('master');
     expect(axios.get.mock.calls[1][1].params.library).toBe('master');
+  });
+});
+
+describe('getLocalPluginData', () => {
+  beforeEach(() => {
+    ipcExchange.mockReset();
+  });
+
+  test('returns plugins[] from a full scan payload', async () => {
+    ipcExchange.mockResolvedValue({
+      plugins: [
+        {
+          name: 'ValhallaRoom',
+          format: 'vst3',
+          bundleId: 'com.valhalladsp.valhallaroom',
+          company: 'Valhalla DSP',
+        },
+      ],
+      names: ['ValhallaRoom.vst3'],
+      data: ['ValhallaRoom.vst3'],
+      errors: [],
+      scannedFolders: ['/tmp/plugins'],
+    });
+
+    const result = await getLocalPluginData({ token: 't' }, { folders: ['/tmp/plugins'] });
+    expect(result.plugins).toHaveLength(1);
+    expect(result.plugins[0].bundleId).toBe('com.valhalladsp.valhallaroom');
+    expect(result.names).toEqual(['ValhallaRoom.vst3']);
+    expect(result.data).toBeUndefined();
+  });
+
+  test('rebuilds hits from a names-only payload', async () => {
+    ipcExchange.mockResolvedValue({
+      data: ['Nice.vst3', 'Deep.component'],
+      names: ['Nice.vst3', 'Deep.component'],
+    });
+
+    const result = await getLocalPluginData(null, {});
+    expect(result.plugins.map((plugin) => plugin.name)).toEqual(['Nice', 'Deep']);
+    expect(result.plugins.map((plugin) => plugin.format)).toEqual([
+      'vst3',
+      'component',
+    ]);
   });
 });

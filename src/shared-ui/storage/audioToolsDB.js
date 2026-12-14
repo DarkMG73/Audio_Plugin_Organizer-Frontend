@@ -1,5 +1,6 @@
 import axios from 'axios';
 import ipcExchange from '../clientController';
+import { normalizeScanResult } from '../Hooks/pluginIdentity';
 
 // HELPER FUNCTIONS
 const handleError = (error, functionName) => {
@@ -113,7 +114,11 @@ export const getLocalPluginData = async (user, pluginPathsObj) => {
       comConfig,
     );
 
-    return res.data;
+    if (!res || res.status === 524 || res.code === 524) {
+      return handleError(res || { message: 'Scan failed' }, 'getLocalPluginData');
+    }
+
+    return normalizeScanResult(res);
   } catch (error) {
     return handleError(error, 'getLocalPluginData');
   }

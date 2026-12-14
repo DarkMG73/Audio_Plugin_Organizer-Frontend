@@ -15,7 +15,11 @@ import CollapsibleElm from '../../UI/CollapsibleElm/CollapsibleElm';
 import { authActions } from '../../store/authSlice';
 import { loadingRequestsActions } from '../../store/loadingRequestsSlice';
 import AudioPluginSelector from '../AudioPluginSelector/AudioPluginSelector.js';
-import { findLibraryMatch, pluginNamesMatch } from '../../Hooks/pluginIdentity';
+import {
+  findLibraryMatch,
+  normalizeScanResult,
+  pluginNamesMatch,
+} from '../../Hooks/pluginIdentity';
 
 const electronInvoke = (channel, payload) => {
   if (window.electron?.ipcRenderer?.invoke) {
@@ -205,43 +209,52 @@ const PluginFinder = (props) => {
             setActivateLoader((prevState) => prevState - 1);
           }, 3000);
 
-          if (!data) return;
-          const scannedNames = Array.isArray(data) ? data : [];
+          if (!data || typeof data === 'string') return;
+          const scan = normalizeScanResult(data);
           setNoPluginPathsExist(false);
-          const acceptedPluginNames = new Set();
+          const acceptedByName = new Map();
 
-          scannedNames.forEach((name) => {
-            const nameArray = name.split('.');
+          const addAcceptedHit = (hit) => {
+            if (!hit || !hit.name || acceptedByName.has(hit.name)) return;
+            acceptedByName.set(hit.name, hit);
+          };
 
-            const isValid = acceptedPluginWrappers.includes(
-              nameArray[name.split('.').length - 1],
-            );
+          scan.plugins.forEach((hit) => {
+            const format = String(hit.format || '').toLowerCase();
+            const isValid = acceptedPluginWrappers.includes(format);
+            const pluginName = hit.name || '';
 
-            // Activate special Waves message.
-            if (isValid && cleanStr(nameArray[0]).includes('waveshell'))
+            const nameKey = cleanStr(pluginName) || '';
+            if (isValid && nameKey.includes('waveshell'))
               setUnsupportedMessage(
                 'NOTE: We detected Waves plugins, which this Finder tool does not yet support. Add Waves using the "+" at the bottom of the main page via the "Master Library Selector" or "Manual Entry Form"',
               );
-            // Remove Waves (not yet supported)
-            if (isValid && !cleanStr(nameArray[0]).includes('waveshell')) {
-              // Treat differently if  bundle
-              for (const [name, bundle] of Object.entries(specialBundles)) {
-                if (name === nameArray[0]) {
+            if (isValid && !nameKey.includes('waveshell')) {
+              for (const [bundleName, bundle] of Object.entries(specialBundles)) {
+                if (bundleName === pluginName) {
                   bundle.items.forEach((item) => {
-                    acceptedPluginNames.add(item);
+                    addAcceptedHit({
+                      name: item,
+                      format,
+                      metadataSource: 'filename',
+                    });
                   });
                 }
               }
-              acceptedPluginNames.add(nameArray[0]);
+              addAcceptedHit(hit);
             }
           });
 
           const matchedNames = [...missingIgnorePluginList];
           const groomedList = [];
-          for (const name of acceptedPluginNames) {
-            const alreadyInLibrary = findLibraryMatch(name, allTools);
+          for (const [name, hit] of acceptedByName) {
+            const alreadyInLibrary = findLibraryMatch(hit, allTools);
             if (alreadyInLibrary) {
               matchedNames.push(name);
+              if (alreadyInLibrary.name) matchedNames.push(alreadyInLibrary.name);
+              if (alreadyInLibrary.masterLibraryID) {
+                matchedNames.push(alreadyInLibrary.masterLibraryID);
+              }
               continue;
             }
 
