@@ -20,6 +20,7 @@ import {
   normalizeScanResult,
   pluginNamesMatch,
 } from '../../Hooks/pluginIdentity';
+import { buildScanImportRow } from '../../Hooks/pluginCategoryMap';
 
 const electronInvoke = (channel, payload) => {
   if (window.electron?.ipcRenderer?.invoke) {
@@ -45,6 +46,7 @@ const PluginFinder = (props) => {
   const { allTools } = useSelector((state) => state.toolsData);
   const acceptedPluginWrappers = ['vst', 'vst3', 'component', 'aaxplugin', 'clap'];
   const [fileNames, setFileNames] = useState([]);
+  const [scannedHitsByName, setScannedHitsByName] = useState({});
   const [unmatchedFiles, setUnmatchedFiles] = useState([]);
   const [missingFileNames, setMissingFileNames] = useState([]);
   const [addToLibrary, setAddToLibrary] = useState([]);
@@ -247,6 +249,7 @@ const PluginFinder = (props) => {
 
           const matchedNames = [...missingIgnorePluginList];
           const groomedList = [];
+          const hitsByName = {};
           for (const [name, hit] of acceptedByName) {
             const alreadyInLibrary = findLibraryMatch(hit, allTools);
             if (alreadyInLibrary) {
@@ -258,10 +261,13 @@ const PluginFinder = (props) => {
               continue;
             }
 
+            hitsByName[name] = hit;
             if (!ignorePluginList.includes(name)) {
               groomedList.push(name);
             }
           }
+
+          setScannedHitsByName(hitsByName);
 
           // Disable all not on computer
           const missingList = [];
@@ -305,16 +311,8 @@ const PluginFinder = (props) => {
     if (sendToLibrary) {
       const categoryTitles = Object.keys(toolsSchema);
       const toAddArrays = addToLibrary.map((name) => {
-        const outputArray = [];
-
-        // Assign defaults
-        outputArray[categoryTitles.indexOf('name')] = name;
-        outputArray[categoryTitles.indexOf('functions')] = '/Audio Effects/';
-        outputArray[categoryTitles.indexOf('status')] = 'active';
-        outputArray[categoryTitles.indexOf('rating')] = '3';
-        outputArray[categoryTitles.indexOf('masterLibraryID')] = cleanStr(name);
-
-        return outputArray;
+        const hit = scannedHitsByName[name] || { name };
+        return buildScanImportRow(hit, categoryTitles);
       });
 
       const groomedData = groomDataForToolForm([
@@ -329,7 +327,13 @@ const PluginFinder = (props) => {
         setActivateLoader((prevState) => prevState - 1);
       }, 3000);
     }
-  }, [sendToLibrary, addToLibrary, groomDataForToolForm, toolsSchema]);
+  }, [
+    sendToLibrary,
+    addToLibrary,
+    scannedHitsByName,
+    groomDataForToolForm,
+    toolsSchema,
+  ]);
 
   ////////////////////////////////////////
   /// HANDLERS
