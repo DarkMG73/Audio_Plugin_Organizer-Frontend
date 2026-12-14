@@ -1,10 +1,173 @@
 const PLUGIN_EXTENSION = /\.(vst3|vst|component|aaxplugin|clap)$/i;
+const FORMAT_ORDER = ["vst3", "component", "aaxplugin", "clap", "vst"];
+const FORMAT_LABELS = {
+   vst3: "VST3",
+   vst: "VST",
+   component: "AU",
+   aaxplugin: "AAX",
+   clap: "CLAP"
+};
 
 function cleanPluginKey(str) {
    return String(str || "")
       .toLowerCase()
       .replace(/waveshell[-_a-z0-9]*/g, "")
       .replace(/[\s_\-.'()[\]]/g, "");
+}
+
+function uniqueStrings(values) {
+   const seen = new Set();
+   const out = [];
+   (values || []).forEach((value) => {
+      const text = String(value || "").trim();
+      if (!text || seen.has(text)) return;
+      seen.add(text);
+      out.push(text);
+   });
+   return out;
+}
+
+function formatsFromHit(hit) {
+   if (!hit) return [];
+   const raw = [];
+   if (Array.isArray(hit.formats)) raw.push(...hit.formats);
+   if (hit.format) raw.push(hit.format);
+   return uniqueStrings(
+      raw.map((item) => String(item || "").toLowerCase())
+   );
+}
+
+function sortFormats(formats) {
+   return uniqueStrings(formats).sort((a, b) => {
+      const ia = FORMAT_ORDER.indexOf(a);
+      const ib = FORMAT_ORDER.indexOf(b);
+      const ra = ia === -1 ? FORMAT_ORDER.length : ia;
+      const rb = ib === -1 ? FORMAT_ORDER.length : ib;
+      if (ra !== rb) return ra - rb;
+      return a.localeCompare(b);
+   });
+}
+
+function formatLabels(hitOrFormats) {
+   const formats = Array.isArray(hitOrFormats)
+      ? sortFormats(hitOrFormats.map((item) => String(item || "").toLowerCase()))
+      : sortFormats(formatsFromHit(hitOrFormats));
+   return formats
+      .map((item) => FORMAT_LABELS[item] || item.toUpperCase())
+      .join(" · ");
+}
+
+function metadataSourceRank(source) {
+   if (source === "moduleinfo") return 3;
+   if (source === "plist") return 2;
+   if (source === "filename") return 1;
+   return 0;
+}
+
+function pickFilled(primary, secondary) {
+   const a = primary == null ? "" : String(primary).trim();
+   if (a) return primary;
+   const b = secondary == null ? "" : String(secondary).trim();
+   if (b) return secondary;
+   return undefined;
+}
+
+function mergePluginHits(a, b) {
+   const primary =
+      metadataSourceRank(a.metadataSource) >= metadataSourceRank(b.metadataSource)
+         ? a
+         : b;
+   const secondary = primary === a ? b : a;
+   const formats = sortFormats(formatsFromHit(a).concat(formatsFromHit(b)));
+   const categories = uniqueStrings(
+      [].concat(a.categories || [], b.categories || [])
+   );
+   return {
+      name: pickFilled(primary.name, secondary.name) || "",
+      path: pickFilled(primary.path, secondary.path) || "",
+      format: formats[0] || String(primary.format || ""),
+      formats,
+      company: pickFilled(primary.company, secondary.company),
+      bundleId: pickFilled(primary.bundleId, secondary.bundleId),
+      version: pickFilled(primary.version, secondary.version),
+      copyright: pickFilled(primary.copyright, secondary.copyright),
+      auManufacturer: pickFilled(primary.auManufacturer, secondary.auManufacturer),
+      auType: pickFilled(primary.auType, secondary.auType),
+      categories: categories.length > 0 ? categories : undefined,
+      iconDataUrl: primary.iconDataUrl || secondary.iconDataUrl,
+      metadataSource: primary.metadataSource || secondary.metadataSource
+   };
+}
+
+function identityKeysForHit(hit) {
+   const keys = [];
+   const bundleId = String(hit && hit.bundleId ? hit.bundleId : "")
+      .trim()
+      .toLowerCase();
+   if (bundleId) keys.push("id:" + bundleId);
+   const company = cleanPluginKey(hit && hit.company);
+   const name = cleanPluginKey(hit && hit.name);
+   if (company && name) keys.push("cn:" + company + ":" + name);
+   else if (name) keys.push("name:" + name);
+   return keys;
+}
+
+function withFormats(hit) {
+   if (!hit) return hit;
+   const formats = sortFormats(formatsFromHit(hit));
+   if (formats.length === 0) return hit;
+   return Object.assign({}, hit, {
+      format: hit.format || formats[0],
+      formats
+   });
+}
+
+function dedupePluginHits(hits) {
+   const list = Array.isArray(hits) ? hits.filter(Boolean) : [];
+   if (list.length === 0) return [];
+
+   const groups = [];
+   const keyToIndex = new Map();
+
+   function attachKeys(index, hit) {
+      identityKeysForHit(hit).forEach((key) => keyToIndex.set(key, index));
+   }
+
+   function retarget(fromIndex, toIndex) {
+      keyToIndex.forEach((value, key) => {
+         if (value === fromIndex) keyToIndex.set(key, toIndex);
+      });
+   }
+
+   list.forEach((raw) => {
+      const hit = asPluginHit(raw);
+      if (!hit) return;
+      const keys = identityKeysForHit(hit);
+      const matched = [];
+      keys.forEach((key) => {
+         if (!keyToIndex.has(key)) return;
+         const idx = keyToIndex.get(key);
+         if (!matched.includes(idx)) matched.push(idx);
+      });
+
+      if (matched.length === 0) {
+         groups.push(hit);
+         attachKeys(groups.length - 1, hit);
+         return;
+      }
+
+      const target = matched[0];
+      groups[target] = mergePluginHits(groups[target], hit);
+      matched.slice(1).forEach((other) => {
+         if (other === target || groups[other] == null) return;
+         groups[target] = mergePluginHits(groups[target], groups[other]);
+         groups[other] = null;
+         retarget(other, target);
+      });
+      attachKeys(target, groups[target]);
+   });
+
+   return groups.filter(Boolean).map(withFormats);
 }
 
 function pluginNamesMatch(a, b) {
@@ -57,10 +220,13 @@ function asPluginHit(hitOrName) {
    if (typeof hitOrName === "object") {
       const name = String(hitOrName.name || fileStemFromHit(hitOrName) || "");
       if (!name && !hitOrName.bundleId) return null;
+      const format = String(hitOrName.format || "").toLowerCase();
+      const formats = sortFormats(formatsFromHit({ ...hitOrName, format }));
       return {
          name,
          path: hitOrName.path || "",
-         format: String(hitOrName.format || "").toLowerCase(),
+         format,
+         formats: formats.length > 0 ? formats : undefined,
          company: hitOrName.company,
          bundleId: hitOrName.bundleId,
          version: hitOrName.version,
@@ -68,15 +234,18 @@ function asPluginHit(hitOrName) {
          auManufacturer: hitOrName.auManufacturer,
          auType: hitOrName.auType,
          categories: hitOrName.categories,
+         iconDataUrl: hitOrName.iconDataUrl,
          metadataSource: hitOrName.metadataSource
       };
    }
    const raw = String(hitOrName);
    const match = raw.match(PLUGIN_EXTENSION);
+   const format = match ? match[1].toLowerCase() : "";
    return {
       name: fileNameFromPluginFile(raw),
       path: "",
-      format: match ? match[1].toLowerCase() : "",
+      format,
+      formats: format ? [format] : undefined,
       metadataSource: "filename"
    };
 }
@@ -96,9 +265,9 @@ function normalizeScanResult(raw) {
    }
 
    if (Array.isArray(raw)) {
-      const plugins = raw
-         .map((item) => asPluginHit(item))
-         .filter(Boolean);
+      const plugins = dedupePluginHits(
+         raw.map((item) => asPluginHit(item)).filter(Boolean)
+      );
       return {
          plugins,
          names: plugins.map((plugin) =>
@@ -122,7 +291,9 @@ function normalizeScanResult(raw) {
       .map((item) => asPluginHit(item))
       .filter(Boolean);
 
-   const plugins = fromPlugins.length > 0 ? fromPlugins : fromNames;
+   const plugins = dedupePluginHits(
+      fromPlugins.length > 0 ? fromPlugins : fromNames
+   );
    const names =
       legacyNames.length > 0
          ? legacyNames.filter((item) => typeof item === "string")
@@ -177,10 +348,13 @@ function findLibraryMatch(hitOrName, allTools) {
 
 export {
    PLUGIN_EXTENSION,
+   FORMAT_LABELS,
    cleanPluginKey,
    pluginNamesMatch,
    fileNameFromPluginFile,
    asPluginHit,
+   formatLabels,
+   dedupePluginHits,
    normalizeScanResult,
    findLibraryMatch
 };

@@ -17,6 +17,7 @@ import { loadingRequestsActions } from '../../store/loadingRequestsSlice';
 import AudioPluginSelector from '../AudioPluginSelector/AudioPluginSelector.js';
 import {
   findLibraryMatch,
+  formatLabels,
   normalizeScanResult,
   pluginNamesMatch,
 } from '../../Hooks/pluginIdentity';
@@ -1702,40 +1703,60 @@ const PluginFinder = (props) => {
                                 'data-elm': 'new-plugins-collapsible-elm',
                               }}
                             >
-                              {unmatchedFiles.map((fileName, index) => (
-                                <li key={index} className={Styles['list-item']}>
-                                  <label
-                                    htmlFor={fileName}
-                                    className={Styles.label}
-                                    onClick={handleCheckBox}
-                                    data-file-name={fileName}
+                              {unmatchedFiles.map((fileName, index) => {
+                                const scanHit = scannedHitsByName[fileName];
+                                return (
+                                  <li
+                                    key={index}
+                                    className={Styles['list-item']}
                                   >
-                                    <input
-                                      type="checkbox"
-                                      name={fileName}
+                                    <label
+                                      htmlFor={fileName}
+                                      className={Styles.label}
+                                      onClick={handleCheckBox}
                                       data-file-name={fileName}
-                                      defaultChecked={addToLibrary.includes(
-                                        fileName,
-                                      )}
-                                      checked={addToLibrary.includes(fileName)}
-                                    />
-                                    {fileName}
-                                  </label>
-                                  <button
-                                    type="button"
-                                    className={
-                                      Styles['ignore-list-button'] +
-                                      ' ' +
-                                      Styles.button +
-                                      ' '
-                                    }
-                                    onClick={handleAddToIgnoreList}
-                                    data-file-name={fileName}
-                                  >
-                                    X
-                                  </button>
-                                </li>
-                              ))}
+                                    >
+                                      <input
+                                        type="checkbox"
+                                        name={fileName}
+                                        data-file-name={fileName}
+                                        defaultChecked={addToLibrary.includes(
+                                          fileName,
+                                        )}
+                                        checked={addToLibrary.includes(
+                                          fileName,
+                                        )}
+                                      />
+                                      {scanHit && scanHit.iconDataUrl ? (
+                                        <img
+                                          className={Styles['scan-thumb']}
+                                          src={scanHit.iconDataUrl}
+                                          alt=""
+                                        />
+                                      ) : null}
+                                      {fileName}
+                                      {scanHit && formatLabels(scanHit) ? (
+                                        <span className={Styles['scan-formats']}>
+                                          {formatLabels(scanHit)}
+                                        </span>
+                                      ) : null}
+                                    </label>
+                                    <button
+                                      type="button"
+                                      className={
+                                        Styles['ignore-list-button'] +
+                                        ' ' +
+                                        Styles.button +
+                                        ' '
+                                      }
+                                      onClick={handleAddToIgnoreList}
+                                      data-file-name={fileName}
+                                    >
+                                      X
+                                    </button>
+                                  </li>
+                                );
+                              })}
                             </CollapsibleElm>
                           </div>
                         )}

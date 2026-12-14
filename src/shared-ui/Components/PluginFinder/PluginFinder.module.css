@@ -650,6 +650,26 @@ div[data-elm*='collapsible-elm'] {
   transition: 0.3s all ease;
 }
 
+.unmatched-plugin-wrap .list-item .label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.unmatched-plugin-wrap .scan-thumb {
+  width: 1.5rem;
+  height: 1.5rem;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: var(--apo-radius-sm);
+}
+
+.unmatched-plugin-wrap .scan-formats {
+  font-size: var(--apo-text-xs);
+  opacity: 0.7;
+  flex-shrink: 0;
+}
+
 /* ***** LOADER ***** */
 .loader-wrap {
   position: absolute;

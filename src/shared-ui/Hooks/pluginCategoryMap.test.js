@@ -108,4 +108,17 @@ describe("buildScanImportRow", () => {
       ).toBe("/Audio Effects/EQ/");
       expect(functionSlashValue([])).toBe("");
    });
+
+   test("does not set photoURL from a bundle icon thumbnail", () => {
+      const titlesWithPhoto = [...titles, "photoURL"];
+      const row = buildScanImportRow(
+         {
+            name: "IconEQ",
+            iconDataUrl: "data:image/png;base64,abc"
+         },
+         titlesWithPhoto
+      );
+      expect(row[titlesWithPhoto.indexOf("name")]).toBe("IconEQ");
+      expect(row[titlesWithPhoto.indexOf("photoURL")]).toBe("");
+   });
 });

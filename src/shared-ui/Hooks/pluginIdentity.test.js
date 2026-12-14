@@ -4,7 +4,9 @@ import {
    fileNameFromPluginFile,
    findLibraryMatch,
    normalizeScanResult,
-   asPluginHit
+   asPluginHit,
+   dedupePluginHits,
+   formatLabels
 } from "./pluginIdentity";
 
 describe("pluginIdentity", () => {
@@ -137,6 +139,7 @@ describe("normalizeScanResult", () => {
             name: "Nice",
             path: "",
             format: "vst3",
+            formats: ["vst3"],
             metadataSource: "filename"
          }
       ]);
@@ -163,7 +166,110 @@ describe("normalizeScanResult", () => {
          name: "Deep",
          path: "",
          format: "component",
+         formats: ["component"],
          metadataSource: "filename"
       });
+   });
+
+   test("asPluginHit copies iconDataUrl from a scan hit", () => {
+      expect(
+         asPluginHit({
+            name: "EQ",
+            format: "vst3",
+            iconDataUrl: "data:image/png;base64,abc"
+         }).iconDataUrl
+      ).toBe("data:image/png;base64,abc");
+   });
+});
+
+describe("dedupePluginHits", () => {
+   test("merges the same bundleId across formats into one hit", () => {
+      const merged = dedupePluginHits([
+         {
+            name: "ValhallaRoom",
+            format: "vst3",
+            bundleId: "com.valhalladsp.valhallaroom",
+            company: "Valhalla DSP",
+            metadataSource: "moduleinfo"
+         },
+         {
+            name: "ValhallaRoom",
+            format: "component",
+            bundleId: "com.valhalladsp.valhallaroom",
+            metadataSource: "plist"
+         }
+      ]);
+      expect(merged).toHaveLength(1);
+      expect(merged[0].formats).toEqual(["vst3", "component"]);
+      expect(merged[0].format).toBe("vst3");
+      expect(merged[0].company).toBe("Valhalla DSP");
+      expect(formatLabels(merged[0])).toBe("VST3 · AU");
+   });
+
+   test("merges by company and clean name when bundle ids differ", () => {
+      const merged = dedupePluginHits([
+         {
+            name: "Pro-Q 3",
+            format: "vst3",
+            company: "FabFilter",
+            bundleId: "com.fabfilter.ProQ3"
+         },
+         {
+            name: "Pro-Q 3",
+            format: "component",
+            company: "FabFilter",
+            bundleId: "com.fabfilter.Pro-Q3"
+         }
+      ]);
+      expect(merged).toHaveLength(1);
+      expect(merged[0].formats).toEqual(["vst3", "component"]);
+   });
+
+   test("keeps two plugins that share a name but not a company", () => {
+      const merged = dedupePluginHits([
+         { name: "EQ", format: "vst3", company: "Acme" },
+         { name: "EQ", format: "component", company: "FabFilter" }
+      ]);
+      expect(merged).toHaveLength(2);
+   });
+
+   test("merges filename-only hits that share a stem across formats", () => {
+      const merged = dedupePluginHits([
+         asPluginHit("Room.vst3"),
+         asPluginHit("Room.component")
+      ]);
+      expect(merged).toHaveLength(1);
+      expect(merged[0].formats).toEqual(["vst3", "component"]);
+   });
+
+   test("does not merge names that only substring-match", () => {
+      const merged = dedupePluginHits([
+         { name: "ValhallaRoom", format: "vst3", company: "Valhalla DSP" },
+         { name: "Valhalla", format: "component", company: "Valhalla DSP" }
+      ]);
+      expect(merged).toHaveLength(2);
+   });
+
+   test("joins a bundleId hit with a company-name hit through a third", () => {
+      const merged = dedupePluginHits([
+         {
+            name: "Room",
+            format: "vst3",
+            bundleId: "com.valhalladsp.valhallaroom"
+         },
+         {
+            name: "ValhallaRoom",
+            format: "aaxplugin",
+            company: "Valhalla DSP"
+         },
+         {
+            name: "ValhallaRoom",
+            format: "component",
+            bundleId: "com.valhalladsp.valhallaroom",
+            company: "Valhalla DSP"
+         }
+      ]);
+      expect(merged).toHaveLength(1);
+      expect(merged[0].formats).toEqual(["vst3", "component", "aaxplugin"]);
    });
 });
