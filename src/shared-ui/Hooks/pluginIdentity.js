@@ -121,6 +121,8 @@ function scanPersistFields(hit, now) {
    if (bundleId) out.bundleId = bundleId;
    const version = String(hit.version || hit.bundleVersion || "").trim();
    if (version) out.bundleVersion = version;
+   const pluginPath = String(hit.path || "").trim();
+   if (pluginPath) out.path = pluginPath;
    out.lastSeenAt = (now || new Date()).toISOString();
    return out;
 }
@@ -143,6 +145,7 @@ function mergeScanSighting(tool, hit, now) {
    }
    if (formats.length > 0) patch.formats = formats;
    if (scan.bundleVersion) patch.bundleVersion = scan.bundleVersion;
+   if (scan.path) patch.path = scan.path;
    return patch;
 }
 

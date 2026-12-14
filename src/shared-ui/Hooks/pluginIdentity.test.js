@@ -253,7 +253,7 @@ describe("dedupePluginHits", () => {
       expect(merged).toHaveLength(2);
    });
 
-   test("scanPersistFields copies formats, bundleId, and version, never path", () => {
+   test("scanPersistFields copies formats, bundleId, version, and path", () => {
       const fields = scanPersistFields(
          {
             name: "Room",
@@ -269,7 +269,9 @@ describe("dedupePluginHits", () => {
       expect(fields.bundleId).toBe("com.valhalladsp.valhallaroom");
       expect(fields.bundleVersion).toBe("2.0.0");
       expect(fields.lastSeenAt).toBe("2026-12-14T12:00:00.000Z");
-      expect(fields.path).toBeUndefined();
+      expect(fields.path).toBe(
+         "/Library/Audio/Plug-Ins/VST3/ValhallaRoom.vst3"
+      );
    });
 
    test("mergeScanSighting keeps an existing bundleId and unions formats", () => {
