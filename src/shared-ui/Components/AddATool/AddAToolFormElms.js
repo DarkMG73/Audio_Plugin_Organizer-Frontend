@@ -126,6 +126,12 @@ function EditFormSections({ formDataGroup, index, props }) {
       inputData.name &&
       !EDIT_SECTIONS.some((section) => section.names.includes(inputData.name)),
   );
+  const hiddenLeftover = leftover.filter(
+    (inputData) => inputData.type === 'hidden',
+  );
+  const visibleLeftover = leftover.filter(
+    (inputData) => inputData.type !== 'hidden',
+  );
 
   return (
     <Fragment>
@@ -159,7 +165,19 @@ function EditFormSections({ formDataGroup, index, props }) {
           </section>
         );
       })}
-      {leftover.length > 0 && (
+      {hiddenLeftover.map((inputData) => (
+        <input
+          key={'scan-persist-' + index + '-' + inputData.name}
+          type="hidden"
+          name={index + '#' + inputData.name}
+          value={
+            Array.isArray(inputData.preFilledData)
+              ? inputData.preFilledData.join(',')
+              : inputData.preFilledData || ''
+          }
+        />
+      ))}
+      {visibleLeftover.length > 0 && (
         <details
           className={
             styles['edit-advanced'] + ' edit-section edit-section-advanced'
@@ -167,7 +185,7 @@ function EditFormSections({ formDataGroup, index, props }) {
         >
           <summary>Advanced IDs</summary>
           <div className={styles['edit-section-body'] + ' edit-section-body'}>
-            {leftover.map((inputData) =>
+            {visibleLeftover.map((inputData) =>
               renderFormInput(
                 inputData,
                 byName.get(inputData.name)?.i ?? inputData.name,

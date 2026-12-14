@@ -1,8 +1,7 @@
-import { render, screen } from '@testing-library/react';
-import App from './App';
+const fs = require('fs');
+const path = require('path');
 
-test('renders learn react link', () => {
-  render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+test('App.js is the web entry shell', () => {
+  const src = fs.readFileSync(path.join(__dirname, 'App.js'), 'utf8');
+  expect(src).toMatch(/from ["']\.\/shared-ui\/Pages\/Home\/Home["']/);
 });

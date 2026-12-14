@@ -42,9 +42,12 @@ async function fetchPluginPage(params, axiosConfig) {
 }
 
 /// GET THE PLUGINS/////////////////////////////
-export const getData = async (user) => {
+export const getData = async (user, options) => {
   const axiosConfig = { timeout: 60000 };
   const baseParams = user ? {} : { library: 'master' };
+  const q =
+    options && typeof options.q === 'string' ? options.q.trim().slice(0, 80) : '';
+  if (q) baseParams.q = q;
   const first = await fetchPluginPage(
     { ...baseParams, page: 1, limit: PLUGIN_LIST_LIMIT },
     axiosConfig,
@@ -95,7 +98,7 @@ export const getPluginBy_Id = async (user, tool_Id) => {
 };
 
 /// GET LOCAL PLUGINS/////////////////////////////
-export const getLocalPluginData = async (user, pluginPathsObj) => {
+export const getLocalPluginData = async (user, pluginPathsObj, options) => {
   let comConfig = null;
 
   if (user) {
@@ -110,7 +113,10 @@ export const getLocalPluginData = async (user, pluginPathsObj) => {
   try {
     const res = await ipcExchange(
       'plugins:find-local',
-      { params: { ...pluginPathsObj } },
+      {
+        params: { ...pluginPathsObj },
+        useDefaults: Boolean(options && options.useDefaults),
+      },
       comConfig,
     );
 
@@ -134,7 +140,7 @@ export async function savePlugin(userAndDataObject) {
   };
 
   const response = await axios
-    .post(`/api/plugins/`, userAndDataObject, axiosConfig)
+    .post(`/api/plugins/`, { theData: userAndDataObject.theData }, axiosConfig)
     .then((res) => {
       return res;
     })
@@ -156,7 +162,7 @@ export async function saveManyPlugins(userAndDataObject) {
   };
 
   const response = await axios
-    .post(`/api/plugins/bulk`, userAndDataObject, axiosConfig)
+    .post(`/api/plugins/bulk`, { theData: userAndDataObject.theData }, axiosConfig)
     .then((res) => {
       return res;
     })

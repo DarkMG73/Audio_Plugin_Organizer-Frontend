@@ -109,6 +109,31 @@ describe("buildScanImportRow", () => {
       expect(functionSlashValue([])).toBe("");
    });
 
+   test("prefills formats, bundleId, and bundleVersion when those titles exist", () => {
+      const titlesWithScan = [
+         ...titles,
+         "formats",
+         "bundleId",
+         "bundleVersion",
+         "photoURL"
+      ];
+      const row = buildScanImportRow(
+         {
+            name: "IconEQ",
+            format: "vst3",
+            formats: ["vst3", "component"],
+            bundleId: "com.example.iconeq",
+            version: "1.1",
+            iconDataUrl: "data:image/png;base64,abc"
+         },
+         titlesWithScan
+      );
+      expect(row[titlesWithScan.indexOf("formats")]).toBe("vst3,component");
+      expect(row[titlesWithScan.indexOf("bundleId")]).toBe("com.example.iconeq");
+      expect(row[titlesWithScan.indexOf("bundleVersion")]).toBe("1.1");
+      expect(row[titlesWithScan.indexOf("photoURL")]).toBe("");
+   });
+
    test("does not set photoURL from a bundle icon thumbnail", () => {
       const titlesWithPhoto = [...titles, "photoURL"];
       const row = buildScanImportRow(

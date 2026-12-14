@@ -84,6 +84,45 @@ describe('audioToolsDB list paging', () => {
     expect(axios.get.mock.calls[0][1].params.library).toBe('master');
     expect(axios.get.mock.calls[1][1].params.library).toBe('master');
   });
+
+  test('forwards q on every page request', async () => {
+    axios.get.mockReset();
+    axios.get.mockImplementation((url, config) => {
+      expect(url).toBe('/api/plugins');
+      expect(config.params.q).toBe('Plugin 101');
+      const page = (config && config.params && config.params.page) || 1;
+      if (page === 1) {
+        return Promise.resolve({
+          data: {
+            items: [{ _id: 'id-101', name: 'Plugin 101' }],
+            page: 1,
+            limit: 50,
+            total: 1,
+            imagesOEMData: [],
+          },
+        });
+      }
+      return Promise.resolve({
+        data: {
+          items: [],
+          page,
+          limit: 50,
+          total: 1,
+          imagesOEMData: [],
+        },
+      });
+    });
+
+    const data = await getData({ id: 'u1' }, { q: 'Plugin 101' });
+    expect(data.audioPlugins.map((plugin) => plugin.name)).toEqual([
+      'Plugin 101',
+    ]);
+    expect(axios.get.mock.calls[0][1].params).toEqual({
+      page: 1,
+      limit: 50,
+      q: 'Plugin 101',
+    });
+  });
 });
 
 describe('getLocalPluginData', () => {
@@ -112,6 +151,25 @@ describe('getLocalPluginData', () => {
     expect(result.plugins[0].bundleId).toBe('com.valhalladsp.valhallaroom');
     expect(result.names).toEqual(['ValhallaRoom.vst3']);
     expect(result.data).toBeUndefined();
+    expect(ipcExchange).toHaveBeenCalledWith(
+      'plugins:find-local',
+      { params: { folders: ['/tmp/plugins'] }, useDefaults: false },
+      expect.any(Object),
+    );
+  });
+
+  test('passes useDefaults at the top of the IPC payload', async () => {
+    ipcExchange.mockResolvedValue({ plugins: [], names: [] });
+    await getLocalPluginData(
+      { token: 't' },
+      { folders: ['/tmp/plugins'] },
+      { useDefaults: true },
+    );
+    expect(ipcExchange).toHaveBeenCalledWith(
+      'plugins:find-local',
+      { params: { folders: ['/tmp/plugins'] }, useDefaults: true },
+      expect.any(Object),
+    );
   });
 
   test('rebuilds hits from a names-only payload', async () => {

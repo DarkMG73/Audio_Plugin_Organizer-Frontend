@@ -116,6 +116,25 @@ function buildScanImportRow(hit, categoryTitles) {
          "Vendor category: " + mapped.unmapped.join(", ")
       );
    }
+   const formats = Array.isArray(source.formats)
+      ? source.formats.filter(Boolean)
+      : source.format
+        ? [source.format]
+        : [];
+   if (formats.length > 0) {
+      setRowValue(row, titles, "formats", formats.join(","));
+   }
+   if (source.bundleId) {
+      setRowValue(row, titles, "bundleId", source.bundleId);
+   }
+   if (source.version || source.bundleVersion) {
+      setRowValue(
+         row,
+         titles,
+         "bundleVersion",
+         source.version || source.bundleVersion
+      );
+   }
    return row;
 }
 

@@ -7,6 +7,7 @@ const useGroomAudioFormData = () => {
     /////// Groom Data ///////
     // Convert string lists to arrays
     const entriesRequiringArrays = ['functions', 'precision', 'color'];
+    const entriesRequiringCommaArrays = ['formats'];
     const entriesRequiringNumbers = ['rating'];
     const entriesRequiringBoolean = ['oversampling', 'favorite'];
     const sortedDataEntries = [];
@@ -24,6 +25,14 @@ const useGroomAudioFormData = () => {
         } else {
           sortedDataEntries.push([entry[0], false]);
         }
+      } else if (entriesRequiringCommaArrays.includes(entry[0])) {
+        sortedDataEntries.push([
+          entry[0],
+          String(entry[1] || '')
+            .split(',')
+            .map((item) => item.trim())
+            .filter(Boolean),
+        ]);
       } else if (!entriesRequiringArrays.includes(entry[0])) {
         sortedDataEntries.push(entry);
       } else if (entry[0] === 'notes') {

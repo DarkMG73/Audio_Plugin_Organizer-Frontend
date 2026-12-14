@@ -112,6 +112,54 @@ function identityKeysForHit(hit) {
    return keys;
 }
 
+function scanPersistFields(hit, now) {
+   const out = {};
+   if (!hit || typeof hit !== "object") return out;
+   const formats = sortFormats(formatsFromHit(hit));
+   if (formats.length > 0) out.formats = formats;
+   const bundleId = String(hit.bundleId || "").trim();
+   if (bundleId) out.bundleId = bundleId;
+   const version = String(hit.version || hit.bundleVersion || "").trim();
+   if (version) out.bundleVersion = version;
+   out.lastSeenAt = (now || new Date()).toISOString();
+   return out;
+}
+
+function mergeScanSighting(tool, hit, now) {
+   if (!tool || typeof tool !== "object") return null;
+   const id = tool._id || tool.dbID;
+   if (!id) return null;
+   const scan = scanPersistFields(hit, now);
+   const formats = sortFormats(
+      uniqueStrings([].concat(tool.formats || [], scan.formats || []))
+   );
+   const patch = {
+      _id: id,
+      dbID: id,
+      lastSeenAt: scan.lastSeenAt
+   };
+   if (!String(tool.bundleId || "").trim() && scan.bundleId) {
+      patch.bundleId = scan.bundleId;
+   }
+   if (formats.length > 0) patch.formats = formats;
+   if (scan.bundleVersion) patch.bundleVersion = scan.bundleVersion;
+   return patch;
+}
+
+function scanPersistFormFields(hit, now) {
+   const fields = scanPersistFields(hit, now);
+   return Object.keys(fields).map((name) => ({
+      name,
+      title: name,
+      type: "hidden",
+      options: [],
+      required: false,
+      preFilledData: Array.isArray(fields[name])
+         ? fields[name].join(",")
+         : String(fields[name])
+   }));
+}
+
 function withFormats(hit) {
    if (!hit) return hit;
    const formats = sortFormats(formatsFromHit(hit));
@@ -346,6 +394,53 @@ function findLibraryMatch(hitOrName, allTools) {
    return companyMatch || nameMatches[0];
 }
 
+function summarizeScan({
+   hits = [],
+   allTools = {},
+   ignoredPlugins = [],
+   missingIgnoredPlugins = []
+} = {}) {
+   const ignored = new Set((ignoredPlugins || []).map((name) => String(name)));
+   const missingIgnored = new Set(
+      (missingIgnoredPlugins || []).map((name) => String(name))
+   );
+   const tools = Object.values(allTools || {}).filter(
+      (tool) => tool && tool._id !== "error"
+   );
+
+   let newCount = 0;
+   let unchangedCount = 0;
+   const matchedIds = new Set();
+
+   (hits || []).forEach((hit) => {
+      const match = findLibraryMatch(hit, allTools);
+      if (match) {
+         unchangedCount += 1;
+         if (match._id) matchedIds.add(String(match._id));
+         return;
+      }
+      const name = hit && hit.name ? String(hit.name) : "";
+      if (name && !ignored.has(name)) newCount += 1;
+   });
+
+   const missingCount = tools.filter((tool) => {
+      if (matchedIds.has(String(tool._id))) return false;
+      const name = String(tool.name || "");
+      const master = String(tool.masterLibraryID || "");
+      for (const ignoredName of missingIgnored) {
+         if (
+            pluginNamesMatch(ignoredName, name) ||
+            pluginNamesMatch(ignoredName, master)
+         ) {
+            return false;
+         }
+      }
+      return true;
+   }).length;
+
+   return { newCount, missingCount, unchangedCount };
+}
+
 export {
    PLUGIN_EXTENSION,
    FORMAT_LABELS,
@@ -355,6 +450,10 @@ export {
    asPluginHit,
    formatLabels,
    dedupePluginHits,
+   scanPersistFields,
+   scanPersistFormFields,
+   mergeScanSighting,
    normalizeScanResult,
-   findLibraryMatch
+   findLibraryMatch,
+   summarizeScan
 };

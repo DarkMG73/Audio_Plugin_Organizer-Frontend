@@ -14,8 +14,15 @@ function isElectronRenderer() {
 }
 
 export async function registerAUser(user) {
+  const payload = {
+    userName: user.userName,
+    email: user.email,
+    password: user.password,
+  };
+  if (user.firstName) payload.firstName = user.firstName;
+  if (user.secondName) payload.secondName = user.secondName;
   const output = await axios
-    .post(`/api/users/auth/register/`, user)
+    .post(`/api/users/auth/register/`, payload)
     .then((res) => {
       return res;
     })
@@ -346,8 +353,12 @@ export async function getUserCookie() {
 }
 
 export async function sign_inAUser(token) {
+  const payload = {
+    email: token.email,
+    password: token.password,
+  };
   const output = await axios
-    .post(`/api/users/auth/sign_in/`, token)
+    .post(`/api/users/auth/sign_in/`, payload)
     .then((res) => {
       return res;
     })

@@ -6,7 +6,10 @@ import {
    normalizeScanResult,
    asPluginHit,
    dedupePluginHits,
-   formatLabels
+   formatLabels,
+   mergeScanSighting,
+   scanPersistFields,
+   summarizeScan
 } from "./pluginIdentity";
 
 describe("pluginIdentity", () => {
@@ -250,6 +253,50 @@ describe("dedupePluginHits", () => {
       expect(merged).toHaveLength(2);
    });
 
+   test("scanPersistFields copies formats, bundleId, and version, never path", () => {
+      const fields = scanPersistFields(
+         {
+            name: "Room",
+            format: "vst3",
+            formats: ["vst3", "component"],
+            bundleId: "com.valhalladsp.valhallaroom",
+            version: "2.0.0",
+            path: "/Library/Audio/Plug-Ins/VST3/ValhallaRoom.vst3"
+         },
+         new Date("2026-12-14T12:00:00.000Z")
+      );
+      expect(fields.formats).toEqual(["vst3", "component"]);
+      expect(fields.bundleId).toBe("com.valhalladsp.valhallaroom");
+      expect(fields.bundleVersion).toBe("2.0.0");
+      expect(fields.lastSeenAt).toBe("2026-12-14T12:00:00.000Z");
+      expect(fields.path).toBeUndefined();
+   });
+
+   test("mergeScanSighting keeps an existing bundleId and unions formats", () => {
+      const patch = mergeScanSighting(
+         {
+            _id: "abc",
+            bundleId: "com.existing.eq",
+            formats: ["vst3"],
+            name: "EQ"
+         },
+         {
+            name: "EQ",
+            format: "component",
+            bundleId: "com.other.eq",
+            version: "9.9"
+         },
+         new Date("2026-12-14T12:00:00.000Z")
+      );
+      expect(patch._id).toBe("abc");
+      expect(patch.bundleId).toBeUndefined();
+      expect(patch.formats).toEqual(["vst3", "component"]);
+      expect(patch.bundleVersion).toBe("9.9");
+      expect(patch.lastSeenAt).toBe("2026-12-14T12:00:00.000Z");
+      expect(patch.name).toBeUndefined();
+      expect(patch.path).toBeUndefined();
+   });
+
    test("joins a bundleId hit with a company-name hit through a third", () => {
       const merged = dedupePluginHits([
          {
@@ -271,5 +318,56 @@ describe("dedupePluginHits", () => {
       ]);
       expect(merged).toHaveLength(1);
       expect(merged[0].formats).toEqual(["vst3", "component", "aaxplugin"]);
+   });
+});
+
+describe("summarizeScan", () => {
+   const tools = {
+      a: {
+         _id: "a",
+         name: "FabFilter Pro-Q 3",
+         masterLibraryID: "proq3",
+         bundleId: "com.fabfilter.ProQ3"
+      },
+      b: {
+         _id: "b",
+         name: "ValhallaRoom",
+         masterLibraryID: "valhallaroom"
+      },
+      c: {
+         _id: "c",
+         name: "Missing Delay",
+         masterLibraryID: "missingdelay"
+      }
+   };
+
+   test("counts new, missing, and unchanged hits", () => {
+      expect(
+         summarizeScan({
+            hits: [
+               {
+                  name: "Pro-Q 3",
+                  format: "vst3",
+                  bundleId: "com.fabfilter.ProQ3"
+               },
+               { name: "New Compressor", format: "vst3" }
+            ],
+            allTools: tools
+         })
+      ).toEqual({ newCount: 1, missingCount: 2, unchangedCount: 1 });
+   });
+
+   test("honors ignoredPlugins and missingIgnoredPlugins", () => {
+      expect(
+         summarizeScan({
+            hits: [
+               { name: "New Compressor", format: "vst3" },
+               { name: "Skip Me", format: "vst3" }
+            ],
+            allTools: tools,
+            ignoredPlugins: ["Skip Me"],
+            missingIgnoredPlugins: ["Missing Delay"]
+         })
+      ).toEqual({ newCount: 1, missingCount: 2, unchangedCount: 0 });
    });
 });

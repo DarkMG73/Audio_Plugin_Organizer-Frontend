@@ -101,6 +101,12 @@
   opacity: 0.8;
 }
 
+.scan-summary {
+  margin: 0.35em 0 1em;
+  font-size: var(--apo-text-md);
+  letter-spacing: 0.02em;
+}
+
 .browse-button,
 .remove-folder-button,
 .add-folder-button {

@@ -1,7 +1,10 @@
-import React, { useState, useEffect, useReducer, Fragment } from 'react';
+import React, { useState, useEffect, useReducer, useRef, Fragment } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import Styles from './PluginFinder.module.css';
-import { getLocalPluginData } from '../../storage/audioToolsDB';
+import {
+  getLocalPluginData,
+  UpdateManyAudioPlugins,
+} from '../../storage/audioToolsDB';
 import BarLoader from '../../UI/Loaders/BarLoader/BarLoader';
 import AddAToolForm from '../AddATool/AddAToolForm';
 import useGroomDataForToolForm from '../../Hooks/useGroomDataForToolForm';
@@ -18,8 +21,10 @@ import AudioPluginSelector from '../AudioPluginSelector/AudioPluginSelector.js';
 import {
   findLibraryMatch,
   formatLabels,
+  mergeScanSighting,
   normalizeScanResult,
   pluginNamesMatch,
+  scanPersistFormFields,
 } from '../../Hooks/pluginIdentity';
 import { buildScanImportRow } from '../../Hooks/pluginCategoryMap';
 
@@ -85,6 +90,8 @@ const PluginFinder = (props) => {
   const toolsSchema = useSelector((state) => state.toolsData.toolsSchema);
   const [activateLoader, setActivateLoader] = useState(0);
   const [unsupportedMessage, setUnsupportedMessage] = useState(null);
+  const [scanSummary, setScanSummary] = useState(null);
+  const scanUseDefaultsRef = useRef(false);
   const saveAudioFormData = useSaveAudioFormData();
   const cleanStr = (str) => str && str.toLowerCase().replaceAll(' ', '');
   const specialBundles = {
@@ -206,7 +213,9 @@ const PluginFinder = (props) => {
   useEffect(() => {
     if (findNewPlugins) {
       setActivateLoader(activateLoader + 1);
-      getLocalPluginData(user, pluginPathsObj)
+      const useDefaults = scanUseDefaultsRef.current;
+      scanUseDefaultsRef.current = false;
+      getLocalPluginData(user, pluginPathsObj, { useDefaults })
         .then((data) => {
           setTimeout(() => {
             setActivateLoader((prevState) => prevState - 1);
@@ -251,14 +260,19 @@ const PluginFinder = (props) => {
           const matchedNames = [...missingIgnorePluginList];
           const groomedList = [];
           const hitsByName = {};
+          const sightings = [];
+          let unchangedCount = 0;
           for (const [name, hit] of acceptedByName) {
             const alreadyInLibrary = findLibraryMatch(hit, allTools);
             if (alreadyInLibrary) {
+              unchangedCount += 1;
               matchedNames.push(name);
               if (alreadyInLibrary.name) matchedNames.push(alreadyInLibrary.name);
               if (alreadyInLibrary.masterLibraryID) {
                 matchedNames.push(alreadyInLibrary.masterLibraryID);
               }
+              const patch = mergeScanSighting(alreadyInLibrary, hit);
+              if (patch) sightings.push(patch);
               continue;
             }
 
@@ -269,6 +283,11 @@ const PluginFinder = (props) => {
           }
 
           setScannedHitsByName(hitsByName);
+          if (sightings.length > 0 && user) {
+            UpdateManyAudioPlugins(sightings, user).catch((err) => {
+              console.log('scan sighting update err->', err);
+            });
+          }
 
           // Disable all not on computer
           const missingList = [];
@@ -289,15 +308,28 @@ const PluginFinder = (props) => {
                   const inBundle = bundle.items.filter(
                     (item) => item === value.masterLibraryID,
                   );
-                  if (inBundle.length <= 0)
-                    missingList.push(value.masterLibraryID);
+                  if (inBundle.length <= 0) {
+                    const ignoredMissing = missingIgnorePluginList.some(
+                      (ignored) =>
+                        pluginNamesMatch(ignored, value.masterLibraryID) ||
+                        pluginNamesMatch(ignored, value.name),
+                    );
+                    if (!ignoredMissing) missingList.push(value.masterLibraryID);
+                  }
                 }
               }
             }
           }
 
-          setMissingFileNames(missingList.sort((a, b) => a.localeCompare(b)));
-          setFileNames(groomedList.sort((a, b) => a.localeCompare(b)));
+          const sortedMissing = missingList.sort((a, b) => a.localeCompare(b));
+          const sortedNew = groomedList.sort((a, b) => a.localeCompare(b));
+          setMissingFileNames(sortedMissing);
+          setFileNames(sortedNew);
+          setScanSummary({
+            newCount: sortedNew.length,
+            missingCount: sortedMissing.length,
+            unchangedCount,
+          });
         })
         .catch((err) => {
           setTimeout(() => {
@@ -320,8 +352,15 @@ const PluginFinder = (props) => {
         categoryTitles,
         ...toAddArrays,
       ]);
+      const withScanFields = Array.isArray(groomedData)
+        ? groomedData.map((group, index) => {
+            const hit = scannedHitsByName[addToLibrary[index]];
+            const extras = scanPersistFormFields(hit);
+            return Array.isArray(group) ? group.concat(extras) : group;
+          })
+        : groomedData;
 
-      setUserFilesToGroomArray(groomedData);
+      setUserFilesToGroomArray(withScanFields);
       if (formOpen) setFormOpen(groomedData.length);
       setSendToLibrary(false);
       setTimeout(() => {
@@ -674,6 +713,7 @@ const PluginFinder = (props) => {
         );
         return;
       }
+      scanUseDefaultsRef.current = true;
       setPluginPathsObj(pathsObj);
       setNoPluginPathsExist(false);
       setShowPluginPaths(true);
@@ -711,10 +751,27 @@ const PluginFinder = (props) => {
   };
 
   const handleAddToLibraryButton = () => {
-    setActivateLoader(activateLoader + 1);
-
-    setSendToLibrary(true);
-    setFormOpen(true);
+    const runImport = () => {
+      setActivateLoader((count) => count + 1);
+      setSendToLibrary(true);
+      setFormOpen(true);
+    };
+    const n = addToLibrary.length;
+    const summary = scanSummary
+      ? `<br/><br/>Scan: ${scanSummary.newCount} new / ${scanSummary.missingCount} missing / ${scanSummary.unchangedCount} already in library.`
+      : '';
+    const message = `Add ${n} plugin${n === 1 ? '' : 's'} to your library?${summary}<br/><br/>Click OK to continue.`;
+    if (window.DayPilot && typeof window.DayPilot.confirm === 'function') {
+      window.DayPilot.confirm(message)
+        .then(function (args) {
+          if (!args.canceled) runImport();
+        })
+        .catch((e) => {
+          console.log('Error: ' + e);
+        });
+      return;
+    }
+    runImport();
   };
 
   const closeFormsAfterSave = () => {
@@ -885,8 +942,8 @@ const PluginFinder = (props) => {
                   Scan standard plugin folders
                 </button>
                 <p className={Styles['scan-this-mac-help']}>
-                  Uses the usual Mac AU / VST / VST3 folders. You can still add
-                  extra locations below with Browse.
+                  Uses the usual AU / VST / VST3 / AAX / CLAP folders on this
+                  computer. You can still add extra locations below with Browse.
                 </p>
                 {(showPluginPaths || noPluginPathsExist) && (
                   <div className={Styles['url-input-container']}>
@@ -1406,6 +1463,17 @@ const PluginFinder = (props) => {
                         <h4>
                           {fileNames.length} new plugins found on this computer.
                         </h4>
+                        {scanSummary && (
+                          <p className={Styles['scan-summary']}>
+                            Scan summary:{' '}
+                            <strong>{scanSummary.newCount}</strong> new
+                            {' / '}
+                            <strong>{scanSummary.missingCount}</strong> missing
+                            {' / '}
+                            <strong>{scanSummary.unchangedCount}</strong> already
+                            in library
+                          </p>
+                        )}
                         {unsupportedMessage && (
                           <p
                             className={
