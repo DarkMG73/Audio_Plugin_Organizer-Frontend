@@ -234,11 +234,19 @@ const Admin = ({ appVersions, user }) => {
     }
   }, [saveNotesData]);
 
-  const mergePublished = (doc) => {
+  const mergePublished = (doc, { remount = false } = {}) => {
     if (!doc || typeof doc !== 'object') return;
-    setPublishedVersions((prev) => ({ ...(prev || {}), ...doc }));
-    setVersionFormData({});
-    setFormEpoch((n) => n + 1);
+    if (remount) {
+      setPublishedVersions((prev) => ({ ...(prev || {}), ...doc }));
+      setVersionFormData({});
+      setFormEpoch((n) => n + 1);
+      return;
+    }
+    const copyPatch = {};
+    COPY_FIELDS.forEach((key) => {
+      if (Object.hasOwn(doc, key)) copyPatch[key] = doc[key];
+    });
+    setPublishedVersions((prev) => ({ ...(prev || {}), ...copyPatch }));
   };
 
   const buildSavePayload = () => {
@@ -296,7 +304,9 @@ const Admin = ({ appVersions, user }) => {
       .then((res) => {
         if (res && res.status < 400) {
           window.DayPilot.alert('The changes were successfully submitted.');
-          mergePublished(res.data?.doc || res.data);
+          mergePublished(res.data?.doc || res.data, {
+            remount: mode === 'push',
+          });
           refreshVersionHistory();
         } else {
           window.DayPilot.alert(
@@ -434,7 +444,7 @@ const Admin = ({ appVersions, user }) => {
             }
             if (res && res.status < 400) {
               window.DayPilot.alert('Unpublish succeeded.');
-              mergePublished(res.data?.doc || res.data);
+              mergePublished(res.data?.doc || res.data, { remount: true });
               refreshVersionHistory();
             } else {
               window.DayPilot.alert(

@@ -170,6 +170,20 @@ describe('Admin named fields and push gate', () => {
     expect(dataObj.desktopVersionMsg).toBe('updated copy');
   });
 
+  test('Save copy keeps a staged newer desktopVersion in the form', async () => {
+    await renderAdmin();
+    changeField('desktopVersion', '0.9.10');
+    changeField('desktopVersionMsg', 'updated copy');
+    fireEvent.click(screen.getByRole('button', { name: /Save copy/i }));
+    await waitFor(() => {
+      expect(updateAppVersions).toHaveBeenCalled();
+    });
+    expect(screen.getByLabelText('desktopVersion')).toHaveValue('0.9.10');
+    expect(
+      screen.getByRole('button', { name: /Push New Version/i }),
+    ).toBeInTheDocument();
+  });
+
   test('desktop Push is blocked until hatch or preflight, then posts mode push', async () => {
     await renderAdmin();
     changeField('desktopVersion', '0.9.10');
