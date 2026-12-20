@@ -132,63 +132,51 @@ const asAxiosResult = (err) => err?.response || err;
 /// UPDATE APP VERSIONS //////////////////////////////////
 export async function updateAppVersions(dataObj, options = {}) {
   const mode = options && options.mode;
-  const response = await axios
-    .post(
+  try {
+    return await axios.post(
       `/api/app-versions/update/`,
       { dataObj: sanitizeAppVersionPayload(dataObj), mode },
       jsonConfig,
-    )
-    .then((res) => {
-      return res;
-    })
-    .catch((err) => {
-      console.log('err', err);
-      return asAxiosResult(err);
-    });
-  return response;
+    );
+  } catch (err) {
+    console.log('err', err);
+    return asAxiosResult(err);
+  }
 }
 
 export async function preflightAppVersions({ manifestUrl, landingUrl }) {
-  const response = await axios
-    .post(
+  try {
+    return await axios.post(
       '/api/app-versions/preflight',
       { manifestUrl, landingUrl },
       jsonConfig,
-    )
-    .then((res) => {
-      return res;
-    })
-    .catch((err) => {
-      console.log('err', err);
-      return asAxiosResult(err);
-    });
-  return response;
+    );
+  } catch (err) {
+    console.log('err', err);
+    return asAxiosResult(err);
+  }
 }
 
 export async function unpublishAppVersions({ channels }) {
-  const response = await axios
-    .post('/api/app-versions/unpublish', { channels }, jsonConfig)
-    .then((res) => {
-      return res;
-    })
-    .catch((err) => {
-      console.log('err', err);
-      return asAxiosResult(err);
-    });
-  return response;
+  try {
+    return await axios.post(
+      '/api/app-versions/unpublish',
+      { channels },
+      jsonConfig,
+    );
+  } catch (err) {
+    console.log('err', err);
+    return asAxiosResult(err);
+  }
 }
 
 export async function getAppVersionHistory({ limit } = {}) {
   const config = { ...jsonConfig };
   if (limit != null) config.params = { limit };
-  const response = await axios
-    .get('/api/app-versions/history', config)
-    .then((res) => {
-      return res;
-    })
-    .catch((err) => {
-      console.log('err', err);
-      return asAxiosResult(err);
-    });
-  return response;
+  try {
+    return await axios.get('/api/app-versions/history', config);
+  } catch (err) {
+    console.log('err', err);
+    return asAxiosResult(err);
+  }
 }

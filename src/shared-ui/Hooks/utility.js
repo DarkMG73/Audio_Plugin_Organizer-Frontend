@@ -390,11 +390,21 @@ export const formatReleaseDateDisplay = (value) => {
   return str;
 };
 
+const DATETIME_LOCAL_PARTS = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/;
+
 export const datetimeLocalToUtcIso = (localValue) => {
   if (localValue == null) return '';
   const str = String(localValue).trim();
   if (str === '') return '';
-  const parsed = new Date(str);
+  const parts = str.match(DATETIME_LOCAL_PARTS);
+  if (!parts) return '';
+  const parsed = new Date(
+    Number(parts[1]),
+    Number(parts[2]) - 1,
+    Number(parts[3]),
+    Number(parts[4]),
+    Number(parts[5]),
+  );
   if (Number.isNaN(parsed.getTime())) return '';
   return parsed.toISOString();
 };
