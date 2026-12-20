@@ -66,11 +66,10 @@ describe('formatReleaseDateDisplay', () => {
 });
 
 describe('datetimeLocalToUtcIso', () => {
-  test('round-trips with utcIsoToDatetimeLocal', () => {
+  test('encodes local wall time with the Date parts constructor', () => {
     const local = '2026-12-19T21:40';
     const iso = datetimeLocalToUtcIso(local);
-    expect(iso).toMatch(/^\d{4}-\d{2}-\d{2}T/);
-    expect(iso).toMatch(/Z$/);
+    expect(iso).toBe(new Date(2026, 11, 19, 21, 40).toISOString());
     expect(utcIsoToDatetimeLocal(iso)).toBe(local);
   });
 

@@ -57,16 +57,11 @@ const COPY_FIELDS = [
 const NO_PREVIOUS_COPY =
   'No previous snapshot yet. Unpublish will 409 until a Push with the new API.';
 
-const fieldHasFormValue = (formData, name) =>
-  Object.prototype.hasOwnProperty.call(formData, name);
-
 const apiErrorMessage = (res) =>
   res?.data?.error?.message ||
   res?.data?.message ||
   res?.message ||
   String(res?.status || 'unknown error');
-
-const apiErrorCode = (res) => res?.data?.error?.code || res?.data?.code;
 
 const lastPushFromHistory = (history) => {
   if (!Array.isArray(history) || history.length === 0) return null;
@@ -76,12 +71,6 @@ const lastPushFromHistory = (history) => {
     if (!latest) return item;
     return new Date(item.at || 0) > new Date(latest.at || 0) ? item : latest;
   }, null);
-};
-
-const previousVersionFromPush = (lastPush, channel) => {
-  if (!lastPush || !lastPush.before) return '';
-  if (channel === 'desktop') return lastPush.before.desktopVersion || '';
-  return lastPush.before.webVersion || '';
 };
 
 const Admin = ({ appVersions, user }) => {
@@ -101,6 +90,7 @@ const Admin = ({ appVersions, user }) => {
   const [manualPreflightVerified, setManualPreflightVerified] = useState(false);
   const [unpublishDesktop, setUnpublishDesktop] = useState(true);
   const [unpublishWeb, setUnpublishWeb] = useState(false);
+  const [formEpoch, setFormEpoch] = useState(0);
   const cleanStr = (str) => str.replaceAll(' ', '').replaceAll('.', '');
   const formatAdminValue = (value) => {
     if (value == null) return '';
@@ -109,10 +99,8 @@ const Admin = ({ appVersions, user }) => {
   };
   const live = publishedVersions || appVersions || {};
   const formValue = (name) =>
-    fieldHasFormValue(versionFormData, name)
-      ? versionFormData[name]
-      : live[name] ?? '';
-  const desktopDateLocal = fieldHasFormValue(
+    Object.hasOwn(versionFormData, name) ? versionFormData[name] : live[name] ?? '';
+  const desktopDateLocal = Object.hasOwn(
     versionFormData,
     'desktopVersionReleaseDate',
   )
@@ -137,8 +125,11 @@ const Admin = ({ appVersions, user }) => {
     !desktopNewer ||
     preflightResult?.ok === true ||
     manualPreflightVerified;
+  const pushBlockedForDate = canPushVersions && !raisedChannelHasDate;
+  const pushBlockedForPreflight =
+    canPushVersions && raisedChannelHasDate && !desktopPushAllowed;
   const hasCopyEdits = COPY_FIELDS.some((key) => {
-    if (!fieldHasFormValue(versionFormData, key)) return false;
+    if (!Object.hasOwn(versionFormData, key)) return false;
     const formVal = versionFormData[key];
     const liveVal = live[key] ?? '';
     if (key === 'desktopVersionReleaseDate') {
@@ -150,10 +141,8 @@ const Admin = ({ appVersions, user }) => {
   });
   const lastPush = lastPushFromHistory(versionHistory);
   const lastPushedAt = lastPush?.at || '';
-  const previousDesktop = previousVersionFromPush(lastPush, 'desktop');
-  const previousWeb = previousVersionFromPush(lastPush, 'web');
-  const currentVersionHasReleaseDate = raisedChannelHasDate;
-  const currentVersionNumberHigher = canPushVersions;
+  const previousDesktop = lastPush?.before?.desktopVersion || '';
+  const previousWeb = lastPush?.before?.webVersion || '';
   const currentVersionIsScheduled =
     desktopNewer &&
     Boolean(desktopDateIso) &&
@@ -164,6 +153,16 @@ const Admin = ({ appVersions, user }) => {
   const handleOpenAdminTools = () => {
     setAdminToolsOpen(!adminToolsOpen);
   };
+
+  const refreshVersionHistory = () =>
+    getAppVersionHistory({ limit: 10 })
+      .then((historyRes) => {
+        const items = historyRes?.data?.items;
+        if (Array.isArray(items)) setVersionHistory(items);
+      })
+      .catch((e) => {
+        console.log('Error --->', e);
+      });
 
   useEffect(() => {
     setPublishedVersions(appVersions);
@@ -199,19 +198,7 @@ const Admin = ({ appVersions, user }) => {
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    Promise.resolve(getAppVersionHistory({ limit: 10 }))
-      .then((res) => {
-        if (cancelled) return;
-        const items = res?.data?.items;
-        if (Array.isArray(items)) setVersionHistory(items);
-      })
-      .catch((e) => {
-        console.log('Error --->', e);
-      });
-    return () => {
-      cancelled = true;
-    };
+    refreshVersionHistory();
   }, []);
 
   useEffect(() => {
@@ -250,6 +237,8 @@ const Admin = ({ appVersions, user }) => {
   const mergePublished = (doc) => {
     if (!doc || typeof doc !== 'object') return;
     setPublishedVersions((prev) => ({ ...(prev || {}), ...doc }));
+    setVersionFormData({});
+    setFormEpoch((n) => n + 1);
   };
 
   const buildSavePayload = () => {
@@ -259,7 +248,7 @@ const Admin = ({ appVersions, user }) => {
     };
     COPY_FIELDS.forEach((key) => {
       if (key === 'desktopVersionReleaseDate') {
-        if (fieldHasFormValue(versionFormData, 'desktopVersionReleaseDate')) {
+        if (Object.hasOwn(versionFormData, 'desktopVersionReleaseDate')) {
           payload.desktopVersionReleaseDate =
             datetimeLocalToUtcIso(versionFormData.desktopVersionReleaseDate) ||
             live.desktopVersionReleaseDate;
@@ -268,7 +257,7 @@ const Admin = ({ appVersions, user }) => {
         }
         return;
       }
-      if (fieldHasFormValue(versionFormData, key)) {
+      if (Object.hasOwn(versionFormData, key)) {
         payload[key] = versionFormData[key];
       } else if (live[key] != null && live[key] !== '') {
         payload[key] = live[key];
@@ -279,15 +268,11 @@ const Admin = ({ appVersions, user }) => {
 
   const buildPushPayload = () => {
     const payload = {};
-    if (!desktopOlder && (desktopNewer || formDesktop === liveDesktop)) {
-      if (desktopNewer) payload.desktopVersion = formDesktop;
-    }
-    if (!webOlder && (webNewer || formWeb === liveWeb)) {
-      if (webNewer) payload.webVersion = formWeb;
-    }
+    if (desktopNewer) payload.desktopVersion = formDesktop;
+    if (webNewer) payload.webVersion = formWeb;
     COPY_FIELDS.forEach((key) => {
       if (key === 'desktopVersionReleaseDate') return;
-      if (fieldHasFormValue(versionFormData, key)) {
+      if (Object.hasOwn(versionFormData, key)) {
         payload[key] = versionFormData[key];
       } else if (live[key] != null && live[key] !== '') {
         payload[key] = live[key];
@@ -295,7 +280,7 @@ const Admin = ({ appVersions, user }) => {
     });
     if (desktopNewer) {
       payload.desktopVersionReleaseDate = desktopDateIso;
-    } else if (fieldHasFormValue(versionFormData, 'desktopVersionReleaseDate')) {
+    } else if (Object.hasOwn(versionFormData, 'desktopVersionReleaseDate')) {
       const iso = datetimeLocalToUtcIso(
         versionFormData.desktopVersionReleaseDate,
       );
@@ -306,14 +291,8 @@ const Admin = ({ appVersions, user }) => {
     return payload;
   };
 
-  const refreshVersionHistory = () =>
-    Promise.resolve(getAppVersionHistory({ limit: 10 })).then((historyRes) => {
-      const items = historyRes?.data?.items;
-      if (Array.isArray(items)) setVersionHistory(items);
-    });
-
   const submitVersionPayload = (payload, mode) =>
-    Promise.resolve(updateAppVersions(payload, { mode }))
+    updateAppVersions(payload, { mode })
       .then((res) => {
         if (res && res.status < 400) {
           window.DayPilot.alert('The changes were successfully submitted.');
@@ -365,9 +344,16 @@ const Admin = ({ appVersions, user }) => {
   };
 
   const handleVersionFormChange = (e) => {
+    const fieldName = e.target.name.replace('VFORM#', '');
     const newVersionFormData = { ...versionFormData };
-    newVersionFormData[e.target.name.replace('VFORM#', '')] = e.target.value;
+    newVersionFormData[fieldName] = e.target.value;
     setVersionFormData(newVersionFormData);
+    if (
+      fieldName === 'desktopManifestUrl' ||
+      fieldName === 'desktopVersionDownloadLink'
+    ) {
+      setPreflightResult(null);
+    }
   };
 
   const handleSubmitVersionForm = () => {
@@ -439,12 +425,10 @@ const Admin = ({ appVersions, user }) => {
     window.DayPilot.confirm(unpublishConfirmCopy())
       .then(function (args) {
         if (args.canceled) return;
-        Promise.resolve(unpublishAppVersions({ channels }))
+        unpublishAppVersions({ channels })
           .then((res) => {
-            if (
-              res &&
-              (res.status === 409 || apiErrorCode(res) === 'no_previous')
-            ) {
+            const code = res?.data?.error?.code || res?.data?.code;
+            if (res && (res.status === 409 || code === 'no_previous')) {
               window.DayPilot.alert(apiErrorMessage(res) || NO_PREVIOUS_COPY);
               return;
             }
@@ -471,12 +455,10 @@ const Admin = ({ appVersions, user }) => {
   };
 
   const handlePreflight = () => {
-    Promise.resolve(
-      preflightAppVersions({
-        manifestUrl: formValue('desktopManifestUrl'),
-        landingUrl: formValue('desktopVersionDownloadLink'),
-      }),
-    )
+    preflightAppVersions({
+      manifestUrl: formValue('desktopManifestUrl'),
+      landingUrl: formValue('desktopVersionDownloadLink'),
+    })
       .then((res) => {
         if (!res || res.status >= 400) {
           window.DayPilot.alert(
@@ -496,7 +478,7 @@ const Admin = ({ appVersions, user }) => {
   };
 
   const fieldIsHighlighted = (name) => {
-    if (!fieldHasFormValue(versionFormData, name)) return false;
+    if (!Object.hasOwn(versionFormData, name)) return false;
     if (name === 'desktopVersionReleaseDate') {
       const asIso = datetimeLocalToUtcIso(versionFormData[name]);
       if (!asIso) return false;
@@ -621,10 +603,8 @@ const Admin = ({ appVersions, user }) => {
             </div>{' '}
             <h3>Push Software New Version</h3>
             <div className={styles['version-release-alert-container']}>
-              {((!currentVersionHasReleaseDate &&
-                currentVersionNumberHigher) ||
-                (currentVersionHasReleaseDate &&
-                  !currentVersionNumberHigher)) && (
+              {((!raisedChannelHasDate && canPushVersions) ||
+                (raisedChannelHasDate && !canPushVersions)) && (
                 <div className={styles['version-release-alert']}>
                   <h4>
                     Either the version number or release date needs to be
@@ -632,32 +612,51 @@ const Admin = ({ appVersions, user }) => {
                   </h4>
                 </div>
               )}
-              {currentVersionNumberHigher && (
+              {canPushVersions && (
                 <p className={styles['version-info-success']}>
                   New Version number is set.
                 </p>
               )}
-              {!currentVersionNumberHigher && (
+              {(desktopOlder || webOlder) && (
+                <p className={styles['version-info-caution']}>
+                  {desktopOlder
+                    ? 'Desktop form ' +
+                      (formDesktop || '(empty)') +
+                      ' is older than live ' +
+                      liveDesktop +
+                      '. '
+                    : ''}
+                  {webOlder
+                    ? 'Web form ' +
+                      (formWeb || '(empty)') +
+                      ' is older than live ' +
+                      liveWeb +
+                      '. '
+                    : ''}
+                  Push is hidden until neither channel is older than live.
+                </p>
+              )}
+              {!canPushVersions && !desktopOlder && !webOlder && (
                 <p className={styles['version-info-caution']}>
                   Current version number needs to be set.
                 </p>
               )}
-              {currentVersionHasReleaseDate && (
+              {raisedChannelHasDate && (
                 <p className={styles['version-info-success']}>
                   {currentVersionIsScheduled
                     ? 'Release date is in the future. Running apps will see this version after that date.'
                     : 'Release date is set. Running apps will see this version as soon as you push.'}
                 </p>
               )}
-              {!currentVersionHasReleaseDate && (
+              {!raisedChannelHasDate && (
                 <p className={styles['version-info-caution']}>
                   Current version release date needs to be set.
                 </p>
               )}
             </div>
             {hasCopyEdits &&
-              currentVersionHasReleaseDate &&
-              currentVersionNumberHigher && (
+              raisedChannelHasDate &&
+              canPushVersions && (
                 <div className={styles['ready-to-push-version']}>
                   CURRENT VERSION IS READY BUT HAS NOT BEEN PUSHED! CLICK THE
                   "PUSH NEW VERSION" BUTTON.
@@ -666,7 +665,7 @@ const Admin = ({ appVersions, user }) => {
             <div className={styles['form-input-container']}>
               {VERSION_WRITE_FIELDS.map((field) => (
                 <div
-                  key={field.name}
+                  key={field.name + '-' + formEpoch}
                   className={
                     fieldIsHighlighted(field.name) ? styles.highlight : undefined
                   }
@@ -762,8 +761,13 @@ const Admin = ({ appVersions, user }) => {
                     className={
                       styles['new-version-push-button'] +
                       ' ' +
-                      ((!raisedChannelHasDate || !desktopPushAllowed) &&
-                        styles.prevent) +
+                      (pushBlockedForDate
+                        ? styles.prevent + ' ' + styles['prevent-date']
+                        : '') +
+                      ' ' +
+                      (pushBlockedForPreflight
+                        ? styles.prevent + ' ' + styles['prevent-preflight']
+                        : '') +
                       ' ' +
                       (raisedChannelHasDate &&
                         desktopPushAllowed &&

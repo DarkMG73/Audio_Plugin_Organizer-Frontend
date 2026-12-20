@@ -12,6 +12,8 @@ import Admin from './Admin';
 import { getAdminNotes, updateAdminNotes } from '../../storage/adminDB';
 import {
   getAppVersionHistory,
+  preflightAppVersions,
+  unpublishAppVersions,
   updateAppVersions,
 } from '../../storage/versionDB';
 
@@ -103,6 +105,15 @@ describe('Admin named fields and push gate', () => {
     updateAppVersions.mockReturnValue(
       Promise.resolve({ status: 200, data: { doc: {} } }),
     );
+    preflightAppVersions.mockReturnValue(
+      Promise.resolve({
+        status: 200,
+        data: { ok: true, reason: 'ok', files: [] },
+      }),
+    );
+    unpublishAppVersions.mockReturnValue(
+      Promise.resolve({ status: 200, data: { doc: {} } }),
+    );
     window.DayPilot = {
       confirm: jest.fn(() => Promise.resolve({ canceled: false })),
       alert: jest.fn(() => Promise.resolve()),
@@ -157,5 +168,105 @@ describe('Admin named fields and push gate', () => {
     expect(dataObj.desktopVersion).toBe('0.9.9');
     expect(dataObj.webVersion).toBe('1.0.0');
     expect(dataObj.desktopVersionMsg).toBe('updated copy');
+  });
+
+  test('desktop Push is blocked until hatch or preflight, then posts mode push', async () => {
+    await renderAdmin();
+    changeField('desktopVersion', '0.9.10');
+    changeField('desktopVersionReleaseDate', '2026-12-20T12:00');
+    const pushButton = screen.getByRole('button', { name: /Push New Version/i });
+    expect(pushButton.className).toMatch(/prevent-preflight/);
+    fireEvent.click(pushButton);
+    expect(updateAppVersions).not.toHaveBeenCalled();
+    fireEvent.click(
+      screen.getByLabelText(/I verified the files manually/i),
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Push New Version/i }));
+    await waitFor(() => {
+      expect(updateAppVersions).toHaveBeenCalled();
+    });
+    const [dataObj, options] = updateAppVersions.mock.calls[0];
+    expect(options.mode).toBe('push');
+    expect(dataObj.desktopVersion).toBe('0.9.10');
+    expect(dataObj.webVersion).toBeUndefined();
+  });
+
+  test('web-only Push does not wait on dmg preflight', async () => {
+    await renderAdmin();
+    changeField('webVersion', '1.0.1');
+    changeField('webVersionReleaseDate', '12/20/2026');
+    const pushButton = screen.getByRole('button', { name: /Push New Version/i });
+    expect(pushButton.className).not.toMatch(/prevent-preflight/);
+    fireEvent.click(pushButton);
+    await waitFor(() => {
+      expect(updateAppVersions).toHaveBeenCalled();
+    });
+    const [dataObj, options] = updateAppVersions.mock.calls[0];
+    expect(options.mode).toBe('push');
+    expect(dataObj.webVersion).toBe('1.0.1');
+    expect(dataObj.desktopVersion).toBeUndefined();
+  });
+
+  test('Check download posts form URLs and changing them clears the gate', async () => {
+    await renderAdmin();
+    changeField('desktopVersion', '0.9.10');
+    changeField('desktopVersionReleaseDate', '2026-12-20T12:00');
+    changeField(
+      'desktopManifestUrl',
+      'https://www.glassinteractive.com/latest.json',
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Check download/i }));
+    await waitFor(() => {
+      expect(preflightAppVersions).toHaveBeenCalled();
+    });
+    expect(preflightAppVersions.mock.calls[0][0]).toEqual({
+      manifestUrl: 'https://www.glassinteractive.com/latest.json',
+      landingUrl: liveVersions.desktopVersionDownloadLink,
+    });
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: /Push New Version/i }).className,
+      ).not.toMatch(/prevent-preflight/);
+    });
+    changeField(
+      'desktopManifestUrl',
+      'https://www.glassinteractive.com/latest-b.json',
+    );
+    expect(
+      screen.getByRole('button', { name: /Push New Version/i }).className,
+    ).toMatch(/prevent-preflight/);
+  });
+
+  test('Unpublish posts the desktop channel by default', async () => {
+    await renderAdmin();
+    fireEvent.click(screen.getByRole('button', { name: /^Unpublish$/i }));
+    await waitFor(() => {
+      expect(unpublishAppVersions).toHaveBeenCalled();
+    });
+    expect(unpublishAppVersions.mock.calls[0][0]).toEqual({
+      channels: ['desktop'],
+    });
+  });
+
+  test('Unpublish 409 no_previous alerts the server message', async () => {
+    unpublishAppVersions.mockReturnValue(
+      Promise.resolve({
+        status: 409,
+        data: {
+          error: {
+            code: 'no_previous',
+            message: 'No previous snapshot',
+          },
+        },
+      }),
+    );
+    await renderAdmin();
+    fireEvent.click(screen.getByRole('button', { name: /^Unpublish$/i }));
+    await waitFor(() => {
+      expect(window.DayPilot.alert).toHaveBeenCalled();
+    });
+    expect(window.DayPilot.alert.mock.calls[0][0]).toMatch(
+      /No previous snapshot/,
+    );
   });
 });

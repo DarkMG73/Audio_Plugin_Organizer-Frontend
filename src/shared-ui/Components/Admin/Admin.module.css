@@ -243,12 +243,19 @@
 }
 
 .prevent:before {
-  content: 'ALERT - THE VERSION IS HIGHER, BUT THE release date is missing or invalid. Add a parseable release date before pushing.';
   background: red;
   color: white;
   display: block;
   padding: 1em 3em;
   border-radius: var(--apo-radius-control);
+}
+
+.prevent-date:before {
+  content: 'ALERT - THE VERSION IS HIGHER, BUT THE release date is missing or invalid. Add a parseable release date before pushing.';
+}
+
+.prevent-preflight:before {
+  content: 'Check download (or the hatch) is required before a desktop Push.';
 }
 
 .pulse {

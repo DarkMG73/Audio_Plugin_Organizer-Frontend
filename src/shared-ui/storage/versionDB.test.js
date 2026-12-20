@@ -1,6 +1,9 @@
 import axios from 'axios';
 import {
+  getAppVersionHistory,
+  preflightAppVersions,
   sanitizeAppVersionPayload,
+  unpublishAppVersions,
   updateAppVersions,
 } from './versionDB';
 
@@ -72,6 +75,57 @@ describe('updateAppVersions', () => {
     );
     const [, body, config] = axios.post.mock.calls[0];
     expect(body.mode).toBe('save');
+    expect(config.headers.Authorization).toBeUndefined();
+  });
+});
+
+describe('preflightAppVersions', () => {
+  beforeEach(() => {
+    axios.post.mockReset();
+    axios.post.mockResolvedValue({ status: 200, data: { ok: true } });
+  });
+
+  test('posts URLs and does not set an Authorization header', async () => {
+    await preflightAppVersions({
+      manifestUrl: 'https://www.glassinteractive.com/latest.json',
+      landingUrl: 'https://www.glassinteractive.com/download',
+    });
+    const [url, body, config] = axios.post.mock.calls[0];
+    expect(url).toBe('/api/app-versions/preflight');
+    expect(body).toEqual({
+      manifestUrl: 'https://www.glassinteractive.com/latest.json',
+      landingUrl: 'https://www.glassinteractive.com/download',
+    });
+    expect(config.headers.Authorization).toBeUndefined();
+  });
+});
+
+describe('unpublishAppVersions', () => {
+  beforeEach(() => {
+    axios.post.mockReset();
+    axios.post.mockResolvedValue({ status: 200, data: { doc: {} } });
+  });
+
+  test('posts channels and does not set an Authorization header', async () => {
+    await unpublishAppVersions({ channels: ['desktop'] });
+    const [url, body, config] = axios.post.mock.calls[0];
+    expect(url).toBe('/api/app-versions/unpublish');
+    expect(body).toEqual({ channels: ['desktop'] });
+    expect(config.headers.Authorization).toBeUndefined();
+  });
+});
+
+describe('getAppVersionHistory', () => {
+  beforeEach(() => {
+    axios.get.mockReset();
+    axios.get.mockResolvedValue({ status: 200, data: { items: [] } });
+  });
+
+  test('gets history with limit and does not set an Authorization header', async () => {
+    await getAppVersionHistory({ limit: 10 });
+    const [url, config] = axios.get.mock.calls[0];
+    expect(url).toBe('/api/app-versions/history');
+    expect(config.params).toEqual({ limit: 10 });
     expect(config.headers.Authorization).toBeUndefined();
   });
 });
