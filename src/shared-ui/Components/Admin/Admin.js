@@ -3,52 +3,171 @@ import { useState, useEffect, Fragment } from 'react';
 import ImageDownload from './ImageDownload';
 import SetImageURLS from './SetImageURLS';
 import FormInput from '../../UI/Form/FormInput/FormInput';
-import { updateAppVersions } from '../../storage/versionDB';
 import {
+  getAppVersionHistory,
+  preflightAppVersions,
+  unpublishAppVersions,
+  updateAppVersions,
+} from '../../storage/versionDB';
+import {
+  compareAppVersions,
   dateAIsLaterThanB,
+  datetimeLocalToUtcIso,
+  formatReleaseDateDisplay,
   hasValidReleaseDate,
   isNewerAppVersion,
+  utcIsoToDatetimeLocal,
 } from '../../Hooks/utility';
 import Storage from '../../storage/storage';
 import { getAdminNotes, updateAdminNotes } from '../../storage/adminDB';
 import softwareReleaseChecklist from '../../data/releaseChecklist.json';
+
+const VERSION_WRITE_FIELDS = [
+  { name: 'desktopVersion', title: 'desktopVersion', type: 'text' },
+  {
+    name: 'desktopVersionReleaseDate',
+    title: 'desktopVersionReleaseDate',
+    type: 'datetime-local',
+  },
+  { name: 'desktopVersionMsg', title: 'desktopVersionMsg', type: 'text' },
+  {
+    name: 'desktopVersionDownloadLink',
+    title: 'desktopVersionDownloadLink',
+    type: 'text',
+  },
+  { name: 'desktopManifestUrl', title: 'desktopManifestUrl', type: 'text' },
+  { name: 'webVersion', title: 'webVersion', type: 'text' },
+  {
+    name: 'webVersionReleaseDate',
+    title: 'webVersionReleaseDate',
+    type: 'text',
+  },
+  { name: 'webVersionMsg', title: 'webVersionMsg', type: 'text' },
+];
+
+const COPY_FIELDS = [
+  'desktopVersionReleaseDate',
+  'desktopVersionMsg',
+  'desktopVersionDownloadLink',
+  'desktopManifestUrl',
+  'webVersionReleaseDate',
+  'webVersionMsg',
+];
+
+const NO_PREVIOUS_COPY =
+  'No previous snapshot yet. Unpublish will 409 until a Push with the new API.';
+
+const fieldHasFormValue = (formData, name) =>
+  Object.prototype.hasOwnProperty.call(formData, name);
+
+const apiErrorMessage = (res) =>
+  res?.data?.error?.message ||
+  res?.data?.message ||
+  res?.message ||
+  String(res?.status || 'unknown error');
+
+const apiErrorCode = (res) => res?.data?.error?.code || res?.data?.code;
+
+const lastPushFromHistory = (history) => {
+  if (!Array.isArray(history) || history.length === 0) return null;
+  const pushes = history.filter((item) => item && item.action === 'push');
+  if (pushes.length === 0) return null;
+  return pushes.reduce((latest, item) => {
+    if (!latest) return item;
+    return new Date(item.at || 0) > new Date(latest.at || 0) ? item : latest;
+  }, null);
+};
+
+const previousVersionFromPush = (lastPush, channel) => {
+  if (!lastPush || !lastPush.before) return '';
+  if (channel === 'desktop') return lastPush.before.desktopVersion || '';
+  return lastPush.before.webVersion || '';
+};
 
 const Admin = ({ appVersions, user }) => {
   const [adminToolsOpen, setAdminToolsOpen] = useState(false);
   const [showImageDownload, setShowImageDownload] = useState(false);
   const [setImageURLS, setSetImageURLS] = useState(false);
   const [versionFormData, setVersionFormData] = useState({});
+  const [publishedVersions, setPublishedVersions] = useState(appVersions);
   const [notesData, setNotesData] = useState('');
   const [notesDataFromDB, setNotesDataFromDB] = useState(false);
   const [saveNotesData, setSaveNotesData] = useState(false);
   const [notesNeedsToBeSaved, setNotesNeedsToBeSaved] = useState(false);
-  const [submitVersionData, setSubmitVersionData] = useState(false);
-  const [savedData, setSavedData] = useState([false]);
-  const [currentVersionIsScheduled, setCurrentVersionIsScheduled] =
-    useState(false);
-  const [currentVersionHasReleaseDate, setCurrentVersionHasReleaseDate] =
-    useState(false);
-  const [currentVersionNumberHigher, setCurrentVersionNumberHigher] =
-    useState(false);
   const [releaseCheckboxes, setReleaseCheckboxes] = useState([]);
   const [checklistReady, setChecklistReady] = useState(false);
+  const [versionHistory, setVersionHistory] = useState([]);
+  const [preflightResult, setPreflightResult] = useState(null);
+  const [manualPreflightVerified, setManualPreflightVerified] = useState(false);
+  const [unpublishDesktop, setUnpublishDesktop] = useState(true);
+  const [unpublishWeb, setUnpublishWeb] = useState(false);
   const cleanStr = (str) => str.replaceAll(' ', '').replaceAll('.', '');
   const formatAdminValue = (value) => {
     if (value == null) return '';
     if (typeof value === 'object') return JSON.stringify(value);
     return String(value);
   };
-  const allDataIsSaved = (savedData, versionFormData) => {
-    for (const [key, value] of Object.entries(versionFormData)) {
-      if (value !== savedData[key]) {
-        return false;
-      }
+  const live = publishedVersions || appVersions || {};
+  const formValue = (name) =>
+    fieldHasFormValue(versionFormData, name)
+      ? versionFormData[name]
+      : live[name] ?? '';
+  const desktopDateLocal = fieldHasFormValue(
+    versionFormData,
+    'desktopVersionReleaseDate',
+  )
+    ? versionFormData.desktopVersionReleaseDate
+    : utcIsoToDatetimeLocal(live.desktopVersionReleaseDate);
+  const formDesktop = formValue('desktopVersion');
+  const formWeb = formValue('webVersion');
+  const liveDesktop = live.desktopVersion || '';
+  const liveWeb = live.webVersion || '';
+  const desktopNewer = isNewerAppVersion(formDesktop, liveDesktop);
+  const webNewer = isNewerAppVersion(formWeb, liveWeb);
+  const desktopOlder = compareAppVersions(formDesktop, liveDesktop) < 0;
+  const webOlder = compareAppVersions(formWeb, liveWeb) < 0;
+  const canPushVersions =
+    (desktopNewer || webNewer) && !desktopOlder && !webOlder;
+  const desktopDateIso = datetimeLocalToUtcIso(desktopDateLocal);
+  const webDateValue = formValue('webVersionReleaseDate');
+  const raisedChannelHasDate =
+    (!desktopNewer || Boolean(desktopDateIso)) &&
+    (!webNewer || hasValidReleaseDate(webDateValue));
+  const desktopPushAllowed =
+    !desktopNewer ||
+    preflightResult?.ok === true ||
+    manualPreflightVerified;
+  const hasCopyEdits = COPY_FIELDS.some((key) => {
+    if (!fieldHasFormValue(versionFormData, key)) return false;
+    const formVal = versionFormData[key];
+    const liveVal = live[key] ?? '';
+    if (key === 'desktopVersionReleaseDate') {
+      const asIso = datetimeLocalToUtcIso(formVal);
+      if (!asIso) return false;
+      return asIso !== liveVal;
     }
-    return true;
-  };
+    return formVal !== liveVal;
+  });
+  const lastPush = lastPushFromHistory(versionHistory);
+  const lastPushedAt = lastPush?.at || '';
+  const previousDesktop = previousVersionFromPush(lastPush, 'desktop');
+  const previousWeb = previousVersionFromPush(lastPush, 'web');
+  const currentVersionHasReleaseDate = raisedChannelHasDate;
+  const currentVersionNumberHigher = canPushVersions;
+  const currentVersionIsScheduled =
+    desktopNewer &&
+    Boolean(desktopDateIso) &&
+    dateAIsLaterThanB(desktopDateIso, new Date());
+  const desktopDatePrefill = utcIsoToDatetimeLocal(
+    live.desktopVersionReleaseDate,
+  );
   const handleOpenAdminTools = () => {
     setAdminToolsOpen(!adminToolsOpen);
   };
+
+  useEffect(() => {
+    setPublishedVersions(appVersions);
+  }, [appVersions]);
 
   useEffect(() => {
     let cancelled = false;
@@ -77,6 +196,22 @@ const Admin = ({ appVersions, user }) => {
       .catch((e) => {
         console.log('Error --->', e);
       });
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.resolve(getAppVersionHistory({ limit: 10 }))
+      .then((res) => {
+        if (cancelled) return;
+        const items = res?.data?.items;
+        if (Array.isArray(items)) setVersionHistory(items);
+      })
+      .catch((e) => {
+        console.log('Error --->', e);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -112,57 +247,82 @@ const Admin = ({ appVersions, user }) => {
     }
   }, [saveNotesData]);
 
-  useEffect(() => {
-    if (appVersions) {
-      const formDesktopVersion = Object.hasOwn(
-        versionFormData,
-        'desktopVersion',
-      )
-        ? versionFormData.desktopVersion
-        : appVersions.desktopVersion;
-      const publishedDesktopVersion =
-        (savedData && savedData.desktopVersion) ||
-        appVersions.desktopVersion ||
-        '0';
-      const versionIsHigherThanProduction = isNewerAppVersion(
-        formDesktopVersion,
-        publishedDesktopVersion,
+  const mergePublished = (doc) => {
+    if (!doc || typeof doc !== 'object') return;
+    setPublishedVersions((prev) => ({ ...(prev || {}), ...doc }));
+  };
+
+  const buildSavePayload = () => {
+    const payload = {
+      desktopVersion: liveDesktop,
+      webVersion: liveWeb,
+    };
+    COPY_FIELDS.forEach((key) => {
+      if (key === 'desktopVersionReleaseDate') {
+        if (fieldHasFormValue(versionFormData, 'desktopVersionReleaseDate')) {
+          payload.desktopVersionReleaseDate =
+            datetimeLocalToUtcIso(versionFormData.desktopVersionReleaseDate) ||
+            live.desktopVersionReleaseDate;
+        } else if (live.desktopVersionReleaseDate) {
+          payload.desktopVersionReleaseDate = live.desktopVersionReleaseDate;
+        }
+        return;
+      }
+      if (fieldHasFormValue(versionFormData, key)) {
+        payload[key] = versionFormData[key];
+      } else if (live[key] != null && live[key] !== '') {
+        payload[key] = live[key];
+      }
+    });
+    return payload;
+  };
+
+  const buildPushPayload = () => {
+    const payload = {};
+    if (!desktopOlder && (desktopNewer || formDesktop === liveDesktop)) {
+      if (desktopNewer) payload.desktopVersion = formDesktop;
+    }
+    if (!webOlder && (webNewer || formWeb === liveWeb)) {
+      if (webNewer) payload.webVersion = formWeb;
+    }
+    COPY_FIELDS.forEach((key) => {
+      if (key === 'desktopVersionReleaseDate') return;
+      if (fieldHasFormValue(versionFormData, key)) {
+        payload[key] = versionFormData[key];
+      } else if (live[key] != null && live[key] !== '') {
+        payload[key] = live[key];
+      }
+    });
+    if (desktopNewer) {
+      payload.desktopVersionReleaseDate = desktopDateIso;
+    } else if (fieldHasFormValue(versionFormData, 'desktopVersionReleaseDate')) {
+      const iso = datetimeLocalToUtcIso(
+        versionFormData.desktopVersionReleaseDate,
       );
-
-      const releaseDateValue = versionFormData.desktopVersionReleaseDate
-        ? versionFormData.desktopVersionReleaseDate
-        : appVersions.desktopVersionReleaseDate;
-      const hasReleaseDate = hasValidReleaseDate(releaseDateValue);
-      const versionIsScheduled =
-        hasReleaseDate && dateAIsLaterThanB(releaseDateValue, new Date());
-
-      setCurrentVersionHasReleaseDate(hasReleaseDate);
-      setCurrentVersionIsScheduled(versionIsScheduled);
-      setCurrentVersionNumberHigher(versionIsHigherThanProduction);
+      if (iso) payload.desktopVersionReleaseDate = iso;
+    } else if (live.desktopVersionReleaseDate) {
+      payload.desktopVersionReleaseDate = live.desktopVersionReleaseDate;
     }
-  }, [appVersions, versionFormData, savedData]);
+    return payload;
+  };
 
-  useEffect(() => {
-    if (!submitVersionData) return;
-    const newFormData = { ...appVersions };
-    for (const [key, value] of Object.entries(versionFormData)) {
-      newFormData[key] = value;
-    }
+  const refreshVersionHistory = () =>
+    Promise.resolve(getAppVersionHistory({ limit: 10 })).then((historyRes) => {
+      const items = historyRes?.data?.items;
+      if (Array.isArray(items)) setVersionHistory(items);
+    });
 
-    if (Object.hasOwn(newFormData, 'localData')) delete newFormData.localData;
-    if (Object.hasOwn(newFormData, 'updatedAt')) delete newFormData.updatedAt;
-
-    updateAppVersions(newFormData, user)
+  const submitVersionPayload = (payload, mode) =>
+    Promise.resolve(updateAppVersions(payload, { mode }))
       .then((res) => {
-        if (res.status < 400) {
+        if (res && res.status < 400) {
           window.DayPilot.alert('The changes were successfully submitted.');
-
-          setSavedData(res.data.doc);
+          mergePublished(res.data?.doc || res.data);
+          refreshVersionHistory();
         } else {
           window.DayPilot.alert(
-            'There was a problem saving the changes: ' + res.status,
+            'There was a problem saving the changes: ' + apiErrorMessage(res),
           );
-
           console.log('ERROR --->', res);
         }
       })
@@ -170,15 +330,6 @@ const Admin = ({ appVersions, user }) => {
         console.log('ERROR --->', e);
         window.DayPilot.alert('There was a problem saving the changes: ', e);
       });
-    setSubmitVersionData(false);
-  }, [submitVersionData]);
-
-  // useEffect(() => {
-  //   if (appVersions) {
-
-  //     setVersionFormData(...appVersions);
-  //   }
-  // }, [appVersions]);
 
   ////////////////////////////////////////
   /// HANDLERS
@@ -221,11 +372,11 @@ const Admin = ({ appVersions, user }) => {
 
   const handleSubmitVersionForm = () => {
     window.DayPilot.confirm(
-      'This will save the data, but will not push a new release. To push a new release, hit cancel and change the DesktopVersion and ReleaseDate to a higher and later value.',
+      'Save does not announce a new release. Subsequent Unpublish restores the pre-Push snapshot, not this Save.',
     )
       .then(function (args) {
         if (!args.canceled) {
-          setSubmitVersionData(true);
+          submitVersionPayload(buildSavePayload(), 'save');
         }
       })
       .catch((e) => {
@@ -234,17 +385,132 @@ const Admin = ({ appVersions, user }) => {
   };
 
   const handlePushNewVersion = () => {
+    if (!canPushVersions || !raisedChannelHasDate || !desktopPushAllowed) {
+      return;
+    }
+    const hatchNote = manualPreflightVerified
+      ? '<br/><br/>Manual verification hatch is checked. Preflight did not verify the files.'
+      : '';
     window.DayPilot.confirm(
-      '*** THIS WILL PUSH A NEW VERSION ***<br/><br/> Before clicking "OK", make sure:<br />-The DesktopVersion is a higher number<br /> AND <br />- the ReleaseDate is a later date than right now.',
+      '*** THIS WILL PUSH A NEW VERSION ***<br/><br/> Before clicking "OK", make sure at least one channel is a higher number and neither is older.' +
+        hatchNote,
     )
       .then(function (args) {
         if (!args.canceled) {
-          setSubmitVersionData(true);
+          submitVersionPayload(buildPushPayload(), 'push');
         }
       })
       .catch((e) => {
         console.log('Error: ' + e);
       });
+  };
+
+  const unpublishConfirmCopy = () => {
+    const lines = [];
+    if (unpublishDesktop) {
+      lines.push(
+        previousDesktop
+          ? 'desktop ' + liveDesktop + ' → ' + previousDesktop
+          : 'desktop: ' + NO_PREVIOUS_COPY,
+      );
+    }
+    if (unpublishWeb) {
+      lines.push(
+        previousWeb
+          ? 'web ' + liveWeb + ' → ' + previousWeb
+          : 'web: ' + NO_PREVIOUS_COPY,
+      );
+    }
+    if (lines.length === 0) return 'Select at least one channel to unpublish.';
+    return (
+      'Unpublish restores the pre-Push snapshot, not a later Save.<br/><br/>' +
+      lines.join('<br/>')
+    );
+  };
+
+  const handleUnpublish = () => {
+    const channels = [];
+    if (unpublishDesktop) channels.push('desktop');
+    if (unpublishWeb) channels.push('web');
+    if (channels.length === 0) {
+      window.DayPilot.alert('Select at least one channel to unpublish.');
+      return;
+    }
+    window.DayPilot.confirm(unpublishConfirmCopy())
+      .then(function (args) {
+        if (args.canceled) return;
+        Promise.resolve(unpublishAppVersions({ channels }))
+          .then((res) => {
+            if (
+              res &&
+              (res.status === 409 || apiErrorCode(res) === 'no_previous')
+            ) {
+              window.DayPilot.alert(apiErrorMessage(res) || NO_PREVIOUS_COPY);
+              return;
+            }
+            if (res && res.status < 400) {
+              window.DayPilot.alert('Unpublish succeeded.');
+              mergePublished(res.data?.doc || res.data);
+              refreshVersionHistory();
+            } else {
+              window.DayPilot.alert(
+                'There was a problem unpublishing: ' + apiErrorMessage(res),
+              );
+            }
+          })
+          .catch((e) => {
+            console.log('ERROR --->', e);
+            window.DayPilot.alert(
+              'There was a problem unpublishing: ' + apiErrorMessage(e),
+            );
+          });
+      })
+      .catch((e) => {
+        console.log('Error: ' + e);
+      });
+  };
+
+  const handlePreflight = () => {
+    Promise.resolve(
+      preflightAppVersions({
+        manifestUrl: formValue('desktopManifestUrl'),
+        landingUrl: formValue('desktopVersionDownloadLink'),
+      }),
+    )
+      .then((res) => {
+        if (!res || res.status >= 400) {
+          window.DayPilot.alert(
+            'There was a problem running preflight: ' + apiErrorMessage(res),
+          );
+          setPreflightResult(res.data || { ok: false, reason: apiErrorMessage(res) });
+          return;
+        }
+        setPreflightResult(res.data || res);
+      })
+      .catch((e) => {
+        console.log('ERROR --->', e);
+        window.DayPilot.alert(
+          'There was a problem running preflight: ' + apiErrorMessage(e),
+        );
+      });
+  };
+
+  const fieldIsHighlighted = (name) => {
+    if (!fieldHasFormValue(versionFormData, name)) return false;
+    if (name === 'desktopVersionReleaseDate') {
+      const asIso = datetimeLocalToUtcIso(versionFormData[name]);
+      if (!asIso) return false;
+      return asIso !== (live[name] ?? '');
+    }
+    return versionFormData[name] !== (live[name] ?? '');
+  };
+
+  const fieldPrefilledValue = (field) => {
+    if (field.name === 'desktopVersionReleaseDate') return desktopDatePrefill;
+    const value = live[field.name];
+    if (value == null) return '';
+    if (typeof value === 'object') return '';
+    return String(value);
   };
 
   ////////////////////////////////////////
@@ -285,8 +551,9 @@ const Admin = ({ appVersions, user }) => {
                   <li
                     key={'pre-' + index}
                     className={
-                      releaseCheckboxes.includes(cleanStr(item)) &&
-                      styles.checked
+                      releaseCheckboxes.includes(cleanStr(item))
+                        ? styles.checked
+                        : undefined
                     }
                   >
                     <input
@@ -309,8 +576,9 @@ const Admin = ({ appVersions, user }) => {
                   <li
                     key={'post-' + index}
                     className={
-                      releaseCheckboxes.includes(cleanStr(item)) &&
-                      styles.checked
+                      releaseCheckboxes.includes(cleanStr(item))
+                        ? styles.checked
+                        : undefined
                     }
                   >
                     <input
@@ -387,103 +655,186 @@ const Admin = ({ appVersions, user }) => {
                 </p>
               )}
             </div>
-            {!allDataIsSaved(savedData, versionFormData) &&
+            {hasCopyEdits &&
               currentVersionHasReleaseDate &&
               currentVersionNumberHigher && (
                 <div className={styles['ready-to-push-version']}>
-                  CURRENT VERSION IS READY BUT HAS NOT BEEN PUSHED!
-                  <brk />
-                  CLICK THE "PUSH NEW VERSION" BUTTON.
+                  CURRENT VERSION IS READY BUT HAS NOT BEEN PUSHED! CLICK THE
+                  "PUSH NEW VERSION" BUTTON.
                 </div>
               )}
             <div className={styles['form-input-container']}>
-              {appVersions &&
-                Object.entries(appVersions).map((entry) => {
-                  if (
-                    ['_id', '__v', 'createdAt', 'updatedAt'].includes(entry[0])
-                  )
-                    return;
-                  if (typeof entry[1] === 'string') {
-                    return (
-                      <div
-                        className={
-                          Object.keys(versionFormData).includes(entry[0]) &&
-                          versionFormData[entry[0]] !== appVersions[entry[0]] &&
-                          versionFormData[entry[0]] !== savedData[entry[0]] &&
-                          styles.highlight
-                        }
-                        data-elmid={entry[0]}
-                      >
-                        <FormInput
-                          key={entry[0]}
-                          formNumber={'VFORM'}
-                          inputDataObj={{
-                            name: entry[0],
-                            title: entry[0],
-                            type: 'text',
-                            value: entry[1],
-                            preFilledData: entry[1],
-                            placeholder: entry[0],
-                          }}
-                          requiredError={{}}
-                          onChange={handleVersionFormChange}
-                          elmid={entry[0]}
-                        />
-                      </div>
-                    );
-                  } else if (entry[1] && typeof entry[1] === 'object') {
-                    return (
-                      <div
-                        key={entry[0]}
-                        className={styles['fixed-version-elms']}
-                      >
-                        <label>{entry[0]}</label>
-                        {Object.entries(entry[1]).map((item) => {
-                          return (
-                            <li key={entry[0] + '-' + item[0]}>
-                              {item[0]}: {formatAdminValue(item[1])}
-                            </li>
-                          );
-                        })}
-                      </div>
-                    );
+              {VERSION_WRITE_FIELDS.map((field) => (
+                <div
+                  key={field.name}
+                  className={
+                    fieldIsHighlighted(field.name) ? styles.highlight : undefined
                   }
-                })}
+                  data-elmid={field.name}
+                >
+                  <FormInput
+                    formNumber={'VFORM'}
+                    inputDataObj={{
+                      name: field.name,
+                      title: field.title,
+                      type: field.type,
+                      value: fieldPrefilledValue(field),
+                      preFilledData: fieldPrefilledValue(field),
+                      placeholder: field.title,
+                    }}
+                    requiredError={{}}
+                    onChange={handleVersionFormChange}
+                    elmid={field.name}
+                  />
+                  {field.name === 'desktopVersionReleaseDate' &&
+                    !desktopDatePrefill &&
+                    live.desktopVersionReleaseDate && (
+                      <p className={styles['legacy-date-hint']}>
+                        Live date: {live.desktopVersionReleaseDate}
+                      </p>
+                    )}
+                </div>
+              ))}
+              <div
+                className={styles['preflight-panel']}
+                data-elmid="preflight-panel"
+              >
+                <h4>Preflight</h4>
+                {!formValue('desktopManifestUrl') && (
+                  <p className={styles['version-info-caution']}>
+                    No desktopManifestUrl. Desktop Push needs a successful
+                    Check download or the manual hatch.
+                  </p>
+                )}
+                <button type="button" onClick={handlePreflight}>
+                  Check download
+                </button>
+                {preflightResult && (
+                  <ul className={styles['preflight-results']}>
+                    <li>ok: {String(preflightResult.ok)}</li>
+                    <li>reason: {formatAdminValue(preflightResult.reason)}</li>
+                    <li>
+                      landingStatus:{' '}
+                      {formatAdminValue(preflightResult.landingStatus)}
+                    </li>
+                    <li>
+                      manifestStatus:{' '}
+                      {formatAdminValue(preflightResult.manifestStatus)}
+                    </li>
+                    {Array.isArray(preflightResult.files) &&
+                      preflightResult.files.map((file, index) => (
+                        <li key={(file && file.arch) || index}>
+                          {(file && file.arch) || 'file'}: status=
+                          {formatAdminValue(file && file.status)} contentLength=
+                          {formatAdminValue(file && file.contentLength)}{' '}
+                          contentType=
+                          {formatAdminValue(file && file.contentType)} ok=
+                          {String(file && file.ok)}
+                        </li>
+                      ))}
+                  </ul>
+                )}
+                <label htmlFor="admin-manual-preflight">
+                  <input
+                    type="checkbox"
+                    id="admin-manual-preflight"
+                    name="admin-manual-preflight"
+                    checked={manualPreflightVerified}
+                    onChange={(e) =>
+                      setManualPreflightVerified(e.target.checked)
+                    }
+                  />
+                  I verified the files manually
+                </label>
+              </div>
               <div className={styles['new-version-button-container']}>
-                {!currentVersionNumberHigher &&
-                  Object.keys(versionFormData).length > 0 && (
-                    <button
-                      className={
-                        styles['new-version-save-button'] +
-                        ' ' +
-                        (currentVersionHasReleaseDate &&
-                          currentVersionNumberHigher &&
-                          styles.pulse)
-                      }
-                      type="submit"
-                      onClick={handleSubmitVersionForm}
-                    >
-                      Save Message, Link Text & Release Date
-                    </button>
-                  )}
-                {currentVersionNumberHigher &&
-                  !allDataIsSaved(savedData, versionFormData) && (
-                    <button
-                      className={
-                        styles['new-version-push-button'] +
-                        ' ' +
-                        (!currentVersionHasReleaseDate && styles.prevent) +
-                        ' ' +
-                        (currentVersionHasReleaseDate &&
-                          currentVersionNumberHigher &&
-                          styles.pulse)
-                      }
-                      type="submit"
-                      onClick={handlePushNewVersion}
-                    >
-                      Push New Version
-                    </button>
-                  )}
+                {hasCopyEdits && (
+                  <button
+                    className={styles['new-version-save-button']}
+                    type="submit"
+                    onClick={handleSubmitVersionForm}
+                  >
+                    Save copy
+                  </button>
+                )}
+                {canPushVersions && (
+                  <button
+                    className={
+                      styles['new-version-push-button'] +
+                      ' ' +
+                      ((!raisedChannelHasDate || !desktopPushAllowed) &&
+                        styles.prevent) +
+                      ' ' +
+                      (raisedChannelHasDate &&
+                        desktopPushAllowed &&
+                        styles.pulse)
+                    }
+                    type="submit"
+                    onClick={handlePushNewVersion}
+                  >
+                    Push New Version
+                  </button>
+                )}
+              </div>
+              <div
+                className={styles['unpublish-panel']}
+                data-elmid="unpublish-panel"
+              >
+                <h4>Unpublish</h4>
+                <label htmlFor="admin-unpublish-desktop">
+                  <input
+                    type="checkbox"
+                    id="admin-unpublish-desktop"
+                    name="admin-unpublish-desktop"
+                    checked={unpublishDesktop}
+                    onChange={(e) => setUnpublishDesktop(e.target.checked)}
+                  />
+                  desktop
+                </label>
+                <label htmlFor="admin-unpublish-web">
+                  <input
+                    type="checkbox"
+                    id="admin-unpublish-web"
+                    name="admin-unpublish-web"
+                    checked={unpublishWeb}
+                    onChange={(e) => setUnpublishWeb(e.target.checked)}
+                  />
+                  web
+                </label>
+                <button
+                  type="button"
+                  className={styles['unpublish-button']}
+                  onClick={handleUnpublish}
+                >
+                  Unpublish
+                </button>
+              </div>
+              <div className={styles['fixed-version-elms']}>
+                {live.localData && typeof live.localData === 'object' && (
+                  <div>
+                    <label>localData</label>
+                    {Object.entries(live.localData).map((item) => (
+                      <li key={'localData-' + item[0]}>
+                        {item[0]}: {formatAdminValue(item[1])}
+                      </li>
+                    ))}
+                  </div>
+                )}
+                {live.updatedAt && (
+                  <li>updatedAt: {formatAdminValue(live.updatedAt)}</li>
+                )}
+                <li>
+                  previous desktop:{' '}
+                  {previousDesktop || NO_PREVIOUS_COPY}
+                </li>
+                <li>previous web: {previousWeb || NO_PREVIOUS_COPY}</li>
+                {lastPushedAt && (
+                  <li>
+                    lastPushedAt:{' '}
+                    {formatReleaseDateDisplay(lastPushedAt) ||
+                      formatAdminValue(lastPushedAt)}
+                  </li>
+                )}
               </div>
             </div>
           </div>

@@ -8,6 +8,7 @@ import {
 import Admin from './Admin';
 import Storage from '../../storage/storage';
 import { getAdminNotes, updateAdminNotes } from '../../storage/adminDB';
+import { getAppVersionHistory } from '../../storage/versionDB';
 
 jest.mock('../../storage/storage', () => ({
   __esModule: true,
@@ -23,6 +24,15 @@ jest.mock('../../storage/adminDB', () => ({
 jest.mock('../../storage/versionDB', () => ({
   __esModule: true,
   updateAppVersions: jest.fn(() =>
+    Promise.resolve({ status: 200, data: { doc: {} } }),
+  ),
+  getAppVersionHistory: jest.fn(() =>
+    Promise.resolve({ status: 200, data: { items: [] } }),
+  ),
+  preflightAppVersions: jest.fn(() =>
+    Promise.resolve({ status: 200, data: { ok: true } }),
+  ),
+  unpublishAppVersions: jest.fn(() =>
     Promise.resolve({ status: 200, data: { doc: {} } }),
   ),
 }));
@@ -58,6 +68,9 @@ describe('Admin release checklist Storage GET', () => {
   beforeEach(() => {
     getAdminNotes.mockReturnValue(Promise.resolve(''));
     updateAdminNotes.mockReturnValue(Promise.resolve({ status: 200 }));
+    getAppVersionHistory.mockReturnValue(
+      Promise.resolve({ status: 200, data: { items: [] } }),
+    );
   });
 
   afterEach(() => {

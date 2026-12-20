@@ -1,9 +1,12 @@
 import {
   compareAppVersions,
-  isNewerAppVersion,
-  hasValidReleaseDate,
-  releaseDateHasArrived,
+  datetimeLocalToUtcIso,
   escapeHtml,
+  formatReleaseDateDisplay,
+  hasValidReleaseDate,
+  isNewerAppVersion,
+  releaseDateHasArrived,
+  utcIsoToDatetimeLocal,
 } from './utility';
 
 describe('compareAppVersions', () => {
@@ -38,5 +41,40 @@ describe('escapeHtml', () => {
       '&lt;img src&#x3D;x onerror&#x3D;&quot;alert(1)&quot;&gt;',
     );
     expect(escapeHtml('a & b')).toBe('a &amp; b');
+  });
+});
+
+describe('formatReleaseDateDisplay', () => {
+  test('formats ISO timestamps instead of echoing them', () => {
+    const iso = '2026-12-19T21:40:00.000Z';
+    const formatted = formatReleaseDateDisplay(iso);
+    expect(formatted).not.toBe(iso);
+    expect(formatted).not.toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(formatted).toMatch(/2026/);
+  });
+
+  test('returns a legacy Mongo date string unchanged', () => {
+    expect(formatReleaseDateDisplay('12/19/2026 21:40')).toBe(
+      '12/19/2026 21:40',
+    );
+  });
+
+  test('empty and null become an empty string', () => {
+    expect(formatReleaseDateDisplay('')).toBe('');
+    expect(formatReleaseDateDisplay(null)).toBe('');
+  });
+});
+
+describe('datetimeLocalToUtcIso', () => {
+  test('round-trips with utcIsoToDatetimeLocal', () => {
+    const local = '2026-12-19T21:40';
+    const iso = datetimeLocalToUtcIso(local);
+    expect(iso).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(iso).toMatch(/Z$/);
+    expect(utcIsoToDatetimeLocal(iso)).toBe(local);
+  });
+
+  test('utcIsoToDatetimeLocal returns empty for a legacy date', () => {
+    expect(utcIsoToDatetimeLocal('12/19/2026 21:40')).toBe('');
   });
 });

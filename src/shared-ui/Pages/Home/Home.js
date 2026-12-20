@@ -16,6 +16,7 @@ import PushButton from '../../UI/Buttons/PushButton/PushButton';
 import {
   compareAppVersions,
   dateAIsLaterThanB,
+  formatReleaseDateDisplay,
   isNewerAppVersion,
   releaseDateHasArrived,
 } from '../../Hooks/utility';
@@ -212,7 +213,10 @@ const Home = ({ appVersions, isDesktopApp }) => {
                       </li>
 
                       {desktopVersionReleaseDate && (
-                        <li>Release Date: {desktopVersionReleaseDate}</li>
+                        <li>
+                          Release Date:{' '}
+                          {formatReleaseDateDisplay(desktopVersionReleaseDate)}
+                        </li>
                       )}
                       {isDesktopApp && (
                         <li>
