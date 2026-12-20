@@ -14,6 +14,7 @@ export const FALLBACK_APP_VERSIONS = {
   webVersionReleaseDate: '',
   webVersionMsg: '',
   desktopVersionDownloadLink: FALLBACK_DESKTOP_DOWNLOAD_URL,
+  desktopManifestUrl: '',
 };
 
 const VERSION_UPDATE_FIELDS = [
@@ -21,10 +22,17 @@ const VERSION_UPDATE_FIELDS = [
   'desktopVersionReleaseDate',
   'desktopVersionMsg',
   'desktopVersionDownloadLink',
+  'desktopManifestUrl',
   'webVersion',
   'webVersionReleaseDate',
   'webVersionMsg',
 ];
+
+const jsonConfig = {
+  headers: {
+    'Content-Type': 'application/json',
+  },
+};
 
 const handleError = (error, functionName) => {
   const defaultMessage = `There was an error. Advise the website admin the following error occurred:\\n\\nEA-U-${functionName}`;
@@ -119,27 +127,68 @@ export const getAppVersions = async () => {
   }
 };
 
-/// UPDATE APP VERSIONS //////////////////////////////////
-export async function updateAppVersions(dataObj, user) {
-  const axiosConfig = {
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: 'JWT ' + user.token,
-    },
-  };
+const asAxiosResult = (err) => err?.response || err;
 
+/// UPDATE APP VERSIONS //////////////////////////////////
+export async function updateAppVersions(dataObj, options = {}) {
+  const mode = options && options.mode;
   const response = await axios
     .post(
       `/api/app-versions/update/`,
-      { dataObj: sanitizeAppVersionPayload(dataObj) },
-      axiosConfig,
+      { dataObj: sanitizeAppVersionPayload(dataObj), mode },
+      jsonConfig,
     )
     .then((res) => {
       return res;
     })
     .catch((err) => {
       console.log('err', err);
-      return err;
+      return asAxiosResult(err);
+    });
+  return response;
+}
+
+export async function preflightAppVersions({ manifestUrl, landingUrl }) {
+  const response = await axios
+    .post(
+      '/api/app-versions/preflight',
+      { manifestUrl, landingUrl },
+      jsonConfig,
+    )
+    .then((res) => {
+      return res;
+    })
+    .catch((err) => {
+      console.log('err', err);
+      return asAxiosResult(err);
+    });
+  return response;
+}
+
+export async function unpublishAppVersions({ channels }) {
+  const response = await axios
+    .post('/api/app-versions/unpublish', { channels }, jsonConfig)
+    .then((res) => {
+      return res;
+    })
+    .catch((err) => {
+      console.log('err', err);
+      return asAxiosResult(err);
+    });
+  return response;
+}
+
+export async function getAppVersionHistory({ limit } = {}) {
+  const config = { ...jsonConfig };
+  if (limit != null) config.params = { limit };
+  const response = await axios
+    .get('/api/app-versions/history', config)
+    .then((res) => {
+      return res;
+    })
+    .catch((err) => {
+      console.log('err', err);
+      return asAxiosResult(err);
     });
   return response;
 }
