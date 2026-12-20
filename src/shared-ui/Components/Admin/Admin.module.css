@@ -56,11 +56,7 @@
   margin-right: 1em;
 }
 
-.admin-container [class*='FormInput__id'],
-.admin-container [data-elmid='webVersion'],
-.admin-container [data-elmid='webVersionReleaseDate'],
-.admin-container [data-elmid='webVersionMsg'],
-.admin-container [data-elmid='webVersion'] {
+.admin-container [class*='FormInput__id'] {
   display: none;
 }
 
@@ -72,9 +68,12 @@
     'desktopVersion desktopVersionReleaseDate'
     'desktopVersionMsg desktopVersionMsg'
     'desktopVersionDownloadLink desktopVersionDownloadLink'
+    'desktopManifestUrl desktopManifestUrl'
     'webVersion webVersionReleaseDate'
     'webVersionMsg webVersionMsg'
+    'preflight-panel preflight-panel'
     'new-version-button-container new-version-button-container'
+    'unpublish-panel unpublish-panel'
     'fixed-version-elms fixed-version-elms';
 }
 
@@ -161,6 +160,53 @@
   margin: 0.5em auto;
   width: 100%;
 }
+.admin-container [data-elmid='desktopManifestUrl'] {
+  grid-area: desktopManifestUrl;
+  margin: 0.5em auto;
+  width: 100%;
+}
+
+.preflight-panel {
+  grid-area: preflight-panel;
+  width: 100%;
+  margin: 1em auto;
+  padding: 1em;
+  border: 1px solid;
+  border-radius: var(--apo-radius-control);
+}
+
+.preflight-panel label,
+.unpublish-panel label {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin: 0.75em 0;
+}
+
+.preflight-results {
+  text-align: left;
+  margin: 1em 0;
+}
+
+.legacy-date-hint {
+  margin: 0.25em 0 0.75em;
+  font-size: var(--apo-text-sm);
+}
+
+.unpublish-panel {
+  grid-area: unpublish-panel;
+  width: 100%;
+  margin: 1em auto 0;
+  padding: 1em;
+  border: 1px solid;
+  border-radius: var(--apo-radius-control);
+}
+
+.unpublish-button {
+  display: block;
+  margin: 1em auto 0;
+  padding: 0.75em 1.5em;
+}
 
 .fixed-version-elms {
   margin: 0 auto 4em;
@@ -197,12 +243,19 @@
 }
 
 .prevent:before {
-  content: 'ALERT - THE VERSION IS HIGHER, BUT THE release date is missing or invalid. Add a parseable release date before pushing.';
   background: red;
   color: white;
   display: block;
   padding: 1em 3em;
   border-radius: var(--apo-radius-control);
+}
+
+.prevent-date:before {
+  content: 'ALERT - THE VERSION IS HIGHER, BUT THE release date is missing or invalid. Add a parseable release date before pushing.';
+}
+
+.prevent-preflight:before {
+  content: 'Check download (or the hatch) is required before a desktop Push.';
 }
 
 .pulse {
@@ -248,6 +301,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-wrap: wrap;
+  gap: 1em;
   width: 100%;
 }
 

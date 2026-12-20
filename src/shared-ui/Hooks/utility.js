@@ -372,3 +372,59 @@ export const releaseDateHasArrived = (releaseDate) => {
   if (!hasValidReleaseDate(releaseDate)) return true;
   return Date.now() >= new Date(releaseDate).getTime();
 };
+
+const ISO_DATETIME_PREFIX = /^\d{4}-\d{2}-\d{2}T/;
+
+const padDatePart = (value) => String(value).padStart(2, '0');
+
+export const formatReleaseDateDisplay = (value) => {
+  if (value == null) return '';
+  const str = String(value);
+  if (str.trim() === '') return '';
+  if (ISO_DATETIME_PREFIX.test(str) && !Number.isNaN(Date.parse(str))) {
+    return new Intl.DateTimeFormat(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }).format(new Date(str));
+  }
+  return str;
+};
+
+const DATETIME_LOCAL_PARTS = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/;
+
+export const datetimeLocalToUtcIso = (localValue) => {
+  if (localValue == null) return '';
+  const str = String(localValue).trim();
+  if (str === '') return '';
+  const parts = str.match(DATETIME_LOCAL_PARTS);
+  if (!parts) return '';
+  const parsed = new Date(
+    Number(parts[1]),
+    Number(parts[2]) - 1,
+    Number(parts[3]),
+    Number(parts[4]),
+    Number(parts[5]),
+  );
+  if (Number.isNaN(parsed.getTime())) return '';
+  return parsed.toISOString();
+};
+
+export const utcIsoToDatetimeLocal = (iso) => {
+  if (iso == null) return '';
+  const str = String(iso).trim();
+  if (str === '') return '';
+  if (!ISO_DATETIME_PREFIX.test(str) || Number.isNaN(Date.parse(str))) return '';
+  const parsed = new Date(str);
+  if (Number.isNaN(parsed.getTime())) return '';
+  return (
+    parsed.getFullYear() +
+    '-' +
+    padDatePart(parsed.getMonth() + 1) +
+    '-' +
+    padDatePart(parsed.getDate()) +
+    'T' +
+    padDatePart(parsed.getHours()) +
+    ':' +
+    padDatePart(parsed.getMinutes())
+  );
+};
