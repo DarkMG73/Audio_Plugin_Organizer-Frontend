@@ -1,6 +1,24 @@
+const fs = require("fs");
+const path = require("path");
 const { defineConfig, transformWithEsbuild } = require("vite");
 const react = require("@vitejs/plugin-react");
 const pkg = require("./package.json");
+
+function writeVersionJson() {
+  return {
+    name: "write-version-json",
+    apply: "build",
+    closeBundle() {
+      const payload = {
+        version: pkg.version,
+        builtAt: new Date().toISOString(),
+      };
+      const outFile = path.join(__dirname, "build", "version.json");
+      fs.mkdirSync(path.dirname(outFile), { recursive: true });
+      fs.writeFileSync(outFile, `${JSON.stringify(payload, null, 2)}\n`);
+    },
+  };
+}
 
 function jsxInJs() {
   return {
@@ -22,7 +40,7 @@ function jsxInJs() {
 }
 
 module.exports = defineConfig(({ mode }) => ({
-  plugins: [jsxInJs(), react()],
+  plugins: [jsxInJs(), react(), writeVersionJson()],
   base: "./",
   publicDir: "public",
   server: {
