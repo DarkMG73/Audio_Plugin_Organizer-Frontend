@@ -1,0 +1,22 @@
+{
+  "prePush": [
+    "Test desktop version.",
+    "Test web version.",
+    "Run the bump script to set the new version numbers.",
+    "Build and upload the web app, then test it in production.",
+    "Package the desktop app (skip for a web-only release).",
+    "Copy the installers to stable names and run write-manifest.",
+    "Upload five files to the static dir (not Media Library).",
+    "Confirm landing-page hrefs still point at stable names.",
+    "Enter desktopVersion, release date, message, and download link here.",
+    "Enter webVersion and web message if the web app also changed.",
+    "Run preflight, then Push New Version. Do not Push before preflight succeeds.",
+    "Never reuse a version number for a new binary."
+  ],
+  "postPush": [
+    "From an older desktop build, confirm the update banner appears after the release date.",
+    "From the web app, confirm the desktop download uses the new link and version.",
+    "Launch the uploaded installer and confirm it reports the new VERSION.json number.",
+    "Keep one older desktop install around if you still need to QA the banner on this machine."
+  ]
+}

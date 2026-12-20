@@ -11,6 +11,7 @@ import {
 } from '../../Hooks/utility';
 import Storage from '../../storage/storage';
 import { getAdminNotes, updateAdminNotes } from '../../storage/adminDB';
+import softwareReleaseChecklist from '../../data/releaseChecklist.json';
 
 const Admin = ({ appVersions, user }) => {
   const [adminToolsOpen, setAdminToolsOpen] = useState(false);
@@ -45,28 +46,6 @@ const Admin = ({ appVersions, user }) => {
     }
     return true;
   };
-  const softwareReleaseChecklist = {
-    prePush: [
-      'Test desktop version.',
-      'Test web version.',
-      'Set web version in package.json (REACT_APP_VERSION follows it).',
-      'Build and upload the web app, then test it in production.',
-      'Set VERSION.json versionNumber and the desktop package.json version to the new desktop number.',
-      'Package the desktop app.',
-      'Upload the desktop installer to the download folder / page.',
-      'Confirm the download link in Admin Tools opens the new installer.',
-      'Enter desktopVersion, release date, message, and download link here.',
-      'Enter webVersion and web message if the web app also changed.',
-      'Click Push New Version. Running desktop apps fetch this record and show the update banner after the release date.',
-    ],
-    postPush: [
-      'From an older desktop build, confirm the update banner appears after the release date.',
-      'From the web app, confirm the desktop download uses the new link and version.',
-      'Launch the uploaded installer and confirm it reports the new VERSION.json number.',
-      'Keep one older desktop install around if you still need to QA the banner on this machine.',
-    ],
-  };
-
   const handleOpenAdminTools = () => {
     setAdminToolsOpen(!adminToolsOpen);
   };
