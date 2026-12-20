@@ -29,9 +29,8 @@ const Admin = ({ appVersions, user }) => {
     useState(false);
   const [currentVersionNumberHigher, setCurrentVersionNumberHigher] =
     useState(false);
-  const [releaseCheckboxes, setReleaseCheckboxes] = useState(
-    Storage('GET', false, 'adminReleaseChecklist') || [],
-  );
+  const [releaseCheckboxes, setReleaseCheckboxes] = useState([]);
+  const [checklistReady, setChecklistReady] = useState(false);
   const cleanStr = (str) => str.replaceAll(' ', '').replaceAll('.', '');
   const formatAdminValue = (value) => {
     if (value == null) return '';
@@ -73,8 +72,23 @@ const Admin = ({ appVersions, user }) => {
   };
 
   useEffect(() => {
+    let cancelled = false;
+    Promise.resolve(Storage('GET', false, 'adminReleaseChecklist')).then(
+      (value) => {
+        if (cancelled) return;
+        if (Array.isArray(value)) setReleaseCheckboxes(value);
+        setChecklistReady(true);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!checklistReady) return;
     Storage('ADD', releaseCheckboxes, 'adminReleaseChecklist');
-  }, [releaseCheckboxes]);
+  }, [releaseCheckboxes, checklistReady]);
 
   useEffect(() => {
     getAdminNotes()
