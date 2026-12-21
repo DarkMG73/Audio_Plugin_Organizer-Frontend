@@ -46,11 +46,18 @@
   opacity: 0.88;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.45rem 0 0;
+}
+
+.action,
 .mail {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin: 0.45rem 0 0;
   min-height: 1.95rem;
   padding: 0 0.95rem;
   border-radius: var(--apo-radius-pill);
@@ -63,8 +70,15 @@
   letter-spacing: 0.04em;
   text-decoration: none;
   box-shadow: var(--apo-boxshadow-small-glow-inner);
+  cursor: pointer;
 }
 
+.action {
+  appearance: none;
+  font-family: inherit;
+}
+
+body[class*='can-hover'] .action:hover,
 body[class*='can-hover'] .mail:hover {
   box-shadow: var(--apo-glow-soft), var(--apo-boxshadow-small-glow-inner);
   transform: translateY(-1px);
