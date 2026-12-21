@@ -54,6 +54,7 @@ function FilterTools() {
          const groomedToolsMetadata = { ...toolsMetadata };
 
          for (const [key, valueArray] of Object.entries(groomedToolsMetadata)) {
+            if (!Array.isArray(valueArray)) continue;
             let groomedValue = [];
             valueArray.forEach((name) => {
                if (groomedValue.length > 0) {
@@ -169,6 +170,8 @@ function FilterTools() {
                         {currentFilters &&
                            Object.keys(currentFilters).map((topic) => {
                               if (doNotFilterList.includes(topic)) return;
+                              if (!Array.isArray(groomedTopicsObj[topic]))
+                                 return;
 
                               if (topic === "rating") {
                                  return (
@@ -218,7 +221,7 @@ function FilterTools() {
                                              }
                                              value=""
                                           ></option>
-                                          {groomedTopicsObj[topic].map(
+                                          {groomedTopicsObj[topic]?.map(
                                              (entry) => {
                                                 return (
                                                    <Fragment
@@ -226,9 +229,16 @@ function FilterTools() {
                                                    >
                                                       <option
                                                          key={entry + "3"}
-                                                         selected={currentFilters[
-                                                            topic
-                                                         ].includes(entry)}
+                                                         selected={
+                                                            Array.isArray(
+                                                               currentFilters[
+                                                                  topic
+                                                               ]
+                                                            ) &&
+                                                            currentFilters[
+                                                               topic
+                                                            ].includes(entry)
+                                                         }
                                                          type="radio"
                                                          className={
                                                             ["radio-button"] +
@@ -381,9 +391,16 @@ function FilterTools() {
                                                       onClick={
                                                          filterButtonHandler
                                                       }
-                                                      checked={currentFilters[
-                                                         topic
-                                                      ].includes(entry)}
+                                                      checked={
+                                                         Array.isArray(
+                                                            currentFilters[
+                                                               topic
+                                                            ]
+                                                         ) &&
+                                                         currentFilters[
+                                                            topic
+                                                         ].includes(entry)
+                                                      }
                                                       data={topic}
                                                       user={user?.email}
                                                       slideButtonTitleStyles={{
