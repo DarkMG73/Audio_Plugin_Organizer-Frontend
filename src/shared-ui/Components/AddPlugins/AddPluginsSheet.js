@@ -5,8 +5,8 @@ import { audioToolDataActions } from '../../store/audioToolDataSlice';
 import { authActions } from '../../store/authSlice';
 import BarLoader from '../../UI/Loaders/BarLoader/BarLoader';
 import AddAToolForm from '../AddATool/AddAToolForm';
+import ScanThisMacPanel from './ScanThisMacPanel';
 
-const PluginFinder = lazy(() => import('../PluginFinder/PluginFinder'));
 const AudioPluginSelector = lazy(() =>
   import('../AudioPluginSelector/AudioPluginSelector'),
 );
@@ -114,38 +114,38 @@ const AddPluginsSheet = ({ isDesktopApp, desktopVersionDownloadLink }) => {
         </div>
 
         <div className={styles.body}>
-          {activeTab === 'mac' && (
+          {activeTab === 'mac' && !isDesktopApp && (
             <section className={styles.section}>
-              {!isDesktopApp && (
-                <div className={styles.helpBlock}>
-                  <p>
-                    Scanning plugin folders needs the desktop app. Browse the
-                    catalog here, or download the Mac app.
-                  </p>
-                  <a
-                    className={styles.primaryBtn}
-                    href={downloadUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Download the desktop app
-                  </a>
-                </div>
-              )}
-              {isDesktopApp && !user && loginPrompt}
-              {isDesktopApp && user && (
-                <Suspense fallback={<BarLoader />}>
-                  <PluginFinder
-                    isDesktopApp
-                    desktopVersionDownloadLink={downloadUrl}
-                    hideLauncher
-                    isOpen
-                    onOpenChange={(open) => {
-                      if (!open) closeSheet();
-                    }}
-                  />
-                </Suspense>
-              )}
+              <div className={styles.helpBlock}>
+                <p>
+                  Scanning plugin folders needs the desktop app. Browse the
+                  catalog here, or download the Mac app.
+                </p>
+                <a
+                  className={styles.primaryBtn}
+                  href={downloadUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Download the desktop app
+                </a>
+              </div>
+            </section>
+          )}
+          {activeTab === 'mac' && isDesktopApp && !user && (
+            <section className={styles.section}>{loginPrompt}</section>
+          )}
+          {isDesktopApp && user && (
+            <section
+              className={styles.section}
+              hidden={activeTab !== 'mac'}
+            >
+              <ScanThisMacPanel
+                enabled={addSheetOpen}
+                onBrowseCatalog={() =>
+                  dispatch(audioToolDataActions.setAddSheetTab('catalog'))
+                }
+              />
             </section>
           )}
 

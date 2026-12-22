@@ -1,0 +1,86 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import ScanResultsList from './ScanResultsList';
+
+const rows = [
+  {
+    id: 'new-1',
+    status: 'new',
+    hit: { name: 'Mystery EQ', company: 'Acme', formats: ['vst3'] },
+    formatLabel: 'VST3',
+  },
+  {
+    id: 'lib-1',
+    status: 'inLibrary',
+    hit: { name: 'Pro-Q 3', company: 'FabFilter', formats: ['vst3'] },
+    formatLabel: 'VST3',
+  },
+  {
+    id: 'cat-1',
+    status: 'inCatalog',
+    hit: { name: 'ValhallaRoom', company: 'Valhalla', formats: ['vst3'] },
+    formatLabel: 'VST3',
+  },
+];
+
+describe('ScanResultsList', () => {
+  test('hides in-library rows when hideInstalled is on', () => {
+    const visible = rows.filter((row) => row.status !== 'inLibrary');
+    render(
+      <ScanResultsList
+        rows={visible}
+        summary={{ newCount: 2, inLibraryCount: 1 }}
+        query=""
+        onQueryChange={() => {}}
+        hideInstalled
+        onHideInstalledChange={() => {}}
+        selectedIds={['new-1', 'cat-1']}
+        onToggleSelected={() => {}}
+        onSelectVisibleNew={() => {}}
+        onClearSelected={() => {}}
+      />,
+    );
+    expect(screen.getByText('Mystery EQ')).toBeInTheDocument();
+    expect(screen.getByText('ValhallaRoom')).toBeInTheDocument();
+    expect(screen.queryByText('Pro-Q 3')).not.toBeInTheDocument();
+    expect(screen.getByTestId('scan-summary')).toHaveTextContent('2 new');
+  });
+
+  test('shows in-library rows when the hide toggle is off', () => {
+    render(
+      <ScanResultsList
+        rows={rows}
+        summary={{ newCount: 2, inLibraryCount: 1 }}
+        query=""
+        onQueryChange={() => {}}
+        hideInstalled={false}
+        onHideInstalledChange={() => {}}
+        selectedIds={[]}
+        onToggleSelected={() => {}}
+        onSelectVisibleNew={() => {}}
+        onClearSelected={() => {}}
+      />,
+    );
+    expect(screen.getByText('Pro-Q 3')).toBeInTheDocument();
+    expect(screen.getByText('In library')).toBeInTheDocument();
+  });
+
+  test('hide-installed checkbox reports changes', () => {
+    const onHide = jest.fn();
+    render(
+      <ScanResultsList
+        rows={rows}
+        summary={{ newCount: 2, inLibraryCount: 1 }}
+        query=""
+        onQueryChange={() => {}}
+        hideInstalled
+        onHideInstalledChange={onHide}
+        selectedIds={[]}
+        onToggleSelected={() => {}}
+        onSelectVisibleNew={() => {}}
+        onClearSelected={() => {}}
+      />,
+    );
+    fireEvent.click(screen.getByLabelText('Hide plugins I already have'));
+    expect(onHide).toHaveBeenCalledWith(false);
+  });
+});

@@ -1,0 +1,156 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-height: 0;
+}
+
+.summary {
+  margin: 0;
+  line-height: 1.4;
+  opacity: 0.9;
+}
+
+.note {
+  margin: 0;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--apo-radius-control);
+  background: color-mix(in srgb, var(--iq-color-accent) 12%, transparent);
+  font: 500 var(--apo-text-sm) / 1.4 var(--apo-font-ui);
+}
+
+.textBtn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+  padding: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: center;
+}
+
+.search {
+  flex: 1 1 12rem;
+  min-width: 10rem;
+  height: 2rem;
+  border-radius: var(--apo-radius-pill);
+  border: var(--apo-hairline);
+  background: var(--iq-color-background);
+  color: var(--iq-color-foreground);
+  padding: 0 0.85rem;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.actions button {
+  appearance: none;
+  cursor: pointer;
+  border: var(--apo-hairline);
+  background: color-mix(in srgb, var(--iq-color-accent) 14%, transparent);
+  color: inherit;
+  border-radius: var(--apo-radius-control);
+  font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
+  padding: 0.4rem 0.75rem;
+}
+
+.selectedCount {
+  opacity: 0.7;
+  font: 600 var(--apo-text-sm) / 1 var(--apo-font-ui);
+}
+
+.empty {
+  margin: 0.4rem 0 0;
+  opacity: 0.8;
+  line-height: 1.45;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  gap: 0.65rem;
+  align-items: center;
+  padding: 0.45rem 0.55rem;
+  border-radius: var(--apo-radius-control);
+  border: var(--apo-hairline);
+  cursor: pointer;
+}
+
+.rowMuted {
+  opacity: 0.62;
+}
+
+.thumb,
+.thumbFallback {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.35rem;
+  object-fit: cover;
+  background: color-mix(in srgb, var(--iq-color-accent) 18%, transparent);
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.1rem;
+}
+
+.name {
+  font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sub {
+  opacity: 0.7;
+  font: 500 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.badge {
+  font: 600 var(--apo-text-sm) / 1 var(--apo-font-ui);
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.badge-inLibrary {
+  background: color-mix(in srgb, var(--iq-color-background) 12%, transparent);
+}
+
+.badge-inCatalog,
+.badge-new {
+  background: color-mix(in srgb, var(--iq-color-accent) 22%, transparent);
+}

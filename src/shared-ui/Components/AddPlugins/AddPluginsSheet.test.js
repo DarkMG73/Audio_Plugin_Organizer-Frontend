@@ -7,13 +7,9 @@ import audioToolDataReducer, {
 } from '../../store/audioToolDataSlice';
 import authReducer from '../../store/authSlice';
 
-jest.mock('../PluginFinder/PluginFinder', () => {
-  return function PluginFinderMock(props) {
-    return (
-      <div data-testid="plugin-finder-embed">
-        PluginFinder isOpen={String(Boolean(props.isOpen))}
-      </div>
-    );
+jest.mock('./ScanThisMacPanel', () => {
+  return function ScanThisMacPanelMock() {
+    return <div data-testid="scan-this-mac-panel">Scan this Mac panel</div>;
   };
 });
 
@@ -100,20 +96,18 @@ describe('AddPluginsSheet', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  test('desktop defaults to This Mac and embeds PluginFinder', async () => {
+  test('desktop defaults to This Mac and shows the scan panel', async () => {
     await renderSheet({ isDesktopApp: true, user: { email: 'a@b.c' } });
     expect(screen.getByRole('dialog', { name: /Scan this Mac/i })).toBeInTheDocument();
-    expect(screen.getByTestId('plugin-finder-embed')).toHaveTextContent(
-      'isOpen=true',
-    );
+    expect(screen.getByTestId('scan-this-mac-panel')).toBeInTheDocument();
   });
 
-  test('web defaults to Catalog and does not embed PluginFinder', async () => {
+  test('web defaults to Catalog and does not show the scan panel', async () => {
     await renderSheet({ isDesktopApp: false, user: { email: 'a@b.c' } });
     expect(
       screen.getByRole('dialog', { name: /Browse the catalog/i }),
     ).toBeInTheDocument();
-    expect(screen.queryByTestId('plugin-finder-embed')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('scan-this-mac-panel')).not.toBeInTheDocument();
     expect(screen.getByTestId('catalog-embed')).toBeInTheDocument();
   });
 
