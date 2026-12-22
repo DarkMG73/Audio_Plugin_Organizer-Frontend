@@ -20,6 +20,7 @@ jest.mock('../storage/audioToolsDB', () => ({
 
 jest.mock('../storage/userDB', () => ({
   updateUserPluginPaths: jest.fn(() => Promise.resolve({ status: 200 })),
+  updateIgnoredPlugins: jest.fn(() => Promise.resolve({ status: 200 })),
 }));
 
 function wrapperFor(store) {

@@ -33,6 +33,8 @@ describe('ScanResultsList', () => {
         onQueryChange={() => {}}
         hideInstalled
         onHideInstalledChange={() => {}}
+        hideIgnored
+        onHideIgnoredChange={() => {}}
         selectedIds={['new-1', 'cat-1']}
         onToggleSelected={() => {}}
         onSelectVisibleNew={() => {}}
@@ -54,6 +56,8 @@ describe('ScanResultsList', () => {
         onQueryChange={() => {}}
         hideInstalled={false}
         onHideInstalledChange={() => {}}
+        hideIgnored
+        onHideIgnoredChange={() => {}}
         selectedIds={[]}
         onToggleSelected={() => {}}
         onSelectVisibleNew={() => {}}
@@ -74,6 +78,8 @@ describe('ScanResultsList', () => {
         onQueryChange={() => {}}
         hideInstalled
         onHideInstalledChange={onHide}
+        hideIgnored
+        onHideIgnoredChange={() => {}}
         selectedIds={[]}
         onToggleSelected={() => {}}
         onSelectVisibleNew={() => {}}
@@ -82,5 +88,50 @@ describe('ScanResultsList', () => {
     );
     fireEvent.click(screen.getByLabelText('Hide plugins I already have'));
     expect(onHide).toHaveBeenCalledWith(false);
+  });
+
+  test('Ignore and Unignore call through for a new plugin', () => {
+    const onIgnore = jest.fn();
+    const onUnignore = jest.fn();
+    const { rerender } = render(
+      <ScanResultsList
+        rows={[rows[0]]}
+        summary={{ newCount: 1, inLibraryCount: 0, ignoredCount: 0 }}
+        query=""
+        onQueryChange={() => {}}
+        hideInstalled
+        onHideInstalledChange={() => {}}
+        hideIgnored={false}
+        onHideIgnoredChange={() => {}}
+        onIgnore={onIgnore}
+        onUnignore={onUnignore}
+        selectedIds={[]}
+        onToggleSelected={() => {}}
+        onSelectVisibleNew={() => {}}
+        onClearSelected={() => {}}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Ignore' }));
+    expect(onIgnore).toHaveBeenCalled();
+    rerender(
+      <ScanResultsList
+        rows={[{ ...rows[0], ignored: true }]}
+        summary={{ newCount: 0, inLibraryCount: 0, ignoredCount: 1 }}
+        query=""
+        onQueryChange={() => {}}
+        hideInstalled
+        onHideInstalledChange={() => {}}
+        hideIgnored={false}
+        onHideIgnoredChange={() => {}}
+        onIgnore={onIgnore}
+        onUnignore={onUnignore}
+        selectedIds={[]}
+        onToggleSelected={() => {}}
+        onSelectVisibleNew={() => {}}
+        onClearSelected={() => {}}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Unignore' }));
+    expect(onUnignore).toHaveBeenCalled();
   });
 });

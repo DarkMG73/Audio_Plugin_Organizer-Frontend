@@ -61,6 +61,7 @@ describe('classifyScanHits', () => {
       inLibraryCount: 1,
       inCatalogCount: 1,
       unmatchedCount: 1,
+      ignoredCount: 0,
     });
   });
 
@@ -73,6 +74,7 @@ describe('classifyScanHits', () => {
     });
     expect(rows[0].ignored).toBe(true);
     expect(summary.newCount).toBe(0);
+    expect(summary.ignoredCount).toBe(1);
   });
 
   test('scanRowId is stable for the same hit', () => {

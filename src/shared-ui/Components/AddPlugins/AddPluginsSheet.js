@@ -1,4 +1,5 @@
 import { Fragment, lazy, Suspense, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import styles from './AddPluginsSheet.module.css';
 import { audioToolDataActions } from '../../store/audioToolDataSlice';
@@ -6,6 +7,7 @@ import { authActions } from '../../store/authSlice';
 import BarLoader from '../../UI/Loaders/BarLoader/BarLoader';
 import AddAToolForm from '../AddATool/AddAToolForm';
 import ScanThisMacPanel from './ScanThisMacPanel';
+import ManualPluginForm from './ManualPluginForm';
 
 const AudioPluginSelector = lazy(() =>
   import('../AudioPluginSelector/AudioPluginSelector'),
@@ -74,7 +76,7 @@ const AddPluginsSheet = ({ isDesktopApp, desktopVersionDownloadLink }) => {
     </div>
   );
 
-  return (
+  return createPortal(
     <Fragment>
       <div className={styles.backdrop} onClick={closeSheet} />
       <div
@@ -163,14 +165,7 @@ const AddPluginsSheet = ({ isDesktopApp, desktopVersionDownloadLink }) => {
           {activeTab === 'manual' && (
             <section className={styles.section}>
               {!user && loginPrompt}
-              {user && (
-                <AddAToolForm
-                  saveOrUpdateData="save"
-                  setFormParentOpen={() => {}}
-                  doNotShowDeleteButton
-                  ignoreFormOpen
-                />
-              )}
+              {user && <ManualPluginForm />}
             </section>
           )}
 
@@ -198,7 +193,8 @@ const AddPluginsSheet = ({ isDesktopApp, desktopVersionDownloadLink }) => {
           )}
         </div>
       </div>
-    </Fragment>
+    </Fragment>,
+    document.body,
   );
 };
 

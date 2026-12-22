@@ -95,12 +95,20 @@
 
 .row {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
-  gap: 0.65rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.45rem;
   align-items: center;
   padding: 0.45rem 0.55rem;
   border-radius: var(--apo-radius-control);
   border: var(--apo-hairline);
+}
+
+.rowMain {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  gap: 0.65rem;
+  align-items: center;
+  min-width: 0;
   cursor: pointer;
 }
 
@@ -153,4 +161,21 @@
 .badge-inCatalog,
 .badge-new {
   background: color-mix(in srgb, var(--iq-color-accent) 22%, transparent);
+}
+
+.badge-ignored {
+  background: color-mix(in srgb, var(--iq-color-background) 16%, transparent);
+  opacity: 0.85;
+}
+
+.ignoreBtn {
+  appearance: none;
+  cursor: pointer;
+  border: var(--apo-hairline);
+  background: transparent;
+  color: inherit;
+  border-radius: var(--apo-radius-control);
+  font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
+  padding: 0.35rem 0.55rem;
+  white-space: nowrap;
 }

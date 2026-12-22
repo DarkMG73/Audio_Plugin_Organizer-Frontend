@@ -19,7 +19,7 @@ jest.mock('../AudioPluginSelector/AudioPluginSelector', () => {
   };
 });
 
-jest.mock('../AddATool/AddAToolForm', () => {
+jest.mock('./ManualPluginForm', () => {
   return function FormMock() {
     return <div data-testid="manual-form">Manual form</div>;
   };
@@ -100,6 +100,12 @@ describe('AddPluginsSheet', () => {
     await renderSheet({ isDesktopApp: true, user: { email: 'a@b.c' } });
     expect(screen.getByRole('dialog', { name: /Scan this Mac/i })).toBeInTheDocument();
     expect(screen.getByTestId('scan-this-mac-panel')).toBeInTheDocument();
+  });
+
+  test('renders the sheet on document.body so Home column CSS cannot pin it', async () => {
+    await renderSheet({ isDesktopApp: true, user: { email: 'a@b.c' } });
+    const dialog = screen.getByRole('dialog', { name: /Scan this Mac/i });
+    expect(dialog.parentElement).toBe(document.body);
   });
 
   test('web defaults to Catalog and does not show the scan panel', async () => {

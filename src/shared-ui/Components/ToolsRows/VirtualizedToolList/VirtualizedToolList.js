@@ -49,8 +49,10 @@ function VirtualizedToolList({
       let nextWidth = readListWidth(element);
       if (parentWidth > 0) nextWidth = parentWidth;
       else if (listWidth > 0) nextWidth = listWidth;
-      setContainerWidth(Math.round(nextWidth));
-      setScrollMargin(element.offsetTop);
+      const rounded = Math.round(nextWidth);
+      const nextMargin = element.offsetTop;
+      setContainerWidth((prev) => (prev === rounded ? prev : rounded));
+      setScrollMargin((prev) => (prev === nextMargin ? prev : nextMargin));
     };
 
     update();
@@ -60,9 +62,20 @@ function VirtualizedToolList({
       return () => window.removeEventListener('resize', update);
     }
 
-    const observer = new ResizeObserver(update);
+    let frame = null;
+    const scheduleUpdate = () => {
+      if (frame != null) return;
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        update();
+      });
+    };
+    const observer = new ResizeObserver(scheduleUpdate);
     observer.observe(element);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (frame != null) cancelAnimationFrame(frame);
+    };
   }, [sortedTools.length, layout, openAll]);
 
   const estimateSize = useCallback(

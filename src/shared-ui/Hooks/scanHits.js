@@ -107,6 +107,7 @@ export function classifyScanHits({
       inCatalogCount: addable.filter((row) => row.status === 'inCatalog')
         .length,
       unmatchedCount: addable.filter((row) => row.status === 'new').length,
+      ignoredCount: rows.filter((row) => row.ignored).length,
     },
   };
 }

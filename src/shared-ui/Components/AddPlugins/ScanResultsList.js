@@ -33,6 +33,10 @@ const ScanResultsList = ({
   onQueryChange,
   hideInstalled,
   onHideInstalledChange,
+  hideIgnored,
+  onHideIgnoredChange,
+  onIgnore,
+  onUnignore,
   selectedIds,
   onToggleSelected,
   onSelectVisibleNew,
@@ -50,6 +54,12 @@ const ScanResultsList = ({
           <strong>{summary.newCount}</strong> new
           {' · '}
           <strong>{summary.inLibraryCount}</strong> already in My library
+          {summary.ignoredCount > 0 && (
+            <>
+              {' · '}
+              <strong>{summary.ignoredCount}</strong> ignored
+            </>
+          )}
         </p>
       )}
       {wavesDetected && (
@@ -79,6 +89,14 @@ const ScanResultsList = ({
           />
           Hide plugins I already have
         </label>
+        <label className={styles.toggle}>
+          <input
+            type="checkbox"
+            checked={hideIgnored}
+            onChange={(event) => onHideIgnoredChange(event.target.checked)}
+          />
+          Hide ignored
+        </label>
       </div>
       <div className={styles.actions}>
         <button type="button" onClick={onSelectVisibleNew}>
@@ -104,17 +122,20 @@ const ScanResultsList = ({
           const company = (row.hit && row.hit.company) || '';
           const checked = selectedSet.has(row.id);
           return (
-            <li key={row.id}>
-              <label
-                className={
-                  styles.row +
-                  (row.status === 'inLibrary' ? ' ' + styles.rowMuted : '')
-                }
-              >
+            <li
+              key={row.id}
+              className={
+                styles.row +
+                (row.status === 'inLibrary' || row.ignored
+                  ? ' ' + styles.rowMuted
+                  : '')
+              }
+            >
+              <label className={styles.rowMain}>
                 <input
                   type="checkbox"
                   checked={checked}
-                  disabled={row.status === 'inLibrary'}
+                  disabled={row.status === 'inLibrary' || row.ignored}
                   onChange={() => onToggleSelected(row.id)}
                   aria-label={'Select ' + name}
                 />
@@ -128,11 +149,34 @@ const ScanResultsList = ({
                   </span>
                 </span>
                 <span
-                  className={styles.badge + ' ' + styles['badge-' + row.status]}
+                  className={
+                    styles.badge +
+                    ' ' +
+                    styles['badge-' + (row.ignored ? 'ignored' : row.status)]
+                  }
                 >
-                  {statusLabel[row.status] || row.status}
+                  {row.ignored ? 'Ignored' : statusLabel[row.status] || row.status}
                 </span>
               </label>
+              {row.ignored ? (
+                <button
+                  type="button"
+                  className={styles.ignoreBtn}
+                  onClick={() => onUnignore && onUnignore(row)}
+                >
+                  Unignore
+                </button>
+              ) : (
+                row.status !== 'inLibrary' && (
+                  <button
+                    type="button"
+                    className={styles.ignoreBtn}
+                    onClick={() => onIgnore && onIgnore(row)}
+                  >
+                    Ignore
+                  </button>
+                )
+              )}
             </li>
           );
         })}

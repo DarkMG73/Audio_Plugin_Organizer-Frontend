@@ -92,6 +92,10 @@ const ScanThisMacPanel = ({ enabled, onBrowseCatalog }) => {
           onQueryChange={scan.setQuery}
           hideInstalled={scan.hideInstalled}
           onHideInstalledChange={scan.setHideInstalled}
+          hideIgnored={scan.hideIgnored}
+          onHideIgnoredChange={scan.setHideIgnored}
+          onIgnore={scan.ignoreRow}
+          onUnignore={scan.unignoreRow}
           selectedIds={scan.selectedIds}
           onToggleSelected={scan.toggleSelected}
           onSelectVisibleNew={scan.selectVisibleNew}

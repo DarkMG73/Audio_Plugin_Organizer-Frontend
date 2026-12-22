@@ -67,6 +67,8 @@ function AddAToolForm(props) {
       // formRefresh={formRefresh}
       cancelOneForm={props.cancelOneForm}
       ignoreFormOpen={props.ignoreFormOpen}
+      variant={props.variant}
+      hideCancelButton={props.hideCancelButton}
     />,
   ]);
   const successCallback = (unsavedItems) => {
@@ -121,6 +123,8 @@ function AddAToolForm(props) {
               formOpen={formOpen}
               cancelOneForm={props.cancelOneForm}
               ignoreFormOpen={props.ignoreFormOpen}
+              variant={props.variant}
+              hideCancelButton={props.hideCancelButton}
             />
           );
         }),
@@ -177,11 +181,16 @@ function AddAToolForm(props) {
   /// EFFECTS
   ////////////////////////////////////////
   useEffect(() => {
+    if (props.layout === 'sheet') {
+      setLoaderActive(false);
+      return undefined;
+    }
     setLoaderActive(true);
-    setTimeout(() => {
+    const handle = setTimeout(() => {
       setLoaderActive(false);
     }, 4000);
-  }, []);
+    return () => clearTimeout(handle);
+  }, [props.layout]);
 
   useEffect(() => {
     setFormJSX([
@@ -195,6 +204,8 @@ function AddAToolForm(props) {
         // formRefresh={formRefresh}
         cancelOneForm={props.cancelOneForm}
         ignoreFormOpen={props.ignoreFormOpen}
+        variant={props.variant}
+        hideCancelButton={props.hideCancelButton}
       />,
     ]);
   }, [requiredError]);
@@ -247,6 +258,7 @@ function AddAToolForm(props) {
       id="add-quest-form"
       className={styles['inner-wrap form'] + ' ' + 'inner-wrap form'}
     >
+      {props.layout !== 'sheet' && (
       <div
         style={{ top: headerPosition.bottom - 18 + 'px' }}
         data-data="add-tool-submit-2-wrap"
@@ -273,10 +285,16 @@ function AddAToolForm(props) {
           Save
         </PushButton>
       </div>
+      )}
       <div
         key={'addatoolform-4'}
-        className={styles['inner-wrap'] + ' ' + 'inner-wrap'}
+        className={
+          styles['inner-wrap'] +
+          ' inner-wrap' +
+          (props.layout === 'sheet' ? ' ' + styles.sheetForm : '')
+        }
       >
+        {props.layout !== 'sheet' && (
         <PushButton
           key={'addatoolform-4'}
           inputOrButton="input"
@@ -299,6 +317,7 @@ function AddAToolForm(props) {
             letterSpacing: '0.5em',
           }}
         />
+        )}
         {localError.active && (
           <LocalErrorDisplay message={localError.message} />
         )}
@@ -405,7 +424,16 @@ function AddAToolForm(props) {
             </p>
           </div>
         )}
-        {!props.removeAddMoreButton && (
+        {props.layout === 'sheet' && (
+          <button
+            type="submit"
+            className={styles.sheetSave}
+            onClick={submitButtonHandler}
+          >
+            Save plugin
+          </button>
+        )}
+        {!props.removeAddMoreButton && props.layout !== 'sheet' && (
           <Fragment key={'addatoolformcomponent-8'}>
             <PushButton
               key={'addatoolform-8'}

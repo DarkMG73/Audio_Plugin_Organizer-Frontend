@@ -6,7 +6,7 @@ import {
   listPluginsFromResponse,
   UpdateManyAudioPlugins,
 } from '../storage/audioToolsDB';
-import { updateUserPluginPaths } from '../storage/userDB';
+import { updateIgnoredPlugins, updateUserPluginPaths } from '../storage/userDB';
 import { mergeScanSighting } from './pluginIdentity';
 import {
   classifyScanHits,
@@ -53,6 +53,10 @@ export default function usePluginScan({ enabled = false, autoScan = false } = {}
   const [summary, setSummary] = useState(null);
   const [wavesDetected, setWavesDetected] = useState(false);
   const [hideInstalled, setHideInstalled] = useState(true);
+  const [hideIgnored, setHideIgnored] = useState(true);
+  const [ignoredNames, setIgnoredNames] = useState(
+    () => (user && Array.isArray(user.ignoredPlugins) && user.ignoredPlugins) || [],
+  );
   const [selectedIds, setSelectedIds] = useState([]);
   const [query, setQuery] = useState('');
   const [folders, setFolders] = useState(() => foldersFromUser(user));
@@ -131,7 +135,10 @@ export default function usePluginScan({ enabled = false, autoScan = false } = {}
         const masterTools = toolsMapFromList(
           listPluginsFromResponse(masterRaw),
         );
-        const ignored = (user && user.ignoredPlugins) || [];
+        const ignored =
+          ignoredNames.length > 0
+            ? ignoredNames
+            : (user && user.ignoredPlugins) || [];
         const classified = classifyScanHits({
           hits: prepared.hits,
           libraryTools: allTools,
@@ -170,7 +177,7 @@ export default function usePluginScan({ enabled = false, autoScan = false } = {}
         setErrorMessage((err && err.message) || 'Scan failed.');
       }
     },
-    [allTools, folders, user],
+    [allTools, folders, ignoredNames, user],
   );
 
   useEffect(() => {
@@ -184,7 +191,7 @@ export default function usePluginScan({ enabled = false, autoScan = false } = {}
     const needle = query.trim().toLowerCase();
     return rows.filter((row) => {
       if (hideInstalled && row.status === 'inLibrary') return false;
-      if (row.ignored) return false;
+      if (hideIgnored && row.ignored) return false;
       if (!needle) return true;
       const hay = [
         row.hit && row.hit.name,
@@ -196,7 +203,7 @@ export default function usePluginScan({ enabled = false, autoScan = false } = {}
         .toLowerCase();
       return hay.includes(needle);
     });
-  }, [hideInstalled, query, rows]);
+  }, [hideIgnored, hideInstalled, query, rows]);
 
   const toggleSelected = (id) => {
     setSelectedIds((current) =>
@@ -215,6 +222,49 @@ export default function usePluginScan({ enabled = false, autoScan = false } = {}
   };
 
   const clearSelected = () => setSelectedIds([]);
+
+  const persistIgnored = (nextNames) => {
+    const names = [...new Set((nextNames || []).map((name) => String(name)))];
+    setIgnoredNames(names);
+    setRows((current) => {
+      const next = current.map((row) => {
+        const hitName = row.hit && row.hit.name ? String(row.hit.name) : '';
+        return { ...row, ignored: Boolean(hitName && names.includes(hitName)) };
+      });
+      const addable = next.filter(
+        (row) => row.status !== 'inLibrary' && !row.ignored,
+      );
+      setSummary({
+        newCount: addable.length,
+        inLibraryCount: next.filter((row) => row.status === 'inLibrary').length,
+        inCatalogCount: addable.filter((row) => row.status === 'inCatalog')
+          .length,
+        unmatchedCount: addable.filter((row) => row.status === 'new').length,
+        ignoredCount: next.filter((row) => row.ignored).length,
+      });
+      return next;
+    });
+    if (user) {
+      Promise.resolve(updateIgnoredPlugins(user, names)).catch((err) => {
+        console.log('ERROR: ' + err);
+      });
+    }
+  };
+
+  const ignoreRow = (row) => {
+    const name = row && row.hit && row.hit.name ? String(row.hit.name) : '';
+    if (!name) return;
+    persistIgnored(ignoredNames.concat(name));
+    if (row.id) {
+      setSelectedIds((current) => current.filter((id) => id !== row.id));
+    }
+  };
+
+  const unignoreRow = (row) => {
+    const name = row && row.hit && row.hit.name ? String(row.hit.name) : '';
+    if (!name) return;
+    persistIgnored(ignoredNames.filter((item) => item !== name));
+  };
 
   const addFolder = async () => {
     const picked = await electronInvoke('plugins:pick-folder');
@@ -254,6 +304,10 @@ export default function usePluginScan({ enabled = false, autoScan = false } = {}
     wavesDetected,
     hideInstalled,
     setHideInstalled,
+    hideIgnored,
+    setHideIgnored,
+    ignoreRow,
+    unignoreRow,
     selectedIds,
     toggleSelected,
     selectVisibleNew,
