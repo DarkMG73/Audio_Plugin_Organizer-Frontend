@@ -1,4 +1,4 @@
-import React, { useEffect, useState, Fragment, lazy, Suspense } from "react";
+import React, { useEffect, useState, lazy, Suspense } from "react";
 import { Provider, useSelector, useDispatch } from "react-redux";
 import store from "./shared-ui/store/store";
 import { ErrorBoundary } from "./shared-ui/Components/ErrorHandling/ErrorBoundary/ErrorBoundary";
@@ -358,20 +358,14 @@ const PluginOrganizerApp = () => {
                <Header key="header" />
             </ErrorBoundary>
             {user.isAdmin && appVersions && (
-               <Fragment key="fragment-global-admin">
-                  <div className={styles["admin-notice"]}>
-                     <h3>GLOBAL ADMIN MODE</h3>
-                  </div>
-
-                  <Suspense fallback={<BarLoader />}>
-                     <Admin
-                        key="admin"
-                        user={user}
-                        appVersions={appVersions}
-                        isDesktopApp={isDesktopApp}
-                     />
-                  </Suspense>
-               </Fragment>
+               <Suspense fallback={<BarLoader />}>
+                  <Admin
+                     key="admin"
+                     user={user}
+                     appVersions={appVersions}
+                     isDesktopApp={isDesktopApp}
+                  />
+               </Suspense>
             )}
             <div
                key="content-container"

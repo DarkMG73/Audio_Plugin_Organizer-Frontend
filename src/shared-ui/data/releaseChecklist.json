@@ -1,22 +1,74 @@
 {
   "prePush": [
-    "Test desktop version.",
-    "Test web version.",
-    "Run the bump script to set the new version numbers.",
-    "Build and upload the web app, then test it in production.",
-    "Package the desktop app (skip for a web-only release).",
-    "Copy versioned dmgs to AudioPluginOrganizer-mac-arm64.dmg and AudioPluginOrganizer-mac-x64.dmg, then run write-manifest --base-url.",
-    "Upload five files with FileZilla to the static dir (not WordPress Media Library): two versioned dmgs, two stable mac-* names, and latest.json.",
-    "Confirm landing-page buttons still point at the two stable mac-* URLs (set once; later releases overwrite those files).",
-    "Enter desktopVersion, release date, message, and download link here.",
-    "Enter webVersion and web message if the web app also changed.",
-    "Run preflight, then Push New Version. Do not Push before preflight succeeds.",
-    "Never reuse a version number for a new binary."
+    {
+      "text": "Test desktop version.",
+      "channels": ["desktop"]
+    },
+    {
+      "text": "Test web version.",
+      "channels": ["web"]
+    },
+    {
+      "text": "Run the bump script to set the new version numbers.",
+      "channels": ["desktop", "web"]
+    },
+    {
+      "text": "Build and upload the web app, then test it in production.",
+      "channels": ["web"]
+    },
+    {
+      "text": "Package the desktop app (skip for a web-only release).",
+      "channels": ["desktop"]
+    },
+    {
+      "text": "Copy versioned dmgs to AudioPluginOrganizer-mac-arm64.dmg and AudioPluginOrganizer-mac-x64.dmg, then run write-manifest --base-url.",
+      "channels": ["desktop"]
+    },
+    {
+      "text": "Upload five files with FileZilla to the static dir (not WordPress Media Library): two versioned dmgs, two stable mac-* names, and latest.json.",
+      "channels": ["desktop"]
+    },
+    {
+      "text": "Confirm landing-page buttons still point at the two stable mac-* URLs (set once; later releases overwrite those files).",
+      "channels": ["desktop"]
+    },
+    {
+      "text": "Enter desktopVersion, release date, message, and download link here.",
+      "channels": ["desktop"]
+    },
+    {
+      "text": "Enter webVersion and web message if the web app also changed.",
+      "channels": ["web"]
+    },
+    {
+      "text": "Run preflight, then Push New Version. Do not Push before preflight succeeds.",
+      "channels": ["desktop"]
+    },
+    {
+      "text": "Never reuse a version number for a new binary.",
+      "channels": ["desktop", "web"]
+    }
   ],
   "postPush": [
-    "From an older desktop build, confirm the update banner appears after the release date.",
-    "From the web app, confirm the desktop download uses the new link and version.",
-    "Launch the uploaded installer and confirm it reports the new VERSION.json number.",
-    "Keep one older desktop install around if you still need to QA the banner on this machine."
+    {
+      "text": "From an older desktop build, confirm the update banner appears after the release date.",
+      "channels": ["desktop"]
+    },
+    {
+      "text": "From the web app, confirm the desktop download uses the new link and version.",
+      "channels": ["desktop"]
+    },
+    {
+      "text": "Launch the uploaded installer and confirm it reports the new VERSION.json number.",
+      "channels": ["desktop"]
+    },
+    {
+      "text": "Keep one older desktop install around if you still need to QA the banner on this machine.",
+      "channels": ["desktop"]
+    },
+    {
+      "text": "Hard-refresh production and confirm the web app loads.",
+      "channels": ["web"]
+    }
   ]
 }

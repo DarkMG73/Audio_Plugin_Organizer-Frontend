@@ -20,6 +20,7 @@ import {
   isNewerAppVersion,
   releaseDateHasArrived,
 } from '../../Hooks/utility';
+import { resolveMessageTemplate } from '../../Hooks/versionMessage';
 import storage from '../../storage/storage';
 
 const Home = ({ appVersions, isDesktopApp }) => {
@@ -202,7 +203,12 @@ const Home = ({ appVersions, isDesktopApp }) => {
                       </h3>
                       {desktopVersionMsg && (
                         <li>
-                          <h4>{desktopVersionMsg}</h4>
+                          <h4>
+                            {resolveMessageTemplate(
+                              desktopVersionMsg,
+                              desktopVersion,
+                            )}
+                          </h4>
                         </li>
                       )}
                       <li>

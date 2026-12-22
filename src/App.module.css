@@ -95,37 +95,6 @@
    z-index: 1;
 }
 
-.admin-notice {
-   background: var(--iq-color-accent);
-   border-radius: var(--apo-radius-md) var(--apo-radius-md) 0 0;
-   top: 50%;
-   color: var(--iq-color-background-contrast);
-   font: var(--iq--font-heading);
-   right: 0;
-   max-height: 2em;
-   max-width: 800px;
-   padding: 0.25em;
-   position: fixed;
-   text-align: center;
-   transform: translate(-0.5em, -8em) rotate(-90deg);
-   transform-origin: right;
-   width: 21em;
-   z-index: 2000;
-}
-
-.admin-notice > button {
-   position: absolute;
-   top: 0;
-   left: 50%;
-   transform: translate(-50%, -100%);
-   padding: 0.25em 1em;
-   border-radius: var(--apo-radius-md) var(--apo-radius-md) 0 0;
-}
-
-.admin-notice h3 {
-   margin: 0;
-}
-
 .error-wrapper {
    position: fixed;
    bottom: 1.25rem;

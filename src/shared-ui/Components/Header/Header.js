@@ -13,7 +13,9 @@ const HeaderBar = ({
   instance,
   user,
   loginSlidePanelOpen,
+  adminPanelOpen,
   onLoginToggle,
+  onAdminToggle,
 }) => {
   return (
     <Fragment>
@@ -28,6 +30,18 @@ const HeaderBar = ({
       </a>
       <div className={styles.chrome}>
         <nav className={styles.auth} aria-label="Account">
+          {user && user.isAdmin && (
+            <button
+              type="button"
+              className={styles.chromeBtn}
+              id={`admin-btn-${instance}`}
+              aria-expanded={adminPanelOpen ? 'true' : 'false'}
+              aria-controls="apo-admin-panel"
+              onClick={onAdminToggle}
+            >
+              Admin
+            </button>
+          )}
           {loginSlidePanelOpen ? (
             <button
               type="button"
@@ -84,6 +98,7 @@ const Header = () => {
   const loginSlidePanelOpen = useSelector(
     (state) => state.auth.loginPanelOpen,
   );
+  const adminPanelOpen = useSelector((state) => state.auth.adminPanelOpen);
   const loginPanelMode = useSelector((state) => state.auth.loginPanelMode);
   const showSignUpInLoginSlide = loginPanelMode === 'signup';
   const showNavbarClass = scrolledUp ? 'show-navbar' : 'hide-navbar';
@@ -102,6 +117,9 @@ const Header = () => {
         authActions.openLoginPanel(value === 'signup' ? 'signup' : 'login'),
       );
     }
+  };
+  const adminToggleButtonHandler = () => {
+    dispatch(authActions.toggleAdminPanel());
   };
 
   useEffect(() => {
@@ -156,7 +174,9 @@ const Header = () => {
           instance="dropin"
           user={user}
           loginSlidePanelOpen={loginSlidePanelOpen}
+          adminPanelOpen={adminPanelOpen}
           onLoginToggle={loginSlidePanelToggleButtonHandler}
+          onAdminToggle={adminToggleButtonHandler}
         />
       </div>
       <Measure
@@ -176,7 +196,9 @@ const Header = () => {
                 instance="page"
                 user={user}
                 loginSlidePanelOpen={loginSlidePanelOpen}
+                adminPanelOpen={adminPanelOpen}
                 onLoginToggle={loginSlidePanelToggleButtonHandler}
+                onAdminToggle={adminToggleButtonHandler}
               />
             </div>
           </div>
