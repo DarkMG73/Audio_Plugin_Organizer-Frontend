@@ -72,12 +72,40 @@
 
 .no-plugin-text {
   max-width: 500px;
-  margin: 0 auto 3em;
-  margin: 0 auto 3em;
+  margin: 0 auto 1.25em;
   color: var(--iq-color-background);
   background: var(--iq-color-foreground-gradient);
   padding: 1.25em 1.75em;
   border-radius: var(--apo-radius-md);
+}
+
+.empty-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  justify-content: center;
+  margin: 0 0 1.5em;
+}
+
+.empty-cta,
+.empty-cta-secondary {
+  appearance: none;
+  cursor: pointer;
+  border-radius: var(--apo-radius-control);
+  font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
+  padding: 0.7rem 1rem;
+}
+
+.empty-cta {
+  border: none;
+  background: var(--iq-color-accent-2);
+  color: var(--iq-color-alert-text, #111);
+}
+
+.empty-cta-secondary {
+  border: var(--apo-hairline);
+  background: color-mix(in srgb, var(--iq-color-accent) 14%, transparent);
+  color: inherit;
 }
 
 @media screen and (max-width: 600px) {

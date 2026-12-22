@@ -1,10 +1,10 @@
 import { Fragment } from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import styles from './ToolsRows.module.css';
 import VirtualizedToolList from '../VirtualizedToolList/VirtualizedToolList';
-import AudioPluginSelector from '../../AudioPluginSelector/AudioPluginSelector';
 import Card from '../../../UI/Cards/Card/Card';
 import BarLoader from '../../../UI/Loaders/BarLoader/BarLoader';
+import { audioToolDataActions } from '../../../store/audioToolDataSlice';
 
 function ToolsRows(props) {
   const allTools = props.allTools;
@@ -14,9 +14,11 @@ function ToolsRows(props) {
   const openAll = Boolean(props.openAll);
   const displayFormat = props.displayFormat || 'essentials';
   const filteredToolsIds = props.filteredToolsIds;
+  const dispatch = useDispatch();
   const { currentFilters, searchQuery } = useSelector(
     (state) => state.toolsData,
   );
+  const isDesktopApp = Boolean(props.isDesktopApp);
   let filtersAreSelected = Boolean(
     (searchQuery && String(searchQuery).trim() !== '') ||
       (currentFilters &&
@@ -106,8 +108,33 @@ function ToolsRows(props) {
                 </h3>
                 <p className={styles['no-plugin-text']}>
                   {toolsToDisplay.error['What you can do']}
-                </p>{' '}
-                <AudioPluginSelector key="audioPluginselector" />
+                </p>
+                <div className={styles['empty-cta-row']}>
+                  {isDesktopApp && (
+                    <button
+                      type="button"
+                      className={styles['empty-cta']}
+                      onClick={() =>
+                        dispatch(
+                          audioToolDataActions.openAddSheet({ tab: 'mac' }),
+                        )
+                      }
+                    >
+                      Scan this Mac
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className={styles['empty-cta-secondary']}
+                    onClick={() =>
+                      dispatch(
+                        audioToolDataActions.openAddSheet({ tab: 'catalog' }),
+                      )
+                    }
+                  >
+                    Browse catalog
+                  </button>
+                </div>
               </Fragment>
             )}
             {props.showLoader && <BarLoader />}

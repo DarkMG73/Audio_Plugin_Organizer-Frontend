@@ -4,8 +4,8 @@ import styles from './Home.module.css';
 import CardPrimary from '../../UI/Cards/CardPrimary/CardPrimary';
 import CardPrimaryLarge from '../../UI/Cards/CardPrimaryLarge/CardPrimaryLarge';
 import CardSecondary from '../../UI/Cards/CardSecondary/CardSecondary';
-import AddATool from '../../Components/AddATool/AddATool';
 import FilterTools from '../../Components/FilterTools/FilterTools';
+import AddPluginsSheet from '../../Components/AddPlugins/AddPluginsSheet';
 import ToolsRowsList from '../../Components/ToolsRows/ToolsRowsList/ToolsRowsList';
 import OutputControls from '../../Components/OutputControls/OutputControls';
 import Footer from '../../Components/Footer/Footer';
@@ -334,11 +334,10 @@ const Home = ({ appVersions, isDesktopApp }) => {
             />
           </ErrorBoundary>
         </CardPrimaryLarge>
-        <CardSecondary key={'AddATool-1'} styles={{}}>
-          <ErrorBoundary>
-            <AddATool />
-          </ErrorBoundary>
-        </CardSecondary>
+        <AddPluginsSheet
+          isDesktopApp={isDesktopApp}
+          desktopVersionDownloadLink={desktopVersionDownloadLink}
+        />
         <CardPrimary key={'OutputControls'} styles={{}}>
           <ErrorBoundary>
             <OutputControls />

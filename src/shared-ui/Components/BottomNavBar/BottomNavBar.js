@@ -74,7 +74,7 @@ const BottomNavBar = () => {
     : totalCount;
 
   const addAToolButtonHandler = () => {
-    dispatch(audioToolDataActions.goToAddATool());
+    dispatch(audioToolDataActions.openAddSheet());
   };
 
   const goToTopButtonHandler = () => {

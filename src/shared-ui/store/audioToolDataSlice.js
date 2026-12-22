@@ -9,6 +9,8 @@ function InitState() {
   initialState.currentFilters = null;
   initialState.toolsSchema = null;
   initialState.goToAddATool = null;
+  initialState.addSheetOpen = false;
+  initialState.addSheetTab = null;
   initialState.goToToolRows = null;
   initialState.officialImages = null;
   initialState.defaultImages = null;
@@ -33,6 +35,8 @@ export const audioToolDataSlice = createSlice({
       state.currentFilters = toolsData.currentFilters;
       state.toolsSchema = toolsData.toolsSchema;
       state.goToAddATool = 0;
+      state.addSheetOpen = false;
+      state.addSheetTab = null;
       state.goToToolRows = 0;
       state.officialImages = toolsData.officialImages;
       state.defaultImages = toolsData.defaultImages;
@@ -104,9 +108,24 @@ export const audioToolDataSlice = createSlice({
     },
 
     /// GO TO: ADD TOOL /////////////////////////////
-    goToAddATool: (state, action) => {
+    goToAddATool: (state) => {
       const goToAddAToolCount = state.goToAddATool;
       state.goToAddATool = goToAddAToolCount + 1;
+      state.addSheetOpen = true;
+    },
+
+    openAddSheet: (state, action) => {
+      state.addSheetOpen = true;
+      const tab = action.payload && action.payload.tab;
+      state.addSheetTab = tab || null;
+    },
+
+    closeAddSheet: (state) => {
+      state.addSheetOpen = false;
+    },
+
+    setAddSheetTab: (state, action) => {
+      state.addSheetTab = action.payload || null;
     },
 
     /// GO TO: TOOL ROWS /////////////////////////////

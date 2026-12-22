@@ -30,7 +30,8 @@ function PluginSearch({
    onToggleOpenAll,
    showLayoutControls,
    scanOpen,
-   onToggleScan
+   onToggleScan,
+   isDesktopApp
 }) {
    const dispatch = useDispatch();
    const inputRef = useRef(null);
@@ -188,7 +189,12 @@ function PluginSearch({
                         scanOpen ? styles.scanButtonOpen : ""
                      }`}
                      aria-pressed={Boolean(scanOpen)}
-                     title="Scan computer for plugins"
+                     aria-controls="apo-add-plugins-sheet"
+                     title={
+                        isDesktopApp
+                           ? "Scan this Mac"
+                           : "Add plugins"
+                     }
                      onClick={onToggleScan}
                   >
                      <svg
@@ -207,7 +213,13 @@ function PluginSearch({
                         <path d="M5.5 13h5" />
                         <path d="M8 11.4V13" />
                      </svg>
-                     <span>{scanOpen ? "Close" : "Scan"}</span>
+                     <span>
+                        {scanOpen
+                           ? "Close"
+                           : isDesktopApp
+                             ? "Scan"
+                             : "Add"}
+                     </span>
                   </button>
                )}
                {showLayoutControls && (

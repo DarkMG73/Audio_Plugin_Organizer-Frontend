@@ -1,0 +1,132 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: color-mix(in srgb, var(--iq-color-foreground) 78%, #000);
+  backdrop-filter: blur(10px) saturate(1.1);
+}
+
+.panel {
+  position: fixed;
+  z-index: 301;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  width: min(56rem, 94vw);
+  height: min(46rem, 92vh);
+  overflow: hidden;
+  color: var(--iq-color-background);
+  background:
+    var(--apo-sheen),
+    color-mix(in srgb, var(--iq-color-foreground) 92%, #12182c);
+  border: var(--apo-hairline);
+  border-radius: var(--apo-radius-lg);
+  box-shadow: var(--apo-boxshadow-overlay);
+}
+
+.panelHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem 0.75rem;
+  border-bottom: var(--apo-hairline);
+}
+
+.kicker {
+  margin: 0 0 0.2rem;
+  font: 600 var(--apo-text-sm) / 1 var(--apo-font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+.panelTitle {
+  margin: 0;
+  font: 600 var(--apo-text-xl, 1.25rem) / 1.2 var(--apo-font-display, inherit);
+}
+
+.closeBtn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: 600 var(--apo-text-sm) / 1 var(--apo-font-ui);
+  opacity: 0.8;
+  padding: 0.4rem 0.7rem;
+  border-radius: var(--apo-radius-control);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.7rem 1.25rem 0;
+}
+
+.tab {
+  appearance: none;
+  border: var(--apo-hairline);
+  background: transparent;
+  color: inherit;
+  border-radius: 999px;
+  padding: 0.4rem 0.85rem;
+  font: 600 var(--apo-text-sm) / 1 var(--apo-font-ui);
+  opacity: 0.7;
+  cursor: pointer;
+}
+
+.tabActive {
+  opacity: 1;
+  background: color-mix(in srgb, var(--iq-color-accent) 22%, transparent);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem 1.25rem 1.4rem;
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-height: 0;
+}
+
+.helpBlock,
+.loginPrompt {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.helpBlock p,
+.loginPrompt p {
+  margin: 0;
+  line-height: 1.45;
+  opacity: 0.88;
+}
+
+.primaryBtn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+  border: none;
+  border-radius: var(--apo-radius-control);
+  font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
+  padding: 0.7rem 1rem;
+  background: var(--iq-color-accent-2);
+  color: var(--iq-color-alert-text, #111);
+}
