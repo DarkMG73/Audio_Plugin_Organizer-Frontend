@@ -2,9 +2,9 @@ import { Fragment } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import styles from './ToolsRows.module.css';
 import VirtualizedToolList from '../VirtualizedToolList/VirtualizedToolList';
-import Card from '../../../UI/Cards/Card/Card';
 import BarLoader from '../../../UI/Loaders/BarLoader/BarLoader';
 import { audioToolDataActions } from '../../../store/audioToolDataSlice';
+import appLogo from '../../../assets/logos/icon.png';
 
 function ToolsRows(props) {
   const allTools = props.allTools;
@@ -94,51 +94,71 @@ function ToolsRows(props) {
             editingToolId={props.editingToolId}
           />
         ) : (
-          <Card
+          <div
             key="toolsrows-2"
-            styles={{
-              borderRadius: 'var(--apo-radius-lg)',
-              padding: '3em',
-            }}
+            className={styles['empty-library']}
+            data-testid="empty-library"
           >
-            {!props.showLoader && (
-              <Fragment>
-                <h3 className={styles['no-plugin-title']}>
-                  {toolsToDisplay.error['Audio & Video Plugin Status']}
-                </h3>
-                <p className={styles['no-plugin-text']}>
-                  {toolsToDisplay.error['What you can do']}
-                </p>
-                <div className={styles['empty-cta-row']}>
-                  {isDesktopApp && (
+            <div className={styles['empty-library-glow']} aria-hidden="true" />
+            <div className={styles['empty-library-card']}>
+              {props.showLoader ? (
+                <BarLoader />
+              ) : (
+                <Fragment>
+                  <div className={styles['empty-library-logo-wrap']}>
+                    <span
+                      className={styles['empty-library-logo-glow']}
+                      aria-hidden="true"
+                    />
+                    <img
+                      className={styles['empty-library-logo']}
+                      src={appLogo}
+                      alt="Audio Plugin Organizer"
+                    />
+                  </div>
+                  <p className={styles['empty-library-label']}>My library</p>
+                  <h3 className={styles['empty-library-title']}>
+                    Start your plugin library
+                  </h3>
+                  <p className={styles['empty-library-message']}>
+                    {isDesktopApp
+                      ? 'Scan this Mac for plugins you already have, or browse the catalog to add the first one.'
+                      : 'Browse the catalog to add your first plugin, or use the desktop app to scan the plugins on your Mac.'}
+                  </p>
+                  <div className={styles['empty-library-actions']}>
+                    {isDesktopApp && (
+                      <button
+                        type="button"
+                        className={styles['empty-library-primary-button']}
+                        onClick={() =>
+                          dispatch(
+                            audioToolDataActions.openAddSheet({ tab: 'mac' }),
+                          )
+                        }
+                      >
+                        Scan this Mac
+                      </button>
+                    )}
                     <button
                       type="button"
-                      className={styles['empty-cta']}
+                      className={
+                        isDesktopApp
+                          ? styles['empty-library-secondary-button']
+                          : styles['empty-library-primary-button']
+                      }
                       onClick={() =>
                         dispatch(
-                          audioToolDataActions.openAddSheet({ tab: 'mac' }),
+                          audioToolDataActions.openAddSheet({ tab: 'catalog' }),
                         )
                       }
                     >
-                      Scan this Mac
+                      Browse catalog
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    className={styles['empty-cta-secondary']}
-                    onClick={() =>
-                      dispatch(
-                        audioToolDataActions.openAddSheet({ tab: 'catalog' }),
-                      )
-                    }
-                  >
-                    Browse catalog
-                  </button>
-                </div>
-              </Fragment>
-            )}
-            {props.showLoader && <BarLoader />}
-          </Card>
+                  </div>
+                </Fragment>
+              )}
+            </div>
+          </div>
         )}
       </div>
     </>

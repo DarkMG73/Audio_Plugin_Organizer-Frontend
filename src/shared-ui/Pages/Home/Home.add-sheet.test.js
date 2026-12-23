@@ -53,6 +53,7 @@ describe('Home add plugins entry', () => {
     );
     expect(src).toMatch(/Scan this Mac/);
     expect(src).toMatch(/Browse catalog/);
+    expect(src).toMatch(/empty-library/);
     expect(src).not.toMatch(/AudioPluginSelector/);
   });
 });

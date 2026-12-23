@@ -5,49 +5,60 @@ export const PICKER_LAYOUTS = [
   { id: 'list', label: 'List' },
 ];
 
-export const DEFAULT_PICKER_LAYOUT = 'list';
-export const PICKER_LAYOUT_STORAGE_KEY = 'apo.addSheet.pickerLayout';
+export const DEFAULT_THIS_MAC_LAYOUT = 'list';
+export const DEFAULT_CATALOG_LAYOUT = 'cards';
+export const THIS_MAC_LAYOUT_STORAGE_KEY = 'apo.addSheet.thisMacLayout';
+export const CATALOG_LAYOUT_STORAGE_KEY = 'apo.addSheet.catalogLayout';
 
-export function normalizePickerLayout(value) {
-  return value === 'cards' ? 'cards' : 'list';
+export function normalizePickerLayout(value, defaultLayout = 'list') {
+  if (value === 'cards' || value === 'list') return value;
+  return defaultLayout === 'cards' ? 'cards' : 'list';
 }
 
-export function readPickerLayout() {
+export function readPickerLayout(storageKey, defaultLayout = 'list') {
+  const fallback = normalizePickerLayout(defaultLayout, defaultLayout);
   try {
     if (typeof window === 'undefined' || !window.localStorage) {
-      return DEFAULT_PICKER_LAYOUT;
+      return fallback;
     }
     return normalizePickerLayout(
-      window.localStorage.getItem(PICKER_LAYOUT_STORAGE_KEY),
+      window.localStorage.getItem(storageKey),
+      fallback,
     );
   } catch (err) {
-    return DEFAULT_PICKER_LAYOUT;
+    return fallback;
   }
 }
 
-export function writePickerLayout(value) {
+export function writePickerLayout(storageKey, value, defaultLayout = 'list') {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return;
     window.localStorage.setItem(
-      PICKER_LAYOUT_STORAGE_KEY,
-      normalizePickerLayout(value),
+      storageKey,
+      normalizePickerLayout(value, defaultLayout),
     );
   } catch (err) {
     // Private mode / quota should not break the sheet.
   }
 }
 
-export function usePickerLayout() {
-  const [layout, setLayoutState] = useState(readPickerLayout);
-  const setLayout = useCallback((next) => {
-    setLayoutState((prev) => {
-      const value = normalizePickerLayout(
-        typeof next === 'function' ? next(prev) : next,
-      );
-      writePickerLayout(value);
-      return value;
-    });
-  }, []);
+export function usePickerLayout(storageKey, defaultLayout = 'list') {
+  const [layout, setLayoutState] = useState(() =>
+    readPickerLayout(storageKey, defaultLayout),
+  );
+  const setLayout = useCallback(
+    (next) => {
+      setLayoutState((prev) => {
+        const value = normalizePickerLayout(
+          typeof next === 'function' ? next(prev) : next,
+          defaultLayout,
+        );
+        writePickerLayout(storageKey, value, defaultLayout);
+        return value;
+      });
+    },
+    [storageKey, defaultLayout],
+  );
   return [layout, setLayout];
 }
 
@@ -59,5 +70,6 @@ export function scanRowAsTool(row) {
     name: hit.name || match.name || 'Untitled',
     company: hit.company || match.company || '',
     photoURL: hit.iconDataUrl || match.photoURL || '',
+    status: '',
   };
 }

@@ -1,9 +1,12 @@
+import { useMemo, useState } from 'react';
 import styles from './ScanResultsList.module.css';
 import { preferHttpsUrl } from '../../Hooks/utility';
 import { normalizePickerLayout, scanRowAsTool } from './pickerLayout';
 import PickerLayoutToggle from './PickerLayoutToggle';
 import PickerCardGrid from './PickerCardGrid';
 import PickerDenseList from './PickerDenseList';
+import PluginSortSelect from './PluginSortSelect';
+import { DEFAULT_PLUGIN_SORT, sortPlugins } from './pluginSort';
 
 const statusLabel = {
   inLibrary: 'In library',
@@ -90,8 +93,13 @@ const ScanResultsList = ({
   const selectedSet = new Set(selectedIds || []);
   const selectedCount = selectedIds ? selectedIds.length : 0;
   const pickerLayout = normalizePickerLayout(layout);
+  const [sort, setSort] = useState(DEFAULT_PLUGIN_SORT);
+  const sortedRows = useMemo(
+    () => sortPlugins(rows, sort, { allowNewFirst: true }),
+    [rows, sort],
+  );
   const pickItems = scanPickItems({
-    rows,
+    rows: sortedRows,
     selectedSet,
     onIgnore,
     onUnignore,
@@ -147,6 +155,11 @@ const ScanResultsList = ({
           />
           Hide ignored
         </label>
+        <PluginSortSelect
+          value={sort}
+          onChange={setSort}
+          includeNewFirst
+        />
         <PickerLayoutToggle value={pickerLayout} onChange={onLayoutChange} />
       </div>
       <div className={styles.actions}>
@@ -167,11 +180,14 @@ const ScanResultsList = ({
             : 'No plugins found in the scanned folders.'}
         </p>
       )}
-      {rows.length > 0 && pickerLayout === 'list' && (
-        <PickerDenseList items={pickItems} onToggle={onToggleSelected} />
-      )}
-      {rows.length > 0 && pickerLayout === 'cards' && (
-        <PickerCardGrid items={pickItems} onToggle={onToggleSelected} />
+      {rows.length > 0 && (
+        <div className={styles.results}>
+          {pickerLayout === 'list' ? (
+            <PickerDenseList items={pickItems} onToggle={onToggleSelected} />
+          ) : (
+            <PickerCardGrid items={pickItems} onToggle={onToggleSelected} />
+          )}
+        </div>
       )}
     </div>
   );

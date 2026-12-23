@@ -15,14 +15,22 @@ import { normalizePickerLayout } from './pickerLayout';
 import PickerLayoutToggle from './PickerLayoutToggle';
 import PickerCardGrid from './PickerCardGrid';
 import PickerDenseList from './PickerDenseList';
+import PluginSortSelect from './PluginSortSelect';
+import { DEFAULT_PLUGIN_SORT, sortPlugins } from './pluginSort';
 
 export function catalogToolId(tool) {
   if (!tool) return '';
   return String(tool._id || tool.identifier || tool.masterLibraryID || tool.name);
 }
 
-function catalogToolForSave(tool) {
+function catalogToolForDisplay(tool) {
   const copy = { ...tool };
+  delete copy.status;
+  return copy;
+}
+
+function catalogToolForSave(tool) {
+  const copy = catalogToolForDisplay(tool);
   if (copy._id) {
     copy.masterLibraryID = copy.masterLibraryID || String(copy._id);
     delete copy._id;
@@ -33,7 +41,7 @@ function catalogToolForSave(tool) {
   return copy;
 }
 
-const CatalogPicker = ({ layout = 'list', onLayoutChange }) => {
+const CatalogPicker = ({ layout = 'cards', onLayoutChange }) => {
   const user = useSelector((state) => state.auth.user);
   const allTools = useSelector((state) => state.toolsData.allTools);
   const runGatherToolData = useRunGatherToolData();
@@ -44,6 +52,7 @@ const CatalogPicker = ({ layout = 'list', onLayoutChange }) => {
   const [selectedIds, setSelectedIds] = useState([]);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
+  const [sort, setSort] = useState(DEFAULT_PLUGIN_SORT);
   const pickerLayout = normalizePickerLayout(layout);
 
   useEffect(() => {
@@ -54,11 +63,6 @@ const CatalogPicker = ({ layout = 'list', onLayoutChange }) => {
         if (cancelled) return;
         const items = listPluginsFromResponse(data).filter(
           (tool) => tool && tool._id !== 'error',
-        );
-        items.sort((a, b) =>
-          String(a.name || '').localeCompare(String(b.name || ''), undefined, {
-            sensitivity: 'base',
-          }),
         );
         setTools(items);
         setStatus('ready');
@@ -73,7 +77,7 @@ const CatalogPicker = ({ layout = 'list', onLayoutChange }) => {
 
   const visibleTools = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return tools.filter((tool) => {
+    const filtered = tools.filter((tool) => {
       const owned = Boolean(findLibraryMatch(tool, allTools));
       if (hideOwned && owned) return false;
       if (!needle) return true;
@@ -84,7 +88,8 @@ const CatalogPicker = ({ layout = 'list', onLayoutChange }) => {
         .toLowerCase();
       return hay.includes(needle);
     });
-  }, [allTools, hideOwned, query, tools]);
+    return sortPlugins(filtered, sort);
+  }, [allTools, hideOwned, query, sort, tools]);
 
   const toolsById = useMemo(() => {
     const map = {};
@@ -143,7 +148,7 @@ const CatalogPicker = ({ layout = 'list', onLayoutChange }) => {
     const photo = tool.photoURL ? preferHttpsUrl(tool.photoURL) : '';
     return {
       id,
-      tool,
+      tool: catalogToolForDisplay(tool),
       name: tool.name || 'Untitled',
       sub: tool.company || '',
       thumbSrc: photo,
@@ -175,6 +180,7 @@ const CatalogPicker = ({ layout = 'list', onLayoutChange }) => {
           />
           Hide plugins I already have
         </label>
+        <PluginSortSelect value={sort} onChange={setSort} />
         <PickerLayoutToggle value={pickerLayout} onChange={onLayoutChange} />
       </div>
       <div className={styles.actions}>
@@ -204,8 +210,8 @@ const CatalogPicker = ({ layout = 'list', onLayoutChange }) => {
       )}
       {status === 'loading' && (
         <div data-testid="catalog-loading">
-          <BarLoader />
           <p>Loading the catalog…</p>
+          <BarLoader />
         </div>
       )}
       {status === 'error' && (
@@ -216,16 +222,15 @@ const CatalogPicker = ({ layout = 'list', onLayoutChange }) => {
       {status === 'ready' && visibleTools.length === 0 && (
         <p className={styles.empty}>No plugins match this search.</p>
       )}
-      {status === 'ready' &&
-        visibleTools.length > 0 &&
-        pickerLayout === 'list' && (
-          <PickerDenseList items={pickItems} onToggle={toggle} />
-        )}
-      {status === 'ready' &&
-        visibleTools.length > 0 &&
-        pickerLayout === 'cards' && (
-          <PickerCardGrid items={pickItems} onToggle={toggle} />
-        )}
+      {status === 'ready' && visibleTools.length > 0 && (
+        <div className={styles.results}>
+          {pickerLayout === 'list' ? (
+            <PickerDenseList items={pickItems} onToggle={toggle} />
+          ) : (
+            <PickerCardGrid items={pickItems} onToggle={toggle} />
+          )}
+        </div>
+      )}
     </div>
   );
 };

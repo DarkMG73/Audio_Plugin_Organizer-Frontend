@@ -73,8 +73,8 @@ const ScanThisMacPanel = ({ enabled, onBrowseCatalog, layout, onLayoutChange }) 
 
       {scan.status === 'scanning' && (
         <div data-testid="scan-progress">
-          <BarLoader />
           <p className={styles.optionsHelp}>Looking in your plugin folders…</p>
+          <BarLoader />
         </div>
       )}
 

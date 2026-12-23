@@ -78,4 +78,40 @@ describe('ScanThisMacPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Scan options' }));
     expect(setShowOptions).toHaveBeenCalledWith(true);
   });
+
+  test('scan progress puts the looking message above the loader', () => {
+    usePluginScan.mockReturnValue({
+      status: 'scanning',
+      errorMessage: '',
+      visibleRows: [],
+      summary: null,
+      query: '',
+      setQuery: jest.fn(),
+      hideInstalled: true,
+      setHideInstalled: jest.fn(),
+      hideIgnored: true,
+      setHideIgnored: jest.fn(),
+      ignoreRow: jest.fn(),
+      unignoreRow: jest.fn(),
+      selectedIds: [],
+      toggleSelected: jest.fn(),
+      selectVisibleNew: jest.fn(),
+      clearSelected: jest.fn(),
+      wavesDetected: false,
+      showOptions: false,
+      setShowOptions: jest.fn(),
+      folders: {},
+      foldersDirty: false,
+      addFolder: jest.fn(),
+      browseFolder: jest.fn(),
+      removeFolder: jest.fn(),
+      saveFolders: jest.fn(),
+      runScan: jest.fn(),
+    });
+    render(<ScanThisMacPanel enabled />);
+    const progress = screen.getByTestId('scan-progress');
+    expect(progress.textContent).toMatch(
+      /Looking in your plugin folders…\s*loader/,
+    );
+  });
 });

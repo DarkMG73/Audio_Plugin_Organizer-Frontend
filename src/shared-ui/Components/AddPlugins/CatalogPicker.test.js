@@ -20,6 +20,7 @@ jest.mock('../ToolsRows/ToolRow/ToolRow', () => {
     return (
       <div data-testid="catalog-tool-row">
         {props.tool && props.tool.name}
+        {props.tool && props.tool.status ? ` status:${props.tool.status}` : ''}
       </div>
     );
   };
@@ -77,8 +78,9 @@ describe('CatalogPicker', () => {
   beforeEach(() => {
     getData.mockResolvedValue({
       audioPlugins: [
-        { _id: 'm1', name: 'Pro-Q 3', company: 'FabFilter' },
-        { _id: 'm2', name: 'ValhallaRoom', company: 'Valhalla' },
+        { _id: 'm1', name: 'Pro-Q 3', company: 'FabFilter', status: 'Demo' },
+        { _id: 'm2', name: 'ValhallaRoom', company: 'Valhalla', status: 'Wanted' },
+        { _id: 'm3', name: 'Ozone', company: 'iZotope' },
       ],
     });
     saveManyPlugins.mockResolvedValue({ status: 200 });
@@ -88,14 +90,16 @@ describe('CatalogPicker', () => {
     expect(catalogToolId({ _id: 'abc', name: 'X' })).toBe('abc');
   });
 
-  test('shows catalog plugins as plugin-list rows after load', async () => {
+  test('shows catalog plugins as cards after load', async () => {
     renderPicker();
     expect(screen.getByTestId('catalog-loading')).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByTestId('picker-list')).toBeInTheDocument();
+      expect(screen.getByTestId('picker-cards')).toBeInTheDocument();
     });
     expect(screen.getByText('Pro-Q 3')).toBeInTheDocument();
     expect(screen.getByLabelText('Hide plugins I already have')).toBeChecked();
+    expect(screen.queryByText(/status:Demo/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/status:Wanted/)).not.toBeInTheDocument();
   });
 
   test('adds a selected catalog plugin', async () => {
@@ -114,24 +118,64 @@ describe('CatalogPicker', () => {
     expect(saveManyPlugins.mock.calls[0][0].theData[0]._id).toBeUndefined();
   });
 
-  test('layout toggle asks to switch to the cards look', async () => {
+  test('layout toggle asks to switch to the list look', async () => {
     const onLayoutChange = jest.fn();
     renderPicker({}, { onLayoutChange });
     await waitFor(() => {
       expect(screen.getByText('Pro-Q 3')).toBeInTheDocument();
     });
-    expect(screen.getByTestId('picker-list')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('radio', { name: /Cards/i }));
-    expect(onLayoutChange).toHaveBeenCalledWith('cards');
+    expect(screen.getByTestId('picker-cards')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: /List/i }));
+    expect(onLayoutChange).toHaveBeenCalledWith('list');
   });
 
-  test('renders plugin-list cards when layout is cards', async () => {
-    renderPicker({}, { layout: 'cards' });
+  test('renders dense rows when layout is list', async () => {
+    renderPicker({}, { layout: 'list' });
     await waitFor(() => {
-      expect(screen.getByTestId('picker-cards')).toBeInTheDocument();
+      expect(screen.getByTestId('picker-list')).toBeInTheDocument();
     });
-    expect(screen.getAllByTestId('catalog-tool-row').length).toBeGreaterThan(0);
+    expect(screen.queryByTestId('picker-cards')).not.toBeInTheDocument();
     expect(screen.getByText('Pro-Q 3')).toBeInTheDocument();
     expect(screen.getByText('ValhallaRoom')).toBeInTheDocument();
+  });
+
+  test('sorts catalog plugins by company', async () => {
+    renderPicker({}, { layout: 'list' });
+    await waitFor(() => {
+      expect(screen.getByText('Ozone')).toBeInTheDocument();
+    });
+    const names = () =>
+      screen
+        .getAllByRole('checkbox')
+        .map((el) => el.getAttribute('aria-label'))
+        .filter((label) => label && label.startsWith('Select '));
+    expect(names()).toEqual([
+      'Select Ozone',
+      'Select Pro-Q 3',
+      'Select ValhallaRoom',
+    ]);
+    fireEvent.change(screen.getByLabelText('Sort plugins'), {
+      target: { value: 'company-asc' },
+    });
+    expect(names()).toEqual([
+      'Select Pro-Q 3',
+      'Select Ozone',
+      'Select ValhallaRoom',
+    ]);
+  });
+
+  test('does not copy catalog Demo or Wanted status into My library', async () => {
+    renderPicker();
+    await waitFor(() => {
+      expect(screen.getByText('Pro-Q 3')).toBeInTheDocument();
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByLabelText('Select Pro-Q 3'));
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add selected' }));
+    await waitFor(() => {
+      expect(saveManyPlugins).toHaveBeenCalled();
+    });
+    expect(saveManyPlugins.mock.calls[0][0].theData[0].status).toBeUndefined();
   });
 });

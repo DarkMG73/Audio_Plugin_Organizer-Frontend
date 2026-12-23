@@ -1,0 +1,35 @@
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 0 0 auto;
+  font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
+}
+
+.label {
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+.select {
+  appearance: none;
+  height: 2rem;
+  min-width: 8.5rem;
+  padding: 0 1.7rem 0 0.7rem;
+  border-radius: var(--apo-radius-pill);
+  border: var(--apo-hairline);
+  background-color: var(--iq-color-background);
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 0.85rem) 50%, calc(100% - 0.55rem) 50%;
+  background-size: 0.3rem 0.3rem, 0.3rem 0.3rem;
+  background-repeat: no-repeat;
+  color: var(--iq-color-foreground);
+  font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
+  cursor: pointer;
+}
+
+.select:focus-visible {
+  outline: none;
+  box-shadow: var(--apo-focus-ring);
+}

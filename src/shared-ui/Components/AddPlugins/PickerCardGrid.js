@@ -41,6 +41,7 @@ const PickerCardGrid = ({ items, onToggle }) => {
     getScrollElement: () => scrollerRef.current,
     estimateSize: () => rowHeight,
     overscan: 4,
+    paddingStart: 6,
   });
 
   return (

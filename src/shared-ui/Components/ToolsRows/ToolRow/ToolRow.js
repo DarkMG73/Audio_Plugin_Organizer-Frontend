@@ -305,7 +305,9 @@ function ToolRow(props) {
   );
 
   const limits = CHIP_LIMITS[layout] || CHIP_LIMITS.essentials;
-  const showStatusMark = status && status.toLowerCase() !== 'active';
+  const libraryStatus = readOnly ? '' : status;
+  const showStatusMark =
+    Boolean(libraryStatus) && libraryStatus.toLowerCase() !== 'active';
 
   let body;
   const rowMark = showStatusMark ? rowStatusClass(status) : '';
@@ -481,14 +483,16 @@ function ToolRow(props) {
                   </span>
                 </Field>
               )}
-              {isFull && (oversampling.length > 0 || status) && (
+              {isFull && (oversampling.length > 0 || libraryStatus) && (
                 <div className={layoutStyles.metaRow}>
                   {oversampling.length > 0 && (
                     <Field label="oversampling" items={oversampling} />
                   )}
-                  {status && (
+                  {libraryStatus && (
                     <Field label="status">
-                      <span className={layoutStyles.plainValue}>{status}</span>
+                      <span className={layoutStyles.plainValue}>
+                        {libraryStatus}
+                      </span>
                     </Field>
                   )}
                 </div>
@@ -501,11 +505,13 @@ function ToolRow(props) {
     );
   }
 
+  const statusClass = libraryStatus
+    ? `${styles['status-' + libraryStatus] || ''} tool-row-wrap status-${libraryStatus}`
+    : 'tool-row-wrap';
+
   return (
     <div
-      className={`${styles['tool-row-wrap']} ${
-        styles['status-' + tool.status]
-      } tool-row-wrap status-${tool.status} layout-${layout}`}
+      className={`${styles['tool-row-wrap']} ${statusClass} layout-${layout}`.trim()}
       data-layout={layout}
     >
       {body}

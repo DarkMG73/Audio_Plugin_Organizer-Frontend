@@ -190,6 +190,45 @@ describe('ScanResultsList', () => {
     expect(onLayoutChange).toHaveBeenCalledWith('cards');
   });
 
+  test('sorts This Mac results and offers New first', () => {
+    render(
+      <ScanResultsList
+        rows={rows}
+        summary={{ newCount: 2, inLibraryCount: 1 }}
+        query=""
+        onQueryChange={() => {}}
+        hideInstalled={false}
+        onHideInstalledChange={() => {}}
+        hideIgnored
+        onHideIgnoredChange={() => {}}
+        selectedIds={[]}
+        onToggleSelected={() => {}}
+        onSelectVisibleNew={() => {}}
+        onClearSelected={() => {}}
+      />,
+    );
+    const names = () =>
+      screen
+        .getAllByRole('checkbox')
+        .map((el) => el.getAttribute('aria-label'))
+        .filter((label) => label && label.startsWith('Select '));
+    expect(screen.getByLabelText('Sort plugins')).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'New first' })).toBeInTheDocument();
+    expect(names()).toEqual([
+      'Select Mystery EQ',
+      'Select Pro-Q 3',
+      'Select ValhallaRoom',
+    ]);
+    fireEvent.change(screen.getByLabelText('Sort plugins'), {
+      target: { value: 'new-first' },
+    });
+    expect(names()).toEqual([
+      'Select Mystery EQ',
+      'Select ValhallaRoom',
+      'Select Pro-Q 3',
+    ]);
+  });
+
   test('cards layout renders plugin-list cards', () => {
     render(
       <ScanResultsList

@@ -9,7 +9,13 @@ import AddAToolForm from '../AddATool/AddAToolForm';
 import ScanThisMacPanel from './ScanThisMacPanel';
 import ManualPluginForm from './ManualPluginForm';
 import CatalogPicker from './CatalogPicker';
-import { usePickerLayout } from './pickerLayout';
+import {
+  CATALOG_LAYOUT_STORAGE_KEY,
+  DEFAULT_CATALOG_LAYOUT,
+  DEFAULT_THIS_MAC_LAYOUT,
+  THIS_MAC_LAYOUT_STORAGE_KEY,
+  usePickerLayout,
+} from './pickerLayout';
 
 const CSVReader = lazy(() => import('../AddATool/CSVReader/CSVReader'));
 
@@ -32,7 +38,14 @@ const AddPluginsSheet = ({ isDesktopApp, desktopVersionDownloadLink }) => {
   const addSheetOpen = useSelector((state) => state.toolsData.addSheetOpen);
   const addSheetTab = useSelector((state) => state.toolsData.addSheetTab);
   const [fileUploadArray, setFileUploadArray] = useState(false);
-  const [pickerLayout, setPickerLayout] = usePickerLayout();
+  const [thisMacLayout, setThisMacLayout] = usePickerLayout(
+    THIS_MAC_LAYOUT_STORAGE_KEY,
+    DEFAULT_THIS_MAC_LAYOUT,
+  );
+  const [catalogLayout, setCatalogLayout] = usePickerLayout(
+    CATALOG_LAYOUT_STORAGE_KEY,
+    DEFAULT_CATALOG_LAYOUT,
+  );
   const activeTab = addSheetTab || defaultAddSheetTab(isDesktopApp);
   const downloadUrl =
     desktopVersionDownloadLink || DESKTOP_DOWNLOAD_FALLBACK;
@@ -147,8 +160,8 @@ const AddPluginsSheet = ({ isDesktopApp, desktopVersionDownloadLink }) => {
                 onBrowseCatalog={() =>
                   dispatch(audioToolDataActions.setAddSheetTab('catalog'))
                 }
-                layout={pickerLayout}
-                onLayoutChange={setPickerLayout}
+                layout={thisMacLayout}
+                onLayoutChange={setThisMacLayout}
               />
             </section>
           )}
@@ -162,8 +175,8 @@ const AddPluginsSheet = ({ isDesktopApp, desktopVersionDownloadLink }) => {
               hidden={activeTab !== 'catalog'}
             >
               <CatalogPicker
-                layout={pickerLayout}
-                onLayoutChange={setPickerLayout}
+                layout={catalogLayout}
+                onLayoutChange={setCatalogLayout}
               />
             </section>
           )}
