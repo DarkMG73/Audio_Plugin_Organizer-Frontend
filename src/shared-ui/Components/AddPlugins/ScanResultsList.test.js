@@ -1,6 +1,16 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import ScanResultsList from './ScanResultsList';
 
+jest.mock('../ToolsRows/ToolRow/ToolRow', () => {
+  return function ToolRowMock(props) {
+    return (
+      <div data-testid="catalog-tool-row">
+        {props.tool && props.tool.name}
+      </div>
+    );
+  };
+});
+
 const rows = [
   {
     id: 'new-1',
@@ -23,6 +33,26 @@ const rows = [
 ];
 
 describe('ScanResultsList', () => {
+  beforeAll(() => {
+    global.ResizeObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    };
+    Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+      configurable: true,
+      get() {
+        return 600;
+      },
+    });
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+      configurable: true,
+      get() {
+        return 800;
+      },
+    });
+  });
+
   test('hides in-library rows when hideInstalled is on', () => {
     const visible = rows.filter((row) => row.status !== 'inLibrary');
     render(
@@ -133,5 +163,53 @@ describe('ScanResultsList', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Unignore' }));
     expect(onUnignore).toHaveBeenCalled();
+  });
+
+  test('defaults to the dense list and can switch to cards', () => {
+    const onLayoutChange = jest.fn();
+    render(
+      <ScanResultsList
+        rows={rows}
+        summary={{ newCount: 2, inLibraryCount: 1 }}
+        query=""
+        onQueryChange={() => {}}
+        hideInstalled={false}
+        onHideInstalledChange={() => {}}
+        hideIgnored
+        onHideIgnoredChange={() => {}}
+        selectedIds={[]}
+        onToggleSelected={() => {}}
+        onSelectVisibleNew={() => {}}
+        onClearSelected={() => {}}
+        onLayoutChange={onLayoutChange}
+      />,
+    );
+    expect(screen.getByTestId('picker-list')).toBeInTheDocument();
+    expect(screen.queryByTestId('picker-cards')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: /Cards/i }));
+    expect(onLayoutChange).toHaveBeenCalledWith('cards');
+  });
+
+  test('cards layout renders plugin-list cards', () => {
+    render(
+      <ScanResultsList
+        rows={rows}
+        summary={{ newCount: 2, inLibraryCount: 1 }}
+        query=""
+        onQueryChange={() => {}}
+        hideInstalled={false}
+        onHideInstalledChange={() => {}}
+        hideIgnored
+        onHideIgnoredChange={() => {}}
+        selectedIds={[]}
+        onToggleSelected={() => {}}
+        onSelectVisibleNew={() => {}}
+        onClearSelected={() => {}}
+        layout="cards"
+      />,
+    );
+    expect(screen.getByTestId('picker-cards')).toBeInTheDocument();
+    expect(screen.getAllByTestId('catalog-tool-row').length).toBeGreaterThan(0);
+    expect(screen.getByText('Mystery EQ')).toBeInTheDocument();
   });
 });

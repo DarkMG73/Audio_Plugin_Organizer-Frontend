@@ -1,5 +1,9 @@
 import styles from './ScanResultsList.module.css';
 import { preferHttpsUrl } from '../../Hooks/utility';
+import { normalizePickerLayout, scanRowAsTool } from './pickerLayout';
+import PickerLayoutToggle from './PickerLayoutToggle';
+import PickerCardGrid from './PickerCardGrid';
+import PickerDenseList from './PickerDenseList';
 
 const statusLabel = {
   inLibrary: 'In library',
@@ -7,23 +11,60 @@ const statusLabel = {
   new: 'New',
 };
 
-function Thumb({ row }) {
+function scanRowThumbSrc(row) {
   const catalogPhoto =
     row.catalogMatch && row.catalogMatch.photoURL
       ? row.catalogMatch.photoURL
       : row.libraryMatch && row.libraryMatch.photoURL
         ? row.libraryMatch.photoURL
         : '';
-  const src =
-    row.hit && row.hit.iconDataUrl
-      ? row.hit.iconDataUrl
-      : catalogPhoto
-        ? preferHttpsUrl(catalogPhoto)
-        : '';
-  if (!src) {
-    return <span className={styles.thumbFallback} aria-hidden="true" />;
-  }
-  return <img className={styles.thumb} src={src} alt="" />;
+  if (row.hit && row.hit.iconDataUrl) return row.hit.iconDataUrl;
+  if (catalogPhoto) return preferHttpsUrl(catalogPhoto);
+  return '';
+}
+
+function scanPickItems({
+  rows,
+  selectedSet,
+  onIgnore,
+  onUnignore,
+}) {
+  return rows.map((row) => {
+    const name = (row.hit && row.hit.name) || 'Untitled';
+    const company = (row.hit && row.hit.company) || '';
+    const muted = row.status === 'inLibrary' || row.ignored;
+    const disabled = muted;
+    const badgeKind = row.ignored ? 'ignored' : row.status;
+    const badge = row.ignored ? 'Ignored' : statusLabel[row.status] || row.status;
+    const extra = row.ignored
+      ? onUnignore
+        ? { label: 'Unignore', onClick: () => onUnignore(row) }
+        : null
+      : row.status !== 'inLibrary' && onIgnore
+        ? { label: 'Ignore', onClick: () => onIgnore(row) }
+        : null;
+    return {
+      id: row.id,
+      tool: scanRowAsTool(row),
+      name,
+      sub:
+        company +
+        (company && row.formatLabel ? ' · ' : '') +
+        (row.formatLabel || ''),
+      thumbSrc: scanRowThumbSrc(row),
+      selected: selectedSet.has(row.id),
+      disabled,
+      muted,
+      overlayLabel: row.ignored
+        ? 'Ignored'
+        : row.status === 'inLibrary'
+          ? 'In library'
+          : 'Add',
+      badge,
+      badgeKind,
+      extra,
+    };
+  });
 }
 
 const ScanResultsList = ({
@@ -43,9 +84,18 @@ const ScanResultsList = ({
   onClearSelected,
   wavesDetected,
   onBrowseCatalog,
+  layout = 'list',
+  onLayoutChange,
 }) => {
   const selectedSet = new Set(selectedIds || []);
   const selectedCount = selectedIds ? selectedIds.length : 0;
+  const pickerLayout = normalizePickerLayout(layout);
+  const pickItems = scanPickItems({
+    rows,
+    selectedSet,
+    onIgnore,
+    onUnignore,
+  });
 
   return (
     <div className={styles.wrap}>
@@ -97,6 +147,7 @@ const ScanResultsList = ({
           />
           Hide ignored
         </label>
+        <PickerLayoutToggle value={pickerLayout} onChange={onLayoutChange} />
       </div>
       <div className={styles.actions}>
         <button type="button" onClick={onSelectVisibleNew}>
@@ -116,71 +167,12 @@ const ScanResultsList = ({
             : 'No plugins found in the scanned folders.'}
         </p>
       )}
-      <ul className={styles.list}>
-        {rows.map((row) => {
-          const name = (row.hit && row.hit.name) || 'Untitled';
-          const company = (row.hit && row.hit.company) || '';
-          const checked = selectedSet.has(row.id);
-          return (
-            <li
-              key={row.id}
-              className={
-                styles.row +
-                (row.status === 'inLibrary' || row.ignored
-                  ? ' ' + styles.rowMuted
-                  : '')
-              }
-            >
-              <label className={styles.rowMain}>
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  disabled={row.status === 'inLibrary' || row.ignored}
-                  onChange={() => onToggleSelected(row.id)}
-                  aria-label={'Select ' + name}
-                />
-                <Thumb row={row} />
-                <span className={styles.meta}>
-                  <span className={styles.name}>{name}</span>
-                  <span className={styles.sub}>
-                    {company}
-                    {company && row.formatLabel ? ' · ' : ''}
-                    {row.formatLabel}
-                  </span>
-                </span>
-                <span
-                  className={
-                    styles.badge +
-                    ' ' +
-                    styles['badge-' + (row.ignored ? 'ignored' : row.status)]
-                  }
-                >
-                  {row.ignored ? 'Ignored' : statusLabel[row.status] || row.status}
-                </span>
-              </label>
-              {row.ignored ? (
-                <button
-                  type="button"
-                  className={styles.ignoreBtn}
-                  onClick={() => onUnignore && onUnignore(row)}
-                >
-                  Unignore
-                </button>
-              ) : (
-                row.status !== 'inLibrary' && (
-                  <button
-                    type="button"
-                    className={styles.ignoreBtn}
-                    onClick={() => onIgnore && onIgnore(row)}
-                  >
-                    Ignore
-                  </button>
-                )
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      {rows.length > 0 && pickerLayout === 'list' && (
+        <PickerDenseList items={pickItems} onToggle={onToggleSelected} />
+      )}
+      {rows.length > 0 && pickerLayout === 'cards' && (
+        <PickerCardGrid items={pickItems} onToggle={onToggleSelected} />
+      )}
     </div>
   );
 };

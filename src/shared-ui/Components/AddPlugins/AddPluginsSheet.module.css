@@ -157,6 +157,7 @@
   flex-direction: column;
   gap: 0.85rem;
   min-height: 0;
+  flex: 1;
 }
 
 .scanHeader {

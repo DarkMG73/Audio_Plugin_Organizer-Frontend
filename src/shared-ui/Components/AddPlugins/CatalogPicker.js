@@ -1,8 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { useVirtualizer } from '@tanstack/react-virtual';
 import styles from './CatalogPicker.module.css';
-import ToolRow from '../ToolsRows/ToolRow/ToolRow';
 import BarLoader from '../../UI/Loaders/BarLoader/BarLoader';
 import {
   getData,
@@ -10,14 +8,13 @@ import {
   saveManyPlugins,
 } from '../../storage/audioToolsDB';
 import { findLibraryMatch } from '../../Hooks/pluginIdentity';
+import { preferHttpsUrl } from '../../Hooks/utility';
 import GatherToolData from '../../Hooks/GatherToolData';
 import useRunGatherToolData from '../../Hooks/useRunGatherToolData';
-import {
-  getPluginListColumnCount,
-  getPluginRowEstimate,
-  getToolsForVirtualRow,
-  getVirtualRowCount,
-} from '../ToolsRows/VirtualizedToolList/pluginListVirtualization';
+import { normalizePickerLayout } from './pickerLayout';
+import PickerLayoutToggle from './PickerLayoutToggle';
+import PickerCardGrid from './PickerCardGrid';
+import PickerDenseList from './PickerDenseList';
 
 export function catalogToolId(tool) {
   if (!tool) return '';
@@ -36,7 +33,7 @@ function catalogToolForSave(tool) {
   return copy;
 }
 
-const CatalogPicker = () => {
+const CatalogPicker = ({ layout = 'list', onLayoutChange }) => {
   const user = useSelector((state) => state.auth.user);
   const allTools = useSelector((state) => state.toolsData.allTools);
   const runGatherToolData = useRunGatherToolData();
@@ -47,8 +44,7 @@ const CatalogPicker = () => {
   const [selectedIds, setSelectedIds] = useState([]);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
-  const scrollerRef = useRef(null);
-  const [scrollerWidth, setScrollerWidth] = useState(720);
+  const pickerLayout = normalizePickerLayout(layout);
 
   useEffect(() => {
     let cancelled = false;
@@ -75,20 +71,6 @@ const CatalogPicker = () => {
     };
   }, []);
 
-  useEffect(() => {
-    const element = scrollerRef.current;
-    if (!element) return undefined;
-    const update = () => {
-      const width = Math.round(element.clientWidth || 720);
-      setScrollerWidth((prev) => (prev === width ? prev : width));
-    };
-    update();
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(update);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [status]);
-
   const visibleTools = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return tools.filter((tool) => {
@@ -104,10 +86,6 @@ const CatalogPicker = () => {
     });
   }, [allTools, hideOwned, query, tools]);
 
-  const sortedTools = useMemo(
-    () => visibleTools.map((tool) => [catalogToolId(tool), tool.name]),
-    [visibleTools],
-  );
   const toolsById = useMemo(() => {
     const map = {};
     visibleTools.forEach((tool) => {
@@ -116,19 +94,9 @@ const CatalogPicker = () => {
     return map;
   }, [visibleTools]);
 
-  const columns = getPluginListColumnCount(scrollerWidth, 'essentials');
-  const rowCount = getVirtualRowCount(sortedTools.length, columns);
-  const rowHeight = getPluginRowEstimate('essentials', false);
-
-  const virtualizer = useVirtualizer({
-    count: rowCount,
-    getScrollElement: () => scrollerRef.current,
-    estimateSize: () => rowHeight,
-    overscan: 4,
-  });
-
-  const toggle = (id, owned) => {
-    if (owned) return;
+  const toggle = (id) => {
+    const tool = toolsById[id] || tools.find((item) => catalogToolId(item) === id);
+    if (tool && findLibraryMatch(tool, allTools)) return;
     setSelectedIds((current) =>
       current.includes(id)
         ? current.filter((item) => item !== id)
@@ -169,6 +137,25 @@ const CatalogPicker = () => {
       .finally(() => setSaving(false));
   };
 
+  const pickItems = visibleTools.map((tool) => {
+    const id = catalogToolId(tool);
+    const owned = Boolean(findLibraryMatch(tool, allTools));
+    const photo = tool.photoURL ? preferHttpsUrl(tool.photoURL) : '';
+    return {
+      id,
+      tool,
+      name: tool.name || 'Untitled',
+      sub: tool.company || '',
+      thumbSrc: photo,
+      selected: selectedIds.includes(id),
+      disabled: owned,
+      muted: owned,
+      overlayLabel: owned ? 'In library' : 'Add',
+      badge: owned ? 'In library' : '',
+      badgeKind: owned ? 'inLibrary' : '',
+    };
+  });
+
   return (
     <div className={styles.wrap}>
       <div className={styles.toolbar}>
@@ -188,6 +175,7 @@ const CatalogPicker = () => {
           />
           Hide plugins I already have
         </label>
+        <PickerLayoutToggle value={pickerLayout} onChange={onLayoutChange} />
       </div>
       <div className={styles.actions}>
         <button type="button" onClick={selectVisible}>
@@ -228,71 +216,16 @@ const CatalogPicker = () => {
       {status === 'ready' && visibleTools.length === 0 && (
         <p className={styles.empty}>No plugins match this search.</p>
       )}
-      {status === 'ready' && visibleTools.length > 0 && (
-        <div
-          ref={scrollerRef}
-          className={styles.scroller}
-          data-testid="catalog-scroller"
-        >
-          <div
-            className={styles.virtual}
-            style={{ height: virtualizer.getTotalSize() }}
-          >
-            {virtualizer.getVirtualItems().map((virtualRow) => {
-              const rowTools = getToolsForVirtualRow(
-                sortedTools,
-                virtualRow.index,
-                columns,
-              );
-              return (
-                <div
-                  key={virtualRow.key}
-                  className={styles.virtualRow}
-                  style={{
-                    transform: 'translateY(' + virtualRow.start + 'px)',
-                    gridTemplateColumns: 'repeat(' + columns + ', minmax(0, 1fr))',
-                  }}
-                >
-                  {rowTools.map(([id]) => {
-                    const tool = toolsById[id];
-                    if (!tool) return null;
-                    const owned = Boolean(findLibraryMatch(tool, allTools));
-                    const selected = selectedIds.includes(id);
-                    return (
-                      <div
-                        key={id}
-                        className={
-                          styles.card +
-                          (selected ? ' ' + styles.cardOn : '') +
-                          (owned ? ' ' + styles.cardOwned : '')
-                        }
-                      >
-                        <label className={styles.pick}>
-                          <input
-                            type="checkbox"
-                            checked={selected}
-                            disabled={owned}
-                            onChange={() => toggle(id, owned)}
-                            aria-label={'Select ' + (tool.name || 'plugin')}
-                          />
-                          {owned ? 'In library' : 'Add'}
-                        </label>
-                        <ToolRow
-                          tool={tool}
-                          keyOne={id}
-                          displayFormat="essentials"
-                          openAll={false}
-                          readOnly
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      {status === 'ready' &&
+        visibleTools.length > 0 &&
+        pickerLayout === 'list' && (
+          <PickerDenseList items={pickItems} onToggle={toggle} />
+        )}
+      {status === 'ready' &&
+        visibleTools.length > 0 &&
+        pickerLayout === 'cards' && (
+          <PickerCardGrid items={pickItems} onToggle={toggle} />
+        )}
     </div>
   );
 };

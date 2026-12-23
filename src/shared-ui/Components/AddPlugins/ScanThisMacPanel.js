@@ -3,7 +3,7 @@ import usePluginScan from '../../Hooks/usePluginScan';
 import ScanResultsList from './ScanResultsList';
 import styles from './AddPluginsSheet.module.css';
 
-const ScanThisMacPanel = ({ enabled, onBrowseCatalog }) => {
+const ScanThisMacPanel = ({ enabled, onBrowseCatalog, layout, onLayoutChange }) => {
   const scan = usePluginScan({ enabled, autoScan: true });
 
   return (
@@ -102,6 +102,8 @@ const ScanThisMacPanel = ({ enabled, onBrowseCatalog }) => {
           onClearSelected={scan.clearSelected}
           wavesDetected={scan.wavesDetected}
           onBrowseCatalog={onBrowseCatalog}
+          layout={layout}
+          onLayoutChange={onLayoutChange}
         />
       )}
     </div>

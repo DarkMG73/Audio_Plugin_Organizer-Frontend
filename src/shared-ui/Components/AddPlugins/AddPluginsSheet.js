@@ -9,6 +9,7 @@ import AddAToolForm from '../AddATool/AddAToolForm';
 import ScanThisMacPanel from './ScanThisMacPanel';
 import ManualPluginForm from './ManualPluginForm';
 import CatalogPicker from './CatalogPicker';
+import { usePickerLayout } from './pickerLayout';
 
 const CSVReader = lazy(() => import('../AddATool/CSVReader/CSVReader'));
 
@@ -31,6 +32,7 @@ const AddPluginsSheet = ({ isDesktopApp, desktopVersionDownloadLink }) => {
   const addSheetOpen = useSelector((state) => state.toolsData.addSheetOpen);
   const addSheetTab = useSelector((state) => state.toolsData.addSheetTab);
   const [fileUploadArray, setFileUploadArray] = useState(false);
+  const [pickerLayout, setPickerLayout] = usePickerLayout();
   const activeTab = addSheetTab || defaultAddSheetTab(isDesktopApp);
   const downloadUrl =
     desktopVersionDownloadLink || DESKTOP_DOWNLOAD_FALLBACK;
@@ -145,6 +147,8 @@ const AddPluginsSheet = ({ isDesktopApp, desktopVersionDownloadLink }) => {
                 onBrowseCatalog={() =>
                   dispatch(audioToolDataActions.setAddSheetTab('catalog'))
                 }
+                layout={pickerLayout}
+                onLayoutChange={setPickerLayout}
               />
             </section>
           )}
@@ -157,7 +161,10 @@ const AddPluginsSheet = ({ isDesktopApp, desktopVersionDownloadLink }) => {
               className={styles.section}
               hidden={activeTab !== 'catalog'}
             >
-              <CatalogPicker />
+              <CatalogPicker
+                layout={pickerLayout}
+                onLayoutChange={setPickerLayout}
+              />
             </section>
           )}
 

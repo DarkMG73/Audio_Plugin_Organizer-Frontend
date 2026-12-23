@@ -25,7 +25,7 @@ jest.mock('../ToolsRows/ToolRow/ToolRow', () => {
   };
 });
 
-function renderPicker(library = {}) {
+function renderPicker(library = {}, pickerProps = {}) {
   const store = configureStore({
     reducer: {
       toolsData: audioToolDataReducer,
@@ -48,7 +48,7 @@ function renderPicker(library = {}) {
   });
   return render(
     <Provider store={store}>
-      <CatalogPicker />
+      <CatalogPicker {...pickerProps} />
     </Provider>,
   );
 }
@@ -92,7 +92,7 @@ describe('CatalogPicker', () => {
     renderPicker();
     expect(screen.getByTestId('catalog-loading')).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getAllByTestId('catalog-tool-row').length).toBeGreaterThan(0);
+      expect(screen.getByTestId('picker-list')).toBeInTheDocument();
     });
     expect(screen.getByText('Pro-Q 3')).toBeInTheDocument();
     expect(screen.getByLabelText('Hide plugins I already have')).toBeChecked();
@@ -112,5 +112,26 @@ describe('CatalogPicker', () => {
     });
     expect(saveManyPlugins.mock.calls[0][0].theData[0].name).toBe('Pro-Q 3');
     expect(saveManyPlugins.mock.calls[0][0].theData[0]._id).toBeUndefined();
+  });
+
+  test('layout toggle asks to switch to the cards look', async () => {
+    const onLayoutChange = jest.fn();
+    renderPicker({}, { onLayoutChange });
+    await waitFor(() => {
+      expect(screen.getByText('Pro-Q 3')).toBeInTheDocument();
+    });
+    expect(screen.getByTestId('picker-list')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: /Cards/i }));
+    expect(onLayoutChange).toHaveBeenCalledWith('cards');
+  });
+
+  test('renders plugin-list cards when layout is cards', async () => {
+    renderPicker({}, { layout: 'cards' });
+    await waitFor(() => {
+      expect(screen.getByTestId('picker-cards')).toBeInTheDocument();
+    });
+    expect(screen.getAllByTestId('catalog-tool-row').length).toBeGreaterThan(0);
+    expect(screen.getByText('Pro-Q 3')).toBeInTheDocument();
+    expect(screen.getByText('ValhallaRoom')).toBeInTheDocument();
   });
 });

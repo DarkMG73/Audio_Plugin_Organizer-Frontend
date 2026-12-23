@@ -27,8 +27,13 @@ const CHIP_CLASS = {
   precision: layoutStyles.chipPrecision,
 };
 
+function isInlineImage(raw) {
+  return typeof raw === 'string' && raw.slice(0, 11) === 'data:image/';
+}
+
 function resolvePhotoSrc(tool, functions, findSelectedImage, defaultImageIsAvailable, defaultImages) {
   const raw = tool && tool.photoURL;
+  if (isInlineImage(raw)) return raw;
   if (isValidHttpUrl(raw)) return preferHttpsUrl(raw);
   if (raw) return findSelectedImage(raw) || placeholderImage;
   return defaultImageIsAvailable(functions, defaultImages) || placeholderImage;
