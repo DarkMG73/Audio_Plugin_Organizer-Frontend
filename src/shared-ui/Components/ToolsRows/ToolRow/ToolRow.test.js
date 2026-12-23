@@ -8,7 +8,7 @@ import authReducer from '../../../store/authSlice';
 jest.mock('../../../Hooks/useSaveAudioFormData', () => () => jest.fn());
 jest.mock('../../../Hooks/useRunGatherToolData', () => () => jest.fn());
 
-function renderRow(tool) {
+function renderRow(tool, extraProps = {}) {
   const store = configureStore({
     reducer: {
       toolsData: audioToolDataReducer,
@@ -37,6 +37,7 @@ function renderRow(tool) {
         keyOne="t1"
         displayFormat="essentials"
         readOnly
+        {...extraProps}
       />
     </Provider>,
   );
@@ -47,5 +48,14 @@ describe('ToolRow', () => {
     renderRow({ name: 'Mystery EQ', company: 'Acme' });
     expect(screen.getByText('Mystery EQ')).toBeInTheDocument();
     expect(screen.getByRole('img')).toHaveAttribute('src', 'default.jpg');
+    expect(screen.queryByText('Acme')).not.toBeInTheDocument();
+  });
+
+  test('shows company above the photo on picker cards', () => {
+    renderRow(
+      { name: 'Mystery EQ', company: 'Acme' },
+      { showCompanyAbovePhoto: true },
+    );
+    expect(screen.getByText('Acme')).toBeInTheDocument();
   });
 });

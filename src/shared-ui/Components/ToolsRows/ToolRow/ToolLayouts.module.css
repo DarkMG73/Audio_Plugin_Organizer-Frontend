@@ -50,6 +50,20 @@
   opacity: 0.72;
 }
 
+.companyAbovePhoto {
+  margin: 0 0 0.1rem;
+  padding: 0 0.2rem;
+  text-align: center;
+  font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.72;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 0 0 auto;
+}
+
 .photo {
   appearance: none;
   display: flex;

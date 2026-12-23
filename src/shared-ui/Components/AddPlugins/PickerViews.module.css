@@ -26,6 +26,9 @@
 
 .card {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   min-width: 0;
   overflow: visible;
 }
@@ -40,19 +43,27 @@
   opacity: 0.72;
 }
 
+.cardTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin: 0 0 0.3rem;
+  min-width: 0;
+  flex: 0 0 auto;
+}
+
 .pick {
-  position: absolute;
-  z-index: 2;
-  top: 0.45rem;
-  left: 0.45rem;
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
+  min-width: 0;
   padding: 0.2rem 0.45rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--iq-color-foreground) 82%, transparent);
+  /* background: color-mix(in srgb, var(--iq-color-foreground) 82%, transparent); */
   color: var(--iq-color-background);
   font: 600 var(--apo-text-sm) / 1 var(--apo-font-ui);
+  text-transform: uppercase;
 }
 
 .cardBadge {
@@ -61,18 +72,20 @@
 }
 
 .cardExtra {
-  position: absolute;
-  z-index: 2;
-  top: 0.45rem;
-  right: 0.45rem;
   appearance: none;
   cursor: pointer;
+  flex: 0 0 auto;
+  margin-left: auto;
   border: none;
   border-radius: 999px;
-  padding: 0.2rem 0.5rem;
+  padding: 0.2rem 1rem;
   background: color-mix(in srgb, var(--iq-color-foreground) 72%, transparent);
   color: var(--iq-color-background);
   font: 600 var(--apo-text-sm) / 1 var(--apo-font-ui);
+  /* background: inherit;
+  box-shadow: none; */
+  text-align: center;
+  text-transform: uppercase;
 }
 
 .list {

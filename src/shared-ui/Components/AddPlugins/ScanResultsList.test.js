@@ -5,7 +5,11 @@ jest.mock('../ToolsRows/ToolRow/ToolRow', () => {
   return function ToolRowMock(props) {
     return (
       <div data-testid="catalog-tool-row">
-        {props.tool && props.tool.name}
+        {props.cardTopRow}
+        {props.showCompanyAbovePhoto && props.tool && props.tool.company ? (
+          <span>{props.tool.company}</span>
+        ) : null}
+        <span>{props.tool && props.tool.name}</span>
       </div>
     );
   };
@@ -244,11 +248,16 @@ describe('ScanResultsList', () => {
         onToggleSelected={() => {}}
         onSelectVisibleNew={() => {}}
         onClearSelected={() => {}}
+        onIgnore={() => {}}
         layout="cards"
       />,
     );
     expect(screen.getByTestId('picker-cards')).toBeInTheDocument();
     expect(screen.getAllByTestId('catalog-tool-row').length).toBeGreaterThan(0);
     expect(screen.getByText('Mystery EQ')).toBeInTheDocument();
+    expect(screen.getByText('Acme')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Ignore' }).length).toBeGreaterThan(
+      0,
+    );
   });
 });

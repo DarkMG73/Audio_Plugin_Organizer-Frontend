@@ -193,6 +193,8 @@ function ToolRow(props) {
 
   const { tool, keyOne: key, isEditing, onEditTool, onViewTool } = props;
   const readOnly = Boolean(props.readOnly);
+  const showCompanyAbovePhoto = Boolean(props.showCompanyAbovePhoto);
+  const cardTopRow = props.cardTopRow || null;
   const layout = normalizeDisplayFormat(props.displayFormat);
   const [isFavorite, setIsFavorite] = useState(isFavoriteValue(tool && tool.favorite));
 
@@ -414,11 +416,17 @@ function ToolRow(props) {
           attributes={{ 'data-group': 'tools-wrap' }}
         >
           <div className={isFull ? layoutStyles.full : layoutStyles.essentials}>
+            {cardTopRow}
+            {showCompanyAbovePhoto && company ? (
+              <p className={layoutStyles.companyAbovePhoto}>{company}</p>
+            ) : null}
             {!readOnly &&
               favoriteButton(
                 `${layoutStyles.favorite}${favOn ? ` ${layoutStyles.favoriteOn}` : ''}`,
               )}
-            {ratingLabel && <div className={layoutStyles.rating}>{ratingLabel}</div>}
+            {ratingLabel && !cardTopRow && (
+              <div className={layoutStyles.rating}>{ratingLabel}</div>
+            )}
             <button
               type="button"
               className={layoutStyles.photo}
@@ -527,6 +535,8 @@ export default memo(ToolRow, (prevProps, nextProps) => {
     prevProps.onViewTool === nextProps.onViewTool &&
     prevProps.displayFormat === nextProps.displayFormat &&
     prevProps.readOnly === nextProps.readOnly &&
+    prevProps.showCompanyAbovePhoto === nextProps.showCompanyAbovePhoto &&
+    prevProps.cardTopRow === nextProps.cardTopRow &&
     prevProps.onCardToggle === nextProps.onCardToggle
   );
 });

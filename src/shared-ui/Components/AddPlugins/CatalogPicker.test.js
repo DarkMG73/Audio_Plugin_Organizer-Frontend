@@ -19,8 +19,14 @@ jest.mock('../ToolsRows/ToolRow/ToolRow', () => {
   return function ToolRowMock(props) {
     return (
       <div data-testid="catalog-tool-row">
-        {props.tool && props.tool.name}
-        {props.tool && props.tool.status ? ` status:${props.tool.status}` : ''}
+        {props.cardTopRow}
+        {props.showCompanyAbovePhoto && props.tool && props.tool.company ? (
+          <span>{props.tool.company}</span>
+        ) : null}
+        <span>{props.tool && props.tool.name}</span>
+        {props.tool && props.tool.status ? (
+          <span>{` status:${props.tool.status}`}</span>
+        ) : null}
       </div>
     );
   };

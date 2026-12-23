@@ -8,7 +8,7 @@ import {
   getVirtualRowCount,
 } from '../ToolsRows/VirtualizedToolList/pluginListVirtualization';
 
-const PICKER_CARD_ROW_ESTIMATE = 232;
+const PICKER_CARD_ROW_ESTIMATE = 268;
 
 const PickerCardGrid = ({ items, onToggle }) => {
   const scrollerRef = useRef(null);
@@ -90,34 +90,47 @@ const PickerCardGrid = ({ items, onToggle }) => {
                       (item.muted ? ' ' + styles.cardMuted : '')
                     }
                   >
-                    <label className={styles.pick}>
-                      <input
-                        type="checkbox"
-                        checked={item.selected}
-                        disabled={item.disabled}
-                        onChange={() => onToggle(id)}
-                        aria-label={'Select ' + (item.tool && item.tool.name ? item.tool.name : 'plugin')}
-                      />
-                      {item.overlayLabel}
-                      {item.badge && item.badge !== item.overlayLabel ? (
-                        <span className={styles.cardBadge}>· {item.badge}</span>
-                      ) : null}
-                    </label>
-                    {item.extra && (
-                      <button
-                        type="button"
-                        className={styles.cardExtra}
-                        onClick={item.extra.onClick}
-                      >
-                        {item.extra.label}
-                      </button>
-                    )}
                     <ToolRow
                       tool={item.tool}
                       keyOne={id}
                       displayFormat="essentials"
                       openAll={false}
                       readOnly
+                      showCompanyAbovePhoto
+                      cardTopRow={
+                        <div className={styles.cardTopRow}>
+                          <label className={styles.pick}>
+                            <input
+                              type="checkbox"
+                              checked={item.selected}
+                              disabled={item.disabled}
+                              onChange={() => onToggle(id)}
+                              aria-label={
+                                'Select ' +
+                                (item.tool && item.tool.name
+                                  ? item.tool.name
+                                  : 'plugin')
+                              }
+                            />
+                            {item.overlayLabel}
+                            {item.badge &&
+                            item.badge !== item.overlayLabel ? (
+                              <span className={styles.cardBadge}>
+                                · {item.badge}
+                              </span>
+                            ) : null}
+                          </label>
+                          {item.extra && (
+                            <button
+                              type="button"
+                              className={styles.cardExtra}
+                              onClick={item.extra.onClick}
+                            >
+                              {item.extra.label}
+                            </button>
+                          )}
+                        </div>
+                      }
                     />
                   </div>
                 );
