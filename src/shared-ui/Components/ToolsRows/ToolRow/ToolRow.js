@@ -143,9 +143,7 @@ function ToolRow(props) {
     message: null,
   });
   const user = useSelector((state) => state.auth.user);
-  const {
-    tool: { functions },
-  } = props;
+  const functions = (props.tool && props.tool.functions) || [];
   const defaultImageIsAvailable = useDefaultImageIsAvailable();
   const findSelectedImage = useFindSelectedImage();
   const saveAudioFormData = useSaveAudioFormData();

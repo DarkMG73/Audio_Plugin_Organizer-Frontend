@@ -4,6 +4,14 @@
   gap: 0.4rem;
   flex: 0 0 auto;
   font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
+  border-radius: var(--apo-radius-pill);
+  background: var(
+    --apo-surface-sunken,
+    color-mix(in srgb, var(--iq-color-foreground) 82%, #000)
+  );
+  box-shadow: var(--apo-boxshadow-sunken);
+  border: 1px solid color-mix(in srgb, var(--iq-color-accent) 18%, transparent);
+  padding: 0 1em;
 }
 
 .label {
@@ -21,12 +29,18 @@
   background-color: var(--iq-color-background);
   background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
     linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position: calc(100% - 0.85rem) 50%, calc(100% - 0.55rem) 50%;
-  background-size: 0.3rem 0.3rem, 0.3rem 0.3rem;
+  background-position:
+    calc(100% - 0.85rem) 50%,
+    calc(100% - 0.55rem) 50%;
+  background-size:
+    0.3rem 0.3rem,
+    0.3rem 0.3rem;
   background-repeat: no-repeat;
   color: var(--iq-color-foreground);
   font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
   cursor: pointer;
+  text-align: center;
+  letter-spacing: 0.25em;
 }
 
 .select:focus-visible {

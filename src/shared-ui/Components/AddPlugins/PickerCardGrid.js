@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import styles from './PickerViews.module.css';
 import ToolRow from '../ToolsRows/ToolRow/ToolRow';
 import {
   getPluginListColumnCount,
-  getPluginRowEstimate,
   getToolsForVirtualRow,
   getVirtualRowCount,
 } from '../ToolsRows/VirtualizedToolList/pluginListVirtualization';
+
+const PICKER_CARD_ROW_ESTIMATE = 232;
 
 const PickerCardGrid = ({ items, onToggle }) => {
   const scrollerRef = useRef(null);
@@ -34,15 +35,21 @@ const PickerCardGrid = ({ items, onToggle }) => {
 
   const columns = getPluginListColumnCount(scrollerWidth, 'essentials');
   const rowCount = getVirtualRowCount(sortedItems.length, columns);
-  const rowHeight = getPluginRowEstimate('essentials', false);
 
   const virtualizer = useVirtualizer({
     count: rowCount,
     getScrollElement: () => scrollerRef.current,
-    estimateSize: () => rowHeight,
+    estimateSize: () => PICKER_CARD_ROW_ESTIMATE,
     overscan: 4,
-    paddingStart: 6,
+    getItemKey: (index) => {
+      const first = sortedItems[index * columns];
+      return first ? columns + ':' + first[0] : index;
+    },
   });
+
+  useLayoutEffect(() => {
+    virtualizer.measure();
+  }, [columns, rowCount]);
 
   return (
     <div
@@ -63,6 +70,8 @@ const PickerCardGrid = ({ items, onToggle }) => {
           return (
             <div
               key={virtualRow.key}
+              data-index={virtualRow.index}
+              ref={virtualizer.measureElement}
               className={styles.virtualRow}
               style={{
                 transform: 'translateY(' + virtualRow.start + 'px)',
