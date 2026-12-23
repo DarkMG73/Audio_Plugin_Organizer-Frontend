@@ -189,6 +189,7 @@ function ToolRow(props) {
   }, [submitFavChange]);
 
   const { tool, keyOne: key, isEditing, onEditTool, onViewTool } = props;
+  const readOnly = Boolean(props.readOnly);
   const layout = normalizeDisplayFormat(props.displayFormat);
   const [isFavorite, setIsFavorite] = useState(isFavoriteValue(tool && tool.favorite));
 
@@ -308,9 +309,10 @@ function ToolRow(props) {
     body = (
       <div className={`${layoutStyles.listRow} ${rowMark}`.trim()}>
         <StatusPill status={showStatusMark ? status : ''} />
-        {favoriteButton(
-          `${layoutStyles.listFav}${favOn ? ` ${layoutStyles.listFavOn}` : ''}`,
-        )}
+        {!readOnly &&
+          favoriteButton(
+            `${layoutStyles.listFav}${favOn ? ` ${layoutStyles.listFavOn}` : ''}`,
+          )}
         <button
           type="button"
           className={layoutStyles.listThumb}
@@ -337,7 +339,7 @@ function ToolRow(props) {
         ) : (
           <div className={layoutStyles.listRating} />
         )}
-        {listActions}
+        {!readOnly && listActions}
         {(functionItems.length > 0 ||
           colorItems.length > 0 ||
           precisionItems.length > 0) && (
@@ -361,9 +363,10 @@ function ToolRow(props) {
     body = (
       <div className={`${layoutStyles.compactRow} ${rowMark}`.trim()}>
         <StatusPill status={showStatusMark ? status : ''} />
-        {favoriteButton(
-          `${layoutStyles.listFav}${favOn ? ` ${layoutStyles.listFavOn}` : ''}`,
-        )}
+        {!readOnly &&
+          favoriteButton(
+            `${layoutStyles.listFav}${favOn ? ` ${layoutStyles.listFavOn}` : ''}`,
+          )}
         <div className={layoutStyles.compactIdentity}>
           <button
             type="button"
@@ -384,7 +387,7 @@ function ToolRow(props) {
         ) : (
           <div className={layoutStyles.listRating} />
         )}
-        {listActions}
+        {!readOnly && listActions}
       </div>
     );
   } else {
@@ -406,9 +409,10 @@ function ToolRow(props) {
           attributes={{ 'data-group': 'tools-wrap' }}
         >
           <div className={isFull ? layoutStyles.full : layoutStyles.essentials}>
-            {favoriteButton(
-              `${layoutStyles.favorite}${favOn ? ` ${layoutStyles.favoriteOn}` : ''}`,
-            )}
+            {!readOnly &&
+              favoriteButton(
+                `${layoutStyles.favorite}${favOn ? ` ${layoutStyles.favoriteOn}` : ''}`,
+              )}
             {ratingLabel && <div className={layoutStyles.rating}>{ratingLabel}</div>}
             <button
               type="button"
@@ -485,7 +489,7 @@ function ToolRow(props) {
                 </div>
               )}
             </div>
-            {cardActions}
+            {!readOnly && cardActions}
           </div>
         </CardSecondary>
       </div>
@@ -513,6 +517,7 @@ export default memo(ToolRow, (prevProps, nextProps) => {
     prevProps.onEditTool === nextProps.onEditTool &&
     prevProps.onViewTool === nextProps.onViewTool &&
     prevProps.displayFormat === nextProps.displayFormat &&
+    prevProps.readOnly === nextProps.readOnly &&
     prevProps.onCardToggle === nextProps.onCardToggle
   );
 });

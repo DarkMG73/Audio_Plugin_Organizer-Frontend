@@ -13,7 +13,7 @@ jest.mock('./ScanThisMacPanel', () => {
   };
 });
 
-jest.mock('../AudioPluginSelector/AudioPluginSelector', () => {
+jest.mock('./CatalogPicker', () => {
   return function CatalogMock() {
     return <div data-testid="catalog-embed">Catalog</div>;
   };

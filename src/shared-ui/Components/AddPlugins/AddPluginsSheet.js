@@ -8,10 +8,8 @@ import BarLoader from '../../UI/Loaders/BarLoader/BarLoader';
 import AddAToolForm from '../AddATool/AddAToolForm';
 import ScanThisMacPanel from './ScanThisMacPanel';
 import ManualPluginForm from './ManualPluginForm';
+import CatalogPicker from './CatalogPicker';
 
-const AudioPluginSelector = lazy(() =>
-  import('../AudioPluginSelector/AudioPluginSelector'),
-);
 const CSVReader = lazy(() => import('../AddATool/CSVReader/CSVReader'));
 
 export const ADD_SHEET_TABS = [
@@ -151,14 +149,15 @@ const AddPluginsSheet = ({ isDesktopApp, desktopVersionDownloadLink }) => {
             </section>
           )}
 
-          {activeTab === 'catalog' && (
-            <section className={styles.section}>
-              {!user && loginPrompt}
-              {user && (
-                <Suspense fallback={<BarLoader />}>
-                  <AudioPluginSelector hideTitle />
-                </Suspense>
-              )}
+          {activeTab === 'catalog' && !user && (
+            <section className={styles.section}>{loginPrompt}</section>
+          )}
+          {user && (
+            <section
+              className={styles.section}
+              hidden={activeTab !== 'catalog'}
+            >
+              <CatalogPicker />
             </section>
           )}
 
