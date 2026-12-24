@@ -34,7 +34,7 @@ function scanPickItems({
 }) {
   return rows.map((row) => {
     const name = (row.hit && row.hit.name) || 'Untitled';
-    const company = (row.hit && row.hit.company) || '';
+    const tool = scanRowAsTool(row);
     const muted = row.status === 'inLibrary' || row.ignored;
     const disabled = muted;
     const badgeKind = row.ignored ? 'ignored' : row.status;
@@ -48,12 +48,10 @@ function scanPickItems({
         : null;
     return {
       id: row.id,
-      tool: scanRowAsTool(row),
+      tool,
       name,
-      sub:
-        company +
-        (company && row.formatLabel ? ' · ' : '') +
-        (row.formatLabel || ''),
+      company: tool.company || '',
+      sub: row.formatLabel || '',
       thumbSrc: scanRowThumbSrc(row),
       selected: selectedSet.has(row.id),
       disabled,

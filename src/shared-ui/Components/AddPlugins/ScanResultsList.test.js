@@ -77,6 +77,8 @@ describe('ScanResultsList', () => {
     );
     expect(screen.getByText('Mystery EQ')).toBeInTheDocument();
     expect(screen.getByText('ValhallaRoom')).toBeInTheDocument();
+    expect(screen.getByText('Acme · VST3')).toBeInTheDocument();
+    expect(screen.getByText('Valhalla · VST3')).toBeInTheDocument();
     expect(screen.queryByText('Pro-Q 3')).not.toBeInTheDocument();
     expect(screen.getByTestId('scan-summary')).toHaveTextContent('2 new');
   });

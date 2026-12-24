@@ -25,7 +25,13 @@ const PickerDenseList = ({ items, onToggle }) => (
           <Thumb src={item.thumbSrc} />
           <span className={styles.meta}>
             <span className={styles.name}>{item.name}</span>
-            <span className={styles.sub}>{item.sub}</span>
+            {(item.company || item.sub) ? (
+              <span className={styles.company}>
+                {item.company}
+                {item.company && item.sub ? ' · ' : ''}
+                {item.sub}
+              </span>
+            ) : null}
           </span>
           {item.badge ? (
             <span

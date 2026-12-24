@@ -143,6 +143,8 @@ describe('CatalogPicker', () => {
     expect(screen.queryByTestId('picker-cards')).not.toBeInTheDocument();
     expect(screen.getByText('Pro-Q 3')).toBeInTheDocument();
     expect(screen.getByText('ValhallaRoom')).toBeInTheDocument();
+    expect(screen.getByText('FabFilter')).toBeInTheDocument();
+    expect(screen.getByText('Valhalla')).toBeInTheDocument();
   });
 
   test('sorts catalog plugins by company', async () => {
