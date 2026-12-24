@@ -103,6 +103,8 @@ describe('CatalogPicker', () => {
       expect(screen.getByTestId('picker-cards')).toBeInTheDocument();
     });
     expect(screen.getByText('Pro-Q 3')).toBeInTheDocument();
+    expect(screen.getByText('Check plugins to add to My library')).toBeInTheDocument();
+    expect(screen.getByTestId('add-to-library-bar')).toBeInTheDocument();
     expect(screen.getByLabelText('Hide plugins I already have')).toBeChecked();
     expect(screen.queryByText(/status:Demo/)).not.toBeInTheDocument();
     expect(screen.queryByText(/status:Wanted/)).not.toBeInTheDocument();
@@ -114,9 +116,11 @@ describe('CatalogPicker', () => {
       expect(screen.getByText('Pro-Q 3')).toBeInTheDocument();
     });
     await act(async () => {
-      fireEvent.click(screen.getByLabelText('Select Pro-Q 3'));
+      fireEvent.click(screen.getByLabelText('Add Pro-Q 3 to My library'));
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Add selected' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Add 1 plugin to My library' }),
+    );
     await waitFor(() => {
       expect(saveManyPlugins).toHaveBeenCalled();
     });
@@ -156,19 +160,24 @@ describe('CatalogPicker', () => {
       screen
         .getAllByRole('checkbox')
         .map((el) => el.getAttribute('aria-label'))
-        .filter((label) => label && label.startsWith('Select '));
+        .filter(
+          (label) =>
+            label &&
+            label.startsWith('Add ') &&
+            label.endsWith(' to My library'),
+        );
     expect(names()).toEqual([
-      'Select Ozone',
-      'Select Pro-Q 3',
-      'Select ValhallaRoom',
+      'Add Ozone to My library',
+      'Add Pro-Q 3 to My library',
+      'Add ValhallaRoom to My library',
     ]);
     fireEvent.change(screen.getByLabelText('Sort plugins'), {
       target: { value: 'company-asc' },
     });
     expect(names()).toEqual([
-      'Select Pro-Q 3',
-      'Select Ozone',
-      'Select ValhallaRoom',
+      'Add Pro-Q 3 to My library',
+      'Add Ozone to My library',
+      'Add ValhallaRoom to My library',
     ]);
   });
 
@@ -178,9 +187,11 @@ describe('CatalogPicker', () => {
       expect(screen.getByText('Pro-Q 3')).toBeInTheDocument();
     });
     await act(async () => {
-      fireEvent.click(screen.getByLabelText('Select Pro-Q 3'));
+      fireEvent.click(screen.getByLabelText('Add Pro-Q 3 to My library'));
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Add selected' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Add 1 plugin to My library' }),
+    );
     await waitFor(() => {
       expect(saveManyPlugins).toHaveBeenCalled();
     });

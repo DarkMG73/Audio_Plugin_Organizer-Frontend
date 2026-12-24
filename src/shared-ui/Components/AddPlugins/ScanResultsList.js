@@ -6,13 +6,17 @@ import PickerLayoutToggle from './PickerLayoutToggle';
 import PickerCardGrid from './PickerCardGrid';
 import PickerDenseList from './PickerDenseList';
 import PluginSortSelect from './PluginSortSelect';
+import AddToLibraryBar from './AddToLibraryBar';
 import { DEFAULT_PLUGIN_SORT, sortPlugins } from './pluginSort';
 
-const statusLabel = {
-  inLibrary: 'In library',
-  inCatalog: 'In catalog',
-  new: 'New',
-};
+function scanBadge(row) {
+  if (row.ignored) return { badge: 'Ignored', badgeKind: 'ignored' };
+  if (row.status === 'inLibrary') {
+    return { badge: 'In library', badgeKind: 'inLibrary' };
+  }
+  if (row.status === 'new') return { badge: 'New', badgeKind: 'new' };
+  return { badge: '', badgeKind: '' };
+}
 
 function scanRowThumbSrc(row) {
   const catalogPhoto =
@@ -37,8 +41,7 @@ function scanPickItems({
     const tool = scanRowAsTool(row);
     const muted = row.status === 'inLibrary' || row.ignored;
     const disabled = muted;
-    const badgeKind = row.ignored ? 'ignored' : row.status;
-    const badge = row.ignored ? 'Ignored' : statusLabel[row.status] || row.status;
+    const { badge, badgeKind } = scanBadge(row);
     const extra = row.ignored
       ? onUnignore
         ? { label: 'Unignore', onClick: () => onUnignore(row) }
@@ -83,6 +86,9 @@ const ScanResultsList = ({
   onToggleSelected,
   onSelectVisibleNew,
   onClearSelected,
+  onAddSelected,
+  saving = false,
+  message = '',
   wavesDetected,
   onBrowseCatalog,
   layout = 'list',
@@ -183,10 +189,21 @@ const ScanResultsList = ({
           {pickerLayout === 'list' ? (
             <PickerDenseList items={pickItems} onToggle={onToggleSelected} />
           ) : (
-            <PickerCardGrid items={pickItems} onToggle={onToggleSelected} />
+            <>
+              <p className={styles.checkHeading}>
+                Check plugins to add to My library
+              </p>
+              <PickerCardGrid items={pickItems} onToggle={onToggleSelected} />
+            </>
           )}
         </div>
       )}
+      <AddToLibraryBar
+        selectedCount={selectedCount}
+        saving={saving}
+        onAdd={onAddSelected}
+        message={message}
+      />
     </div>
   );
 };

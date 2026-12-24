@@ -6,6 +6,7 @@ import {
   THIS_MAC_LAYOUT_STORAGE_KEY,
   normalizePickerLayout,
   readPickerLayout,
+  pluginForLibrarySave,
   scanRowAsTool,
   usePickerLayout,
   writePickerLayout,
@@ -90,5 +91,23 @@ describe('pickerLayout', () => {
     expect(tool.functions).toEqual(['EQ']);
     expect(tool.photoURL).toBe('data:image/png;base64,xx');
     expect(tool.status).toBe('');
+  });
+
+  test('pluginForLibrarySave drops catalog ids and library status', () => {
+    const saved = pluginForLibrarySave({
+      _id: 'm1',
+      name: 'Pro-Q 3',
+      status: 'Demo',
+      dbID: 'db',
+      userId: 'u',
+      library: 'mine',
+    });
+    expect(saved._id).toBeUndefined();
+    expect(saved.status).toBeUndefined();
+    expect(saved.dbID).toBeUndefined();
+    expect(saved.userId).toBeUndefined();
+    expect(saved.library).toBeUndefined();
+    expect(saved.masterLibraryID).toBe('m1');
+    expect(saved.name).toBe('Pro-Q 3');
   });
 });

@@ -11,11 +11,12 @@ import { findLibraryMatch } from '../../Hooks/pluginIdentity';
 import { preferHttpsUrl } from '../../Hooks/utility';
 import GatherToolData from '../../Hooks/GatherToolData';
 import useRunGatherToolData from '../../Hooks/useRunGatherToolData';
-import { normalizePickerLayout } from './pickerLayout';
+import { normalizePickerLayout, pluginForLibrarySave } from './pickerLayout';
 import PickerLayoutToggle from './PickerLayoutToggle';
 import PickerCardGrid from './PickerCardGrid';
 import PickerDenseList from './PickerDenseList';
 import PluginSortSelect from './PluginSortSelect';
+import AddToLibraryBar from './AddToLibraryBar';
 import { DEFAULT_PLUGIN_SORT, sortPlugins } from './pluginSort';
 
 export function catalogToolId(tool) {
@@ -26,18 +27,6 @@ export function catalogToolId(tool) {
 function catalogToolForDisplay(tool) {
   const copy = { ...tool };
   delete copy.status;
-  return copy;
-}
-
-function catalogToolForSave(tool) {
-  const copy = catalogToolForDisplay(tool);
-  if (copy._id) {
-    copy.masterLibraryID = copy.masterLibraryID || String(copy._id);
-    delete copy._id;
-  }
-  delete copy.dbID;
-  delete copy.userId;
-  delete copy.library;
   return copy;
 }
 
@@ -122,7 +111,7 @@ const CatalogPicker = ({ layout = 'cards', onLayoutChange }) => {
       .map((id) => toolsById[id] || tools.find((tool) => catalogToolId(tool) === id))
       .filter(Boolean)
       .filter((tool) => !findLibraryMatch(tool, allTools))
-      .map(catalogToolForSave);
+      .map(pluginForLibrarySave);
     if (payload.length === 0) return;
     setSaving(true);
     setMessage('');
@@ -191,24 +180,11 @@ const CatalogPicker = ({ layout = 'cards', onLayoutChange }) => {
         <button type="button" onClick={() => setSelectedIds([])}>
           Clear
         </button>
-        <button
-          type="button"
-          className={styles.addBtn}
-          onClick={addSelected}
-          disabled={saving || selectedIds.length === 0}
-        >
-          {saving ? 'Adding…' : 'Add selected'}
-        </button>
         <span className={styles.count}>
           {visibleTools.length} shown
           {selectedIds.length > 0 ? ' · ' + selectedIds.length + ' selected' : ''}
         </span>
       </div>
-      {message && (
-        <p className={styles.message} role="status">
-          {message}
-        </p>
-      )}
       {status === 'loading' && (
         <div data-testid="catalog-loading">
           <p>Loading the catalog…</p>
@@ -228,9 +204,22 @@ const CatalogPicker = ({ layout = 'cards', onLayoutChange }) => {
           {pickerLayout === 'list' ? (
             <PickerDenseList items={pickItems} onToggle={toggle} />
           ) : (
-            <PickerCardGrid items={pickItems} onToggle={toggle} />
+            <>
+              <p className={styles.checkHeading}>
+                Check plugins to add to My library
+              </p>
+              <PickerCardGrid items={pickItems} onToggle={toggle} />
+            </>
           )}
         </div>
+      )}
+      {status === 'ready' && (
+        <AddToLibraryBar
+          selectedCount={selectedIds.length}
+          saving={saving}
+          onAdd={addSelected}
+          message={message}
+        />
       )}
     </div>
   );

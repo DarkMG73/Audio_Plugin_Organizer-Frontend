@@ -57,6 +57,34 @@ describe('ScanResultsList', () => {
     });
   });
 
+  test('omits In catalog and offers a clear add-to-library button', () => {
+    const onAdd = jest.fn();
+    render(
+      <ScanResultsList
+        rows={rows}
+        summary={{ newCount: 2, inLibraryCount: 1 }}
+        query=""
+        onQueryChange={() => {}}
+        hideInstalled={false}
+        onHideInstalledChange={() => {}}
+        hideIgnored
+        onHideIgnoredChange={() => {}}
+        selectedIds={['new-1']}
+        onToggleSelected={() => {}}
+        onSelectVisibleNew={() => {}}
+        onClearSelected={() => {}}
+        onAddSelected={onAdd}
+      />,
+    );
+    expect(screen.queryByText('In catalog')).not.toBeInTheDocument();
+    expect(screen.getByText('Check to add to My library')).toBeInTheDocument();
+    expect(screen.getByText('ValhallaRoom')).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Add 1 plugin to My library' }),
+    );
+    expect(onAdd).toHaveBeenCalled();
+  });
+
   test('hides in-library rows when hideInstalled is on', () => {
     const visible = rows.filter((row) => row.status !== 'inLibrary');
     render(
@@ -217,21 +245,26 @@ describe('ScanResultsList', () => {
       screen
         .getAllByRole('checkbox')
         .map((el) => el.getAttribute('aria-label'))
-        .filter((label) => label && label.startsWith('Select '));
+        .filter(
+          (label) =>
+            label &&
+            label.startsWith('Add ') &&
+            label.endsWith(' to My library'),
+        );
     expect(screen.getByLabelText('Sort plugins')).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'New first' })).toBeInTheDocument();
     expect(names()).toEqual([
-      'Select Mystery EQ',
-      'Select Pro-Q 3',
-      'Select ValhallaRoom',
+      'Add Mystery EQ to My library',
+      'Add Pro-Q 3 to My library',
+      'Add ValhallaRoom to My library',
     ]);
     fireEvent.change(screen.getByLabelText('Sort plugins'), {
       target: { value: 'new-first' },
     });
     expect(names()).toEqual([
-      'Select Mystery EQ',
-      'Select ValhallaRoom',
-      'Select Pro-Q 3',
+      'Add Mystery EQ to My library',
+      'Add ValhallaRoom to My library',
+      'Add Pro-Q 3 to My library',
     ]);
   });
 
@@ -255,6 +288,7 @@ describe('ScanResultsList', () => {
       />,
     );
     expect(screen.getByTestId('picker-cards')).toBeInTheDocument();
+    expect(screen.getByText('Check plugins to add to My library')).toBeInTheDocument();
     expect(screen.getAllByTestId('catalog-tool-row').length).toBeGreaterThan(0);
     expect(screen.getByText('Mystery EQ')).toBeInTheDocument();
     expect(screen.getByText('Acme')).toBeInTheDocument();

@@ -97,6 +97,19 @@
   gap: 0.35rem;
 }
 
+.listHeading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 0 0.55rem 0.2rem;
+  list-style: none;
+}
+
+.checkColumnHeading {
+  font: 600 var(--apo-text-sm) / 1.3 var(--apo-font-ui);
+  letter-spacing: 0.03em;
+  opacity: 0.82;
+}
+
 .row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

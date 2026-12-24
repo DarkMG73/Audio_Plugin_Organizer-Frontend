@@ -4,6 +4,7 @@ import {
   getData,
   getLocalPluginData,
   listPluginsFromResponse,
+  saveManyPlugins,
   UpdateManyAudioPlugins,
 } from '../storage/audioToolsDB';
 import { updateIgnoredPlugins, updateUserPluginPaths } from '../storage/userDB';
@@ -13,6 +14,12 @@ import {
   prepareScanHits,
   toolsMapFromList,
 } from './scanHits';
+import GatherToolData from './GatherToolData';
+import useRunGatherToolData from './useRunGatherToolData';
+import {
+  pluginForLibrarySave,
+  scanRowAsTool,
+} from '../Components/AddPlugins/pickerLayout';
 
 const electronInvoke = (channel, payload) => {
   if (window.electron && window.electron.ipcRenderer && window.electron.ipcRenderer.invoke) {
@@ -44,9 +51,23 @@ const nextLocationKey = (pathsObj) => {
   return key;
 };
 
+function summaryFromRows(next) {
+  const addable = next.filter(
+    (row) => row.status !== 'inLibrary' && !row.ignored,
+  );
+  return {
+    newCount: addable.length,
+    inLibraryCount: next.filter((row) => row.status === 'inLibrary').length,
+    inCatalogCount: addable.filter((row) => row.status === 'inCatalog').length,
+    unmatchedCount: addable.filter((row) => row.status === 'new').length,
+    ignoredCount: next.filter((row) => row.ignored).length,
+  };
+}
+
 export default function usePluginScan({ enabled = false, autoScan = false } = {}) {
   const user = useSelector((state) => state.auth.user);
   const allTools = useSelector((state) => state.toolsData.allTools);
+  const runGatherToolData = useRunGatherToolData();
   const [status, setStatus] = useState('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [rows, setRows] = useState([]);
@@ -62,6 +83,8 @@ export default function usePluginScan({ enabled = false, autoScan = false } = {}
   const [folders, setFolders] = useState(() => foldersFromUser(user));
   const [showOptions, setShowOptions] = useState(false);
   const [foldersDirty, setFoldersDirty] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState('');
   const autoRanRef = useRef(false);
   const scanGenRef = useRef(0);
 
@@ -161,14 +184,10 @@ export default function usePluginScan({ enabled = false, autoScan = false } = {}
           );
         }
 
-        const addableIds = classified.rows
-          .filter((row) => row.status !== 'inLibrary' && !row.ignored)
-          .map((row) => row.id);
-
         setRows(classified.rows);
         setSummary(classified.summary);
         setWavesDetected(prepared.wavesDetected);
-        setSelectedIds(addableIds);
+        setSelectedIds([]);
         setStatus('ready');
       } catch (err) {
         if (scanGenRef.current !== gen) return;
@@ -223,6 +242,54 @@ export default function usePluginScan({ enabled = false, autoScan = false } = {}
 
   const clearSelected = () => setSelectedIds([]);
 
+  const selectedIdsRef = useRef(selectedIds);
+  const rowsRef = useRef(rows);
+  selectedIdsRef.current = selectedIds;
+  rowsRef.current = rows;
+
+  const addSelected = useCallback(() => {
+    if (!user) return;
+    const ids = selectedIdsRef.current;
+    if (ids.length === 0) return;
+    const selectedSet = new Set(ids);
+    const chosen = rowsRef.current.filter(
+      (row) =>
+        selectedSet.has(row.id) &&
+        row.status !== 'inLibrary' &&
+        !row.ignored,
+    );
+    const payload = chosen.map((row) =>
+      pluginForLibrarySave(scanRowAsTool(row)),
+    );
+    if (payload.length === 0) return;
+    setSaving(true);
+    setMessage('');
+    Promise.resolve(saveManyPlugins({ user, theData: payload }))
+      .then((res) => {
+        if (res && res.status && res.status < 300) {
+          const added = new Set(chosen.map((row) => row.id));
+          setRows((current) => {
+            const next = current.map((row) =>
+              added.has(row.id) ? { ...row, status: 'inLibrary' } : row,
+            );
+            setSummary(summaryFromRows(next));
+            return next;
+          });
+          setSelectedIds([]);
+          setMessage(
+            'Added ' + payload.length + ' to My library.',
+          );
+          runGatherToolData(user, () => {}, GatherToolData);
+          return;
+        }
+        setMessage('Could not add those plugins. Try again.');
+      })
+      .catch(() => {
+        setMessage('Could not add those plugins. Try again.');
+      })
+      .finally(() => setSaving(false));
+  }, [runGatherToolData, user]);
+
   const persistIgnored = (nextNames) => {
     const names = [...new Set((nextNames || []).map((name) => String(name)))];
     setIgnoredNames(names);
@@ -231,17 +298,7 @@ export default function usePluginScan({ enabled = false, autoScan = false } = {}
         const hitName = row.hit && row.hit.name ? String(row.hit.name) : '';
         return { ...row, ignored: Boolean(hitName && names.includes(hitName)) };
       });
-      const addable = next.filter(
-        (row) => row.status !== 'inLibrary' && !row.ignored,
-      );
-      setSummary({
-        newCount: addable.length,
-        inLibraryCount: next.filter((row) => row.status === 'inLibrary').length,
-        inCatalogCount: addable.filter((row) => row.status === 'inCatalog')
-          .length,
-        unmatchedCount: addable.filter((row) => row.status === 'new').length,
-        ignoredCount: next.filter((row) => row.ignored).length,
-      });
+      setSummary(summaryFromRows(next));
       return next;
     });
     if (user) {
@@ -312,6 +369,9 @@ export default function usePluginScan({ enabled = false, autoScan = false } = {}
     toggleSelected,
     selectVisibleNew,
     clearSelected,
+    addSelected,
+    saving,
+    message,
     query,
     setQuery,
     folders,

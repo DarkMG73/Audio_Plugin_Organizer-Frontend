@@ -9,6 +9,11 @@ function Thumb({ src }) {
 
 const PickerDenseList = ({ items, onToggle }) => (
   <ul className={styles.list} data-testid="picker-list">
+    <li className={styles.listHeading}>
+      <span className={styles.checkColumnHeading}>
+        Check to add to My library
+      </span>
+    </li>
     {items.map((item) => (
       <li
         key={item.id}
@@ -20,7 +25,7 @@ const PickerDenseList = ({ items, onToggle }) => (
             checked={item.selected}
             disabled={item.disabled}
             onChange={() => onToggle(item.id)}
-            aria-label={'Select ' + item.name}
+            aria-label={'Add ' + item.name + ' to My library'}
           />
           <Thumb src={item.thumbSrc} />
           <span className={styles.meta}>

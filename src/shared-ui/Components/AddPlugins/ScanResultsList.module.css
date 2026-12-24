@@ -95,6 +95,14 @@
   flex-shrink: 0;
 }
 
+.checkHeading {
+  margin: 0 0 0.45rem;
+  flex-shrink: 0;
+  font: 600 var(--apo-text-sm) / 1.3 var(--apo-font-ui);
+  letter-spacing: 0.03em;
+  opacity: 0.82;
+}
+
 .results {
   display: flex;
   flex-direction: column;

@@ -106,10 +106,11 @@ const PickerCardGrid = ({ items, onToggle }) => {
                               disabled={item.disabled}
                               onChange={() => onToggle(id)}
                               aria-label={
-                                'Select ' +
+                                'Add ' +
                                 (item.tool && item.tool.name
                                   ? item.tool.name
-                                  : 'plugin')
+                                  : 'plugin') +
+                                ' to My library'
                               }
                             />
                             {item.overlayLabel}

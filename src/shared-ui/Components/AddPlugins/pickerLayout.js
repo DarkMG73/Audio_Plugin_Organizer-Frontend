@@ -62,6 +62,19 @@ export function usePickerLayout(storageKey, defaultLayout = 'list') {
   return [layout, setLayout];
 }
 
+export function pluginForLibrarySave(tool) {
+  const copy = { ...(tool || {}) };
+  delete copy.status;
+  if (copy._id) {
+    copy.masterLibraryID = copy.masterLibraryID || String(copy._id);
+    delete copy._id;
+  }
+  delete copy.dbID;
+  delete copy.userId;
+  delete copy.library;
+  return copy;
+}
+
 export function scanRowAsTool(row) {
   const match = (row && (row.catalogMatch || row.libraryMatch)) || {};
   const hit = (row && row.hit) || {};

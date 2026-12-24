@@ -7,16 +7,21 @@ import authReducer from '../store/authSlice';
 import {
   getData,
   getLocalPluginData,
+  saveManyPlugins,
   UpdateManyAudioPlugins,
 } from '../storage/audioToolsDB';
 
 jest.mock('../storage/audioToolsDB', () => ({
   getLocalPluginData: jest.fn(),
   getData: jest.fn(),
+  saveManyPlugins: jest.fn(() => Promise.resolve({ status: 200 })),
   listPluginsFromResponse: (data) =>
     (data && Array.isArray(data.audioPlugins) && data.audioPlugins) || [],
   UpdateManyAudioPlugins: jest.fn(() => Promise.resolve({ status: 200 })),
 }));
+
+jest.mock('./GatherToolData', () => jest.fn(() => Promise.resolve({})));
+jest.mock('./useRunGatherToolData', () => () => jest.fn());
 
 jest.mock('../storage/userDB', () => ({
   updateUserPluginPaths: jest.fn(() => Promise.resolve({ status: 200 })),
@@ -93,6 +98,7 @@ describe('usePluginScan', () => {
     });
     getData.mockResolvedValue({ audioPlugins: [] });
     UpdateManyAudioPlugins.mockResolvedValue({ status: 200 });
+    saveManyPlugins.mockResolvedValue({ status: 200 });
   });
 
   afterEach(() => {
@@ -122,6 +128,42 @@ describe('usePluginScan', () => {
     ]);
     expect(result.current.summary.inLibraryCount).toBe(1);
     expect(result.current.summary.newCount).toBe(1);
+  });
+
+  test('addSelected saves checked plugins to My library', async () => {
+    const store = makeStore();
+    const { result } = renderHook(() => usePluginScan({ enabled: true }), {
+      wrapper: wrapperFor(store),
+    });
+
+    await act(async () => {
+      await result.current.runScan({ useDefaults: true });
+    });
+    await waitFor(() => {
+      expect(result.current.status).toBe('ready');
+    });
+
+    const mystery = result.current.visibleRows.find(
+      (row) => row.hit && row.hit.name === 'Mystery EQ',
+    );
+    expect(mystery).toBeTruthy();
+    expect(result.current.selectedIds).toEqual([]);
+
+    await act(async () => {
+      result.current.toggleSelected(mystery.id);
+    });
+    expect(result.current.selectedIds).toContain(mystery.id);
+
+    await act(async () => {
+      result.current.addSelected();
+    });
+
+    await waitFor(() => {
+      expect(saveManyPlugins).toHaveBeenCalled();
+    });
+    expect(saveManyPlugins.mock.calls[0][0].theData[0].name).toBe('Mystery EQ');
+    expect(result.current.selectedIds).toEqual([]);
+    expect(result.current.message).toMatch(/Added 1 to My library/);
   });
 
   test('auto-scan runs once when enabled', async () => {
