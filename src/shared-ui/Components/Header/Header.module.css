@@ -191,9 +191,20 @@ body[class*='can-hover']
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 0.55rem;
   margin: 0;
   flex: 0 0 auto;
+}
+
+.workspace {
+  display: flex;
+  align-items: center;
+  gap: 0.05rem;
+  margin: 0;
+  padding: 0.12rem;
+  border: var(--apo-hairline);
+  border-radius: var(--apo-radius-control);
 }
 
 .auth {
@@ -229,6 +240,11 @@ body[class*='can-hover'] .chromeBtn:hover {
   outline: none;
   box-shadow: var(--apo-focus-ring);
   opacity: 1;
+}
+
+.chromeBtnActive {
+  opacity: 1;
+  background: color-mix(in srgb, var(--iq-color-accent) 22%, transparent);
 }
 
 .chromeBtnAccent {

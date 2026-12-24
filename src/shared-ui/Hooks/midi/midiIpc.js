@@ -1,0 +1,56 @@
+export const MIDI_FOLDERS_STORAGE_KEY = 'apo-midi-folders';
+
+export function electronInvoke(channel, payload) {
+  if (
+    typeof window !== 'undefined' &&
+    window.electron &&
+    window.electron.ipcRenderer &&
+    window.electron.ipcRenderer.invoke
+  ) {
+    if (payload === undefined) {
+      return window.electron.ipcRenderer.invoke(channel);
+    }
+    return window.electron.ipcRenderer.invoke(channel, payload);
+  }
+  return Promise.resolve(null);
+}
+
+export function foldersFromStored(raw) {
+  const source =
+    raw && raw.folders && typeof raw.folders === 'object' ? raw.folders : raw;
+  if (!source || typeof source !== 'object' || Array.isArray(source)) return {};
+  const next = {};
+  Object.keys(source).forEach((key) => {
+    const value = source[key];
+    if (typeof value === 'string' && value.trim()) next[key] = value;
+  });
+  return next;
+}
+
+export function nextLocationKey(pathsObj) {
+  let index = Object.keys(pathsObj || {}).length + 1;
+  let key = 'location-' + index;
+  while (pathsObj && Object.prototype.hasOwnProperty.call(pathsObj, key)) {
+    index += 1;
+    key = 'location-' + index;
+  }
+  return key;
+}
+
+let parseLoop = Promise.resolve();
+
+export function drainParsePending(onBatch) {
+  parseLoop = parseLoop.catch(() => {}).then(async () => {
+    let guard = 0;
+    while (guard < 10000) {
+      guard += 1;
+      const result = await electronInvoke('midi:parse-pending');
+      if (!result) break;
+      if (onBatch) onBatch(result);
+      const pending = Number(result.pending) || 0;
+      const parsed = Number(result.parsed) || 0;
+      if (pending <= 0 || parsed <= 0) break;
+    }
+  });
+  return parseLoop;
+}

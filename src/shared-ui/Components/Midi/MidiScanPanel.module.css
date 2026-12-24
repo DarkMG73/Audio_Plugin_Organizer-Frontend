@@ -1,0 +1,107 @@
+.scanPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.scanHeader {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.primaryBtn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: none;
+  border-radius: var(--apo-radius-control);
+  font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
+  padding: 0.7rem 1rem;
+  background: var(--iq-color-accent-2);
+  color: var(--iq-color-alert-text, #111);
+}
+
+.primaryBtn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.textLink {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: 600 var(--apo-text-sm) / 1 var(--apo-font-ui);
+  opacity: 0.8;
+  padding: 0.2rem 0;
+}
+
+.scanOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.75rem 0.85rem;
+  border: var(--apo-hairline);
+  border-radius: var(--apo-radius-control);
+}
+
+.optionsHelp {
+  margin: 0;
+  opacity: 0.8;
+  line-height: 1.4;
+}
+
+.folderRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.folderRow input {
+  min-width: 0;
+  border-radius: var(--apo-radius-control);
+  border: var(--apo-hairline);
+  padding: 0.35rem 0.5rem;
+  background: var(--iq-color-background);
+  color: var(--iq-color-foreground);
+}
+
+.folderRow button,
+.folderActions button {
+  appearance: none;
+  cursor: pointer;
+  border: var(--apo-hairline);
+  background: transparent;
+  color: inherit;
+  border-radius: var(--apo-radius-control);
+  font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
+  padding: 0.35rem 0.65rem;
+}
+
+.folderActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.scanError {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--apo-radius-control);
+  background: var(--iq-color-alert-red, #8a1f1f);
+  color: var(--iq-color-alert-text, #fff);
+}
+
+.scanSummary {
+  margin: 0;
+  opacity: 0.86;
+  line-height: 1.4;
+}

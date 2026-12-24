@@ -1,0 +1,256 @@
+.midi-home {
+  display: flex;
+  max-width: 100%;
+  min-height: calc(100vh - 4.5rem);
+}
+
+.column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.column > div {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 0 0 auto;
+  flex-grow: 1;
+  background: color-mix(in srgb, var(--iq-color-foreground), black 50%);
+}
+
+.library-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem 1.1rem 2rem;
+  box-sizing: border-box;
+}
+
+.library-status {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.library-label {
+  margin: 0;
+  font: 600 var(--apo-text-xs) / 1 var(--apo-font-ui);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--iq-color-accent);
+}
+
+.library-count {
+  margin: 0;
+  font: 400 var(--apo-text-xl) / 1.2 var(--apo-font-display);
+}
+
+.library-pending {
+  margin: 0;
+  opacity: 0.8;
+}
+
+.empty-library {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 22rem;
+  padding: 2.25rem 0.75rem 1.25rem;
+  box-sizing: border-box;
+}
+
+.empty-library-glow {
+  position: absolute;
+  inset: 12% 16%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    color-mix(in srgb, var(--iq-color-accent) 42%, transparent),
+    transparent 68%
+  );
+  filter: blur(22px);
+  animation: empty-library-glow-pulse 5.2s ease-in-out infinite;
+}
+
+.empty-library-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(34rem, 100%);
+  padding: 1.85rem 1.6rem 1.7rem;
+  text-align: center;
+  border-radius: calc(var(--apo-radius-lg) + 2px);
+  border: 1px solid color-mix(in srgb, var(--iq-color-accent) 58%, transparent);
+  background:
+    var(--apo-sheen),
+    color-mix(in srgb, var(--iq-color-foreground) 90%, var(--iq-color-accent));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--iq-color-accent) 18%, transparent),
+    0 0 22px color-mix(in srgb, var(--iq-color-accent) 32%, transparent),
+    0 0 56px color-mix(in srgb, var(--iq-color-accent) 16%, transparent),
+    0 22px 44px -24px rgba(0, 0, 0, 0.72);
+}
+
+.empty-library-logo-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 6.4rem;
+  height: 6.4rem;
+  margin: 0 0 0.85rem;
+}
+
+.empty-library-logo-glow {
+  position: absolute;
+  inset: -0.35rem;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--iq-color-accent) 70%, white) 0%,
+    color-mix(in srgb, var(--iq-color-accent) 28%, transparent) 42%,
+    transparent 72%
+  );
+  filter: blur(8px);
+  animation: empty-library-logo-glow-pulse 3.6s ease-in-out infinite;
+}
+
+.empty-library-logo {
+  position: relative;
+  z-index: 1;
+  width: 5.25rem;
+  height: 5.25rem;
+  border-radius: 50%;
+  object-fit: cover;
+  filter: drop-shadow(
+      0 0 10px color-mix(in srgb, var(--iq-color-accent) 80%, transparent)
+    )
+    drop-shadow(
+      0 0 22px color-mix(in srgb, var(--iq-color-accent) 55%, transparent)
+    );
+}
+
+.empty-library-label {
+  margin: 0;
+  font: 600 var(--apo-text-xs) / 1 var(--apo-font-ui);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--iq-color-accent);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--iq-color-accent) 75%, transparent);
+}
+
+.empty-library-title {
+  margin: 0.45rem 0 0.7rem;
+  font: 400 var(--apo-text-2xl) / 1.15 var(--apo-font-display);
+  letter-spacing: 0.03em;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--iq-color-accent) 40%, transparent);
+}
+
+.empty-library-message {
+  margin: 0 0 1.35rem;
+  max-width: 28rem;
+  font: 500 var(--apo-text-md) / 1.45 var(--apo-font-ui);
+  opacity: 0.86;
+}
+
+.empty-library-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  justify-content: center;
+}
+
+.empty-library-primary-button,
+.empty-library-secondary-button {
+  appearance: none;
+  cursor: pointer;
+  border-radius: var(--apo-radius-control);
+  font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
+  padding: 0.72rem 1.1rem;
+  transition: box-shadow var(--apo-ease), transform var(--apo-ease),
+    background var(--apo-ease);
+}
+
+.empty-library-primary-button {
+  border: none;
+  background: var(--iq-color-accent-2);
+  color: var(--iq-color-alert-text, #111);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--iq-color-accent-2) 38%, transparent);
+}
+
+.empty-library-secondary-button {
+  border: 1px solid color-mix(in srgb, var(--iq-color-accent) 70%, white);
+  background: color-mix(in srgb, var(--iq-color-accent) 16%, transparent);
+  color: inherit;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--iq-color-accent) 28%, transparent);
+}
+
+body[class*='can-hover'] .empty-library-primary-button:hover,
+body[class*='can-hover'] .empty-library-secondary-button:hover {
+  transform: translateY(-1px);
+}
+
+body[class*='can-hover'] .empty-library-primary-button:hover {
+  box-shadow: 0 0 26px color-mix(in srgb, var(--iq-color-accent-2) 55%, transparent);
+}
+
+body[class*='can-hover'] .empty-library-secondary-button:hover {
+  background: color-mix(in srgb, var(--iq-color-accent) 26%, transparent);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--iq-color-accent) 42%, transparent);
+}
+
+.empty-library-primary-button:focus-visible,
+.empty-library-secondary-button:focus-visible {
+  box-shadow: var(--apo-focus-ring);
+}
+
+@keyframes empty-library-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes empty-library-logo-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .empty-library-glow,
+  .empty-library-logo-glow {
+    animation: none;
+  }
+}
+
+@media only screen and (max-width: 768px) {
+  .empty-library {
+    min-height: 18rem;
+    padding: 1.4rem 0.5rem 1rem;
+  }
+
+  .empty-library-card {
+    padding: 1.4rem 1rem 1.3rem;
+  }
+}
