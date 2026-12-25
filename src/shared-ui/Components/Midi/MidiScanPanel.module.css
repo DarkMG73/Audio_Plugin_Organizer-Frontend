@@ -100,6 +100,40 @@
   color: var(--iq-color-alert-text, #fff);
 }
 
+.scanLive {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.scanProgressRow {
+  display: grid;
+  grid-template-columns: 3.6rem minmax(0, 1fr);
+  gap: 0.45rem;
+  align-items: baseline;
+  margin: 0;
+  font: 500 var(--apo-text-sm) / 1.35 var(--apo-font-ui);
+}
+
+.scanProgressLabel {
+  opacity: 0.72;
+}
+
+.scanProgressPath {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
+  unicode-bidi: plaintext;
+}
+
+.scanProgressMeta {
+  margin: 0;
+  opacity: 0.8;
+  font: 500 var(--apo-text-sm) / 1.35 var(--apo-font-ui);
+}
+
 .scanSummary {
   margin: 0;
   opacity: 0.86;

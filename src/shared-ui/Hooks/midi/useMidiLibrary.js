@@ -32,18 +32,9 @@ export default function useMidiLibrary({ enabled = false } = {}) {
     };
     dispatch(midiLibraryActions.setLibrary(next));
     if (next.pending > 0) {
-      await drainParsePending((batch) => {
+      drainParsePending((batch) => {
         dispatch(midiLibraryActions.mergeParsed(batch));
       });
-      const latest = await electronInvoke('midi:local-list');
-      if (latest) {
-        dispatch(
-          midiLibraryActions.setLibrary({
-            items: Array.isArray(latest.items) ? latest.items : [],
-            pending: Number(latest.pending) || 0,
-          }),
-        );
-      }
     }
     return next;
   }, [dispatch]);

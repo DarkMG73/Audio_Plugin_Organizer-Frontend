@@ -34,8 +34,9 @@ const MidiScanPanel = ({ scan }) => {
       {scan.showOptions && (
         <div className={styles.scanOptions} data-testid="midi-scan-options">
           <p className={styles.optionsHelp}>
-            Music, Documents, and Desktop are scanned when they exist. Add extra
-            folders if your MIDI packs live somewhere else.
+            Music, Documents, and Desktop are scanned when they exist. Apple
+            Music media libraries, app bundles, and hidden folders are skipped.
+            Add a specific pack folder for a tighter scan.
           </p>
           {Object.keys(scan.folders).map((key, index) => (
             <div key={key} className={styles.folderRow}>
@@ -78,6 +79,41 @@ const MidiScanPanel = ({ scan }) => {
               ? 'Reading MIDI files…'
               : 'Looking in your MIDI folders…'}
           </p>
+          {scan.status === 'scanning' && scan.progress && (
+            <div className={styles.scanLive}>
+              {scan.progress.currentFolder ? (
+                <p
+                  className={styles.scanProgressRow}
+                  title={scan.progress.currentFolder}
+                  data-testid="midi-scan-current-folder"
+                >
+                  <span className={styles.scanProgressLabel}>Folder</span>
+                  <span className={styles.scanProgressPath}>
+                    {scan.progress.currentFolder}
+                  </span>
+                </p>
+              ) : null}
+              {scan.progress.currentFile ? (
+                <p
+                  className={styles.scanProgressRow}
+                  title={scan.progress.currentFile}
+                  data-testid="midi-scan-current-file"
+                >
+                  <span className={styles.scanProgressLabel}>File</span>
+                  <span className={styles.scanProgressPath}>
+                    {scan.progress.currentFile}
+                  </span>
+                </p>
+              ) : null}
+              <p
+                className={styles.scanProgressMeta}
+                data-testid="midi-scan-found-count"
+              >
+                Found {scan.progress.foundCount || 0}{' '}
+                {scan.progress.foundCount === 1 ? 'MIDI file' : 'MIDI files'}
+              </p>
+            </div>
+          )}
           <BarLoader />
         </div>
       )}
@@ -92,8 +128,22 @@ const MidiScanPanel = ({ scan }) => {
         <p className={styles.scanSummary} role="status">
           Added {scan.lastScan.added || 0}, updated {scan.lastScan.updated || 0}
           , missing {scan.lastScan.missing || 0}.
+          {scan.lastScan.truncated
+            ? ' Scan stopped early so the app stays responsive. Add a specific MIDI pack folder to continue.'
+            : ''}
         </p>
       )}
+      {scan.lastScan &&
+        Array.isArray(scan.lastScan.errors) &&
+        scan.lastScan.errors.some((error) => /stopped/i.test(String(error))) && (
+          <p className={styles.optionsHelp} role="status">
+            {
+              scan.lastScan.errors.find((error) =>
+                /stopped/i.test(String(error)),
+              )
+            }
+          </p>
+        )}
     </div>
   );
 };

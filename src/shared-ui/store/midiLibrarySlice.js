@@ -44,7 +44,9 @@ export const midiLibrarySlice = createSlice({
       if (incoming.length > 0) {
         const byId = new Map(state.items.map((item) => [item.id, item]));
         incoming.forEach((item) => {
-          if (item && item.id) byId.set(item.id, item);
+          if (!item || !item.id) return;
+          const prev = byId.get(item.id) || {};
+          byId.set(item.id, { ...prev, ...item });
         });
         state.items = Array.from(byId.values());
       }

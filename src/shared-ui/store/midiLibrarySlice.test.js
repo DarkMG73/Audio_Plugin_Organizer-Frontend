@@ -45,4 +45,27 @@ describe('midiLibrarySlice', () => {
     ]);
     expect(state.pending).toBe(0);
   });
+
+  test('mergeParsed keeps existing fields when a batch is partial', () => {
+    let state = reducer(
+      undefined,
+      midiLibraryActions.setLibrary({
+        items: [{ id: 'a', name: 'Hook', parseStatus: 'pending' }],
+        pending: 1,
+      }),
+    );
+    state = reducer(
+      state,
+      midiLibraryActions.mergeParsed({
+        items: [{ id: 'a', parseStatus: 'ok' }],
+        pending: 0,
+      }),
+    );
+    expect(state.items[0]).toEqual({
+      id: 'a',
+      name: 'Hook',
+      parseStatus: 'ok',
+    });
+    expect(state.pending).toBe(0);
+  });
 });

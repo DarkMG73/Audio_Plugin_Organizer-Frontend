@@ -39,6 +39,55 @@ describe('MidiScanPanel', () => {
     expect(setShowOptions).toHaveBeenCalledWith(true);
   });
 
+  test('shows when a scan stopped early', () => {
+    render(
+      <MidiScanPanel
+        scan={scanStub({
+          lastScan: {
+            added: 2,
+            updated: 0,
+            missing: 0,
+            truncated: true,
+            errors: [
+              'Scan stopped after 1 minute so the app stays responsive. Add a specific MIDI folder to finish a pack.',
+            ],
+          },
+        })}
+      />,
+    );
+    expect(
+      screen.getByText(/Scan stopped after 1 minute/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/stopped early so the app stays responsive/i),
+    ).toBeInTheDocument();
+  });
+
+  test('shows the folder and file being scanned', () => {
+    render(
+      <MidiScanPanel
+        scan={scanStub({
+          status: 'scanning',
+          progress: {
+            currentFolder: '/Users/me/Music/MIDI Packs',
+            currentFile: 'hook.mid',
+            foundCount: 4,
+            elapsedMs: 1200,
+          },
+        })}
+      />,
+    );
+    expect(screen.getByTestId('midi-scan-current-folder')).toHaveTextContent(
+      '/Users/me/Music/MIDI Packs',
+    );
+    expect(screen.getByTestId('midi-scan-current-file')).toHaveTextContent(
+      'hook.mid',
+    );
+    expect(screen.getByTestId('midi-scan-found-count')).toHaveTextContent(
+      'Found 4 MIDI files',
+    );
+  });
+
   test('Scan these folders uses only the listed paths', () => {
     const scan = scanStub({
       showOptions: true,
