@@ -4,6 +4,32 @@
   min-height: calc(100vh - 4.5rem);
 }
 
+.column-one {
+  position: relative;
+  display: flex;
+  max-width: 230px;
+  flex: 0 0 223px;
+}
+
+.column-two {
+  flex-direction: column;
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.column-two > div {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 0 0 auto;
+  flex-grow: 1;
+  background: color-mix(in srgb, var(--iq-color-foreground), black 50%);
+}
+
 .column {
   position: relative;
   display: flex;
@@ -245,6 +271,18 @@ body[class*='can-hover'] .empty-library-secondary-button:hover {
 }
 
 @media only screen and (max-width: 768px) {
+  .midi-home {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .midi-home > div {
+    width: 100% !important;
+    flex-basis: 100% !important;
+    max-width: 100% !important;
+    min-width: 100% !important;
+  }
+
   .empty-library {
     min-height: 18rem;
     padding: 1.4rem 0.5rem 1rem;

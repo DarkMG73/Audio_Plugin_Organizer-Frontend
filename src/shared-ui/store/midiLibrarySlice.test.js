@@ -68,4 +68,25 @@ describe('midiLibrarySlice', () => {
     });
     expect(state.pending).toBe(0);
   });
+
+  test('upsertItem patches a row and removeItem drops it', () => {
+    let state = reducer(
+      undefined,
+      midiLibraryActions.setLibrary({
+        items: [{ id: 'a', name: 'Hook', quality: 'possibility' }],
+        pending: 0,
+      }),
+    );
+    state = reducer(
+      state,
+      midiLibraryActions.upsertItem({ id: 'a', quality: 'must-use' }),
+    );
+    expect(state.items[0]).toEqual({
+      id: 'a',
+      name: 'Hook',
+      quality: 'must-use',
+    });
+    state = reducer(state, midiLibraryActions.removeItem('a'));
+    expect(state.items).toEqual([]);
+  });
 });

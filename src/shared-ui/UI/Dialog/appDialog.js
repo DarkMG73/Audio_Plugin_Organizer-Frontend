@@ -45,7 +45,14 @@ function trapFocus(event, root) {
   }
 }
 
-function showDialog({ type, message, defaultValue }) {
+function showDialog({
+  type,
+  message,
+  defaultValue,
+  suggestions,
+  headingText,
+  fieldLabel,
+}) {
   if (typeof document === 'undefined') {
     return Promise.resolve({ canceled: true, result: null });
   }
@@ -69,7 +76,8 @@ function showDialog({ type, message, defaultValue }) {
     title.id = titleId;
     title.className = styles.title;
     title.textContent =
-      type === 'prompt' ? 'Enter a value' : type === 'confirm' ? 'Confirm' : 'Notice';
+      headingText ||
+      (type === 'prompt' ? 'Enter a value' : type === 'confirm' ? 'Confirm' : 'Notice');
 
     const body = document.createElement('p');
     body.id = messageId;
@@ -87,12 +95,27 @@ function showDialog({ type, message, defaultValue }) {
       const inputId = 'apo-dialog-input-' + String(dialogCount);
       label.className = styles.label;
       label.setAttribute('for', inputId);
-      label.textContent = 'Value';
+      label.textContent = fieldLabel || 'Value';
       input = document.createElement('input');
       input.id = inputId;
       input.className = styles.input;
       input.type = 'text';
       input.value = defaultValue == null ? '' : String(defaultValue);
+      const names = Array.isArray(suggestions)
+        ? suggestions.map((item) => String(item || '').trim()).filter(Boolean)
+        : [];
+      if (names.length > 0) {
+        const listId = 'apo-dialog-suggest-' + String(dialogCount);
+        const list = document.createElement('datalist');
+        list.id = listId;
+        names.forEach((name) => {
+          const option = document.createElement('option');
+          option.value = name;
+          list.appendChild(option);
+        });
+        input.setAttribute('list', listId);
+        field.appendChild(list);
+      }
       field.appendChild(label);
       field.appendChild(input);
       dialog.appendChild(field);
@@ -161,8 +184,16 @@ export function appConfirm(message) {
   return enqueue({ type: 'confirm', message });
 }
 
-export function appPrompt(message, defaultValue) {
-  return enqueue({ type: 'prompt', message, defaultValue });
+export function appPrompt(message, defaultValue, options) {
+  const extra = options && typeof options === 'object' ? options : {};
+  return enqueue({
+    type: 'prompt',
+    message,
+    defaultValue,
+    suggestions: extra.suggestions,
+    headingText: extra.title,
+    fieldLabel: extra.label,
+  });
 }
 
 export function installAppDialog(target) {

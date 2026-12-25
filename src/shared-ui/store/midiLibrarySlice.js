@@ -55,6 +55,21 @@ export const midiLibrarySlice = createSlice({
       }
       state.status = 'ready';
     },
+    upsertItem: (state, action) => {
+      const incoming = action.payload;
+      if (!incoming || !incoming.id) return;
+      const index = state.items.findIndex((item) => item.id === incoming.id);
+      if (index === -1) {
+        state.items.push(incoming);
+        return;
+      }
+      state.items[index] = { ...state.items[index], ...incoming };
+    },
+    removeItem: (state, action) => {
+      const id = typeof action.payload === 'string' ? action.payload : '';
+      if (!id) return;
+      state.items = state.items.filter((item) => item.id !== id);
+    },
   },
 });
 

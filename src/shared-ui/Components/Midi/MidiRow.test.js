@@ -1,0 +1,121 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import MidiRow from './MidiRow';
+import { showMidiInFolder } from '../../Hooks/midi/midiIpc';
+import { appPrompt } from '../../UI/Dialog/appDialog';
+
+jest.mock('../../Hooks/midi/midiIpc', () => ({
+  copyMidiPath: jest.fn(() => Promise.resolve(true)),
+  openMidiPath: jest.fn(() => Promise.resolve({ ok: true })),
+  showMidiInFolder: jest.fn(() => Promise.resolve({ ok: true })),
+  startMidiDrag: jest.fn(() => Promise.resolve({ ok: true })),
+}));
+
+jest.mock('../../UI/Dialog/appDialog', () => ({
+  appAlert: jest.fn(() => Promise.resolve({ canceled: false, result: true })),
+  appConfirm: jest.fn(() => Promise.resolve({ canceled: false, result: true })),
+  appPrompt: jest.fn(() =>
+    Promise.resolve({ canceled: false, result: 'Sunset' }),
+  ),
+}));
+
+describe('MidiRow', () => {
+  beforeEach(() => {
+    appPrompt.mockResolvedValue({ canceled: false, result: 'Sunset' });
+    showMidiInFolder.mockResolvedValue({ ok: true });
+  });
+
+  test('shows name, key, BPM, role, and quality', () => {
+    render(
+      <MidiRow
+        item={{
+          id: 'a',
+          name: 'House Piano',
+          key: 'C',
+          keyMode: 'minor',
+          bpm: 120,
+          barCount: 8,
+          role: 'chords',
+          instruments: ['piano'],
+          style: 'house',
+          quality: 'must-use',
+        }}
+      />,
+    );
+    expect(screen.getByTestId('midi-row')).toHaveTextContent('House Piano');
+    expect(screen.getByText('C min')).toBeInTheDocument();
+    expect(screen.getByText('120')).toBeInTheDocument();
+    expect(screen.getByText('Chords')).toBeInTheDocument();
+    expect(
+      screen.getByTestId('midi-row-quality').querySelector('input:checked')
+        .value,
+    ).toBe('must-use');
+  });
+
+  test('prefers override name and marks missing files', () => {
+    render(
+      <MidiRow
+        item={{
+          id: 'b',
+          name: 'Old',
+          overrides: { name: 'Renamed Loop' },
+          missing: true,
+          quality: 'possibility',
+        }}
+      />,
+    );
+    expect(screen.getByText('Renamed Loop')).toBeInTheDocument();
+    expect(screen.getByTestId('midi-row-missing')).toBeInTheDocument();
+  });
+
+  test('quality change and song usage patch the row', async () => {
+    const onPatch = jest.fn();
+    render(
+      <MidiRow
+        item={{
+          id: 'a',
+          name: 'House Piano',
+          quality: 'possibility',
+          usages: [],
+        }}
+        songNames={['Sunset']}
+        onPatch={onPatch}
+      />,
+    );
+    fireEvent.click(screen.getByLabelText('Must Use'));
+    expect(onPatch).toHaveBeenCalledWith('a', { quality: 'must-use' });
+
+    fireEvent.click(screen.getByLabelText('MIDI actions'));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Used…' }));
+    await waitFor(() => {
+      expect(appPrompt).toHaveBeenCalled();
+    });
+    await waitFor(() => {
+      expect(onPatch).toHaveBeenCalledWith('a', {
+        usages: [
+          expect.objectContaining({ kind: 'used', songName: 'Sunset' }),
+        ],
+      });
+    });
+  });
+
+  test('shows usage badges and reveals from the folder button', async () => {
+    render(
+      <MidiRow
+        item={{
+          id: 'a',
+          name: 'House Piano',
+          quality: 'possibility',
+          path: '/Users/me/Music/House.mid',
+          usages: [{ kind: 'used', songName: 'Sunset' }],
+        }}
+      />,
+    );
+    expect(screen.getByTestId('midi-row-songs')).toHaveTextContent(
+      'Used · Sunset',
+    );
+    fireEvent.click(screen.getByLabelText('Reveal in Finder'));
+    await waitFor(() => {
+      expect(showMidiInFolder).toHaveBeenCalledWith('a');
+    });
+  });
+});

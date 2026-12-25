@@ -1,11 +1,33 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import styles from './MidiHome.module.css';
 import CardPrimaryLarge from '../../UI/Cards/CardPrimaryLarge/CardPrimaryLarge';
+import CardSecondary from '../../UI/Cards/CardSecondary/CardSecondary';
 import MidiScanPanel from '../../Components/Midi/MidiScanPanel';
+import MidiSearch from '../../Components/Midi/MidiSearch';
+import MidiFilter from '../../Components/Midi/MidiFilter';
+import MidiList from '../../Components/Midi/MidiList';
+import MidiDetailDialog from '../../Components/Midi/MidiDetailDialog';
 import BarLoader from '../../UI/Loaders/BarLoader/BarLoader';
+import MobileSlideContainer from '../../UI/MobileSlideContainer/MobileSlideContainer';
+import { ErrorBoundary } from '../../Components/ErrorHandling/ErrorBoundary/ErrorBoundary';
 import useMidiLibrary from '../../Hooks/midi/useMidiLibrary';
 import useMidiScan from '../../Hooks/midi/useMidiScan';
+import useMidiFilters from '../../Hooks/midi/useMidiFilters';
 import appLogo from '../../assets/logos/icon.png';
+
+const FILTER_CARD_STYLES = {
+  flexBasis: '223px',
+  margin: ' 0',
+  minWidth: '223px',
+  maxWidth: '223px',
+  width: '223px',
+  position: 'sticky',
+  height: 'calc(100vh - 39px)',
+  overflowY: 'auto',
+  top: '38px',
+  paddingBottom: '7em',
+  borderRadius: 'var(--apo-radius-md) var(--apo-radius-md) 0 0',
+};
 
 function handleDesktopDownload(url) {
   if (!url) return;
@@ -20,12 +42,22 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
   const desktop = Boolean(isDesktopApp);
   const library = useMidiLibrary({ enabled: desktop });
   const scan = useMidiScan({ enabled: desktop });
+  const midiFilters = useMidiFilters(library.items);
+  const [detailId, setDetailId] = useState(null);
+  const detailItem =
+    detailId && Array.isArray(library.items)
+      ? library.items.find((row) => row && row.id === detailId) || null
+      : null;
+  const songNames = (midiFilters.facets.songs || []).map(
+    (option) => option.value,
+  );
   const downloadLink =
     appVersions && appVersions.desktopVersionDownloadLink
       ? appVersions.desktopVersionDownloadLink
       : '';
   const itemCount = library.items.length;
   const isEmpty = itemCount === 0;
+  const hasLibrary = !isEmpty;
   const busy = scan.status === 'scanning' || scan.status === 'parsing';
 
   const handleScanDefaults = () => {
@@ -43,7 +75,18 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
       className={styles['midi-home'] + ' midi-home'}
       data-testid="midi-home"
     >
-      <div className={styles.column}>
+      {hasLibrary && (
+        <div className={styles['column-one']}>
+          <MobileSlideContainer name="MIDI filters" inlineOnDesktop>
+            <CardSecondary styles={FILTER_CARD_STYLES}>
+              <ErrorBoundary>
+                <MidiFilter filters={midiFilters} />
+              </ErrorBoundary>
+            </CardSecondary>
+          </MobileSlideContainer>
+        </div>
+      )}
+      <div className={hasLibrary ? styles['column-two'] : styles.column}>
         <CardPrimaryLarge>
           <div className={styles['library-body']}>
             {isEmpty ? (
@@ -123,18 +166,34 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
                 </div>
               </div>
             ) : (
-              <div className={styles['library-status']}>
-                <p className={styles['library-label']}>MIDI library</p>
-                <p className={styles['library-count']}>
-                  {itemCount} MIDI {itemCount === 1 ? 'file' : 'files'} in the
-                  library
-                </p>
-                {library.pending > 0 && (
-                  <p className={styles['library-pending']}>
-                    Parsing {library.pending} remaining…
-                  </p>
-                )}
-              </div>
+              <ErrorBoundary>
+                <Fragment>
+                  <MidiSearch filters={midiFilters} />
+                  {library.pending > 0 && (
+                    <p className={styles['library-pending']}>
+                      Parsing {library.pending} remaining…
+                    </p>
+                  )}
+                  <MidiList
+                    rows={midiFilters.rows}
+                    visibleCount={midiFilters.visibleCount}
+                    totalCount={midiFilters.totalCount}
+                    filtersOn={midiFilters.filtersOn}
+                    songNames={songNames}
+                    onPatch={library.upsert}
+                    onRemove={library.remove}
+                    onOpenDetail={setDetailId}
+                  />
+                  {detailItem && (
+                    <MidiDetailDialog
+                      item={detailItem}
+                      songNames={songNames}
+                      onPatch={library.upsert}
+                      onClose={() => setDetailId(null)}
+                    />
+                  )}
+                </Fragment>
+              </ErrorBoundary>
             )}
             {desktop && <MidiScanPanel scan={scan} />}
           </div>

@@ -39,6 +39,32 @@ export function nextLocationKey(pathsObj) {
 
 let parseLoop = Promise.resolve();
 
+export function showMidiInFolder(id) {
+  return electronInvoke('midi:show-in-folder', { id });
+}
+
+export function openMidiPath(id) {
+  return electronInvoke('midi:open-path', { id });
+}
+
+export function startMidiDrag(id) {
+  return electronInvoke('midi:start-drag', { id });
+}
+
+export async function copyMidiPath(pathValue) {
+  const text = String(pathValue || '');
+  if (!text) return false;
+  if (
+    typeof navigator !== 'undefined' &&
+    navigator.clipboard &&
+    typeof navigator.clipboard.writeText === 'function'
+  ) {
+    await navigator.clipboard.writeText(text);
+    return true;
+  }
+  return false;
+}
+
 export function drainParsePending(onBatch) {
   parseLoop = parseLoop.catch(() => {}).then(async () => {
     let guard = 0;

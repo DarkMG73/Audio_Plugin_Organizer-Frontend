@@ -39,10 +39,42 @@ export default function useMidiLibrary({ enabled = false } = {}) {
     return next;
   }, [dispatch]);
 
+  const upsert = useCallback(
+    async (id, patch) => {
+      const key = String(id || '').trim();
+      if (!key || !patch || typeof patch !== 'object') return null;
+      dispatch(midiLibraryActions.upsertItem({ id: key, ...patch }));
+      const result = await electronInvoke('midi:local-upsert', {
+        id: key,
+        patch,
+      });
+      if (result && result.ok && result.item) {
+        dispatch(midiLibraryActions.upsertItem(result.item));
+        return result.item;
+      }
+      return null;
+    },
+    [dispatch],
+  );
+
+  const remove = useCallback(
+    async (id) => {
+      const key = String(id || '').trim();
+      if (!key) return false;
+      const result = await electronInvoke('midi:local-delete', { id: key });
+      if (result && result.ok) {
+        dispatch(midiLibraryActions.removeItem(key));
+        return true;
+      }
+      return false;
+    },
+    [dispatch],
+  );
+
   useEffect(() => {
     if (!enabled) return;
     refresh();
   }, [enabled, refresh]);
 
-  return { items, pending, status, refresh };
+  return { items, pending, status, refresh, upsert, remove };
 }
