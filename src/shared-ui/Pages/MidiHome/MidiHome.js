@@ -58,7 +58,10 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
   const itemCount = library.items.length;
   const isEmpty = itemCount === 0;
   const hasLibrary = !isEmpty;
-  const busy = scan.status === 'scanning' || scan.status === 'parsing';
+  const busy =
+    scan.status === 'scanning' ||
+    scan.status === 'parsing' ||
+    scan.status === 'paused';
 
   const handleScanDefaults = () => {
     scan.runScan({ useDefaults: true });

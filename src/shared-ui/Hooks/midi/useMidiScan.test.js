@@ -4,12 +4,8 @@ import { configureStore } from '@reduxjs/toolkit';
 import useMidiScan from './useMidiScan';
 import midiLibraryReducer from '../../store/midiLibrarySlice';
 import storage from '../../storage/storage';
-import { appConfirm } from '../../UI/Dialog/appDialog';
 
 jest.mock('../../storage/storage', () => jest.fn(() => Promise.resolve(null)));
-jest.mock('../../UI/Dialog/appDialog', () => ({
-  appConfirm: jest.fn(),
-}));
 
 function wrapperFor(store) {
   return function Wrapper({ children }) {
@@ -27,8 +23,6 @@ describe('useMidiScan', () => {
   beforeEach(() => {
     storage.mockReset();
     storage.mockImplementation(() => Promise.resolve(null));
-    appConfirm.mockReset();
-    appConfirm.mockResolvedValue({ canceled: true, result: false });
     window.electron = {
       ipcRenderer: {
         invoke: jest.fn((channel) => {
@@ -120,7 +114,7 @@ describe('useMidiScan', () => {
       if (channel === 'midi:scan-folder') {
         return Promise.resolve({
           done: false,
-          awaitingContinue: false,
+          paused: false,
           foundCount: 0,
           currentFolder: '/Users/me/Music',
           currentFile: '',
@@ -132,7 +126,7 @@ describe('useMidiScan', () => {
         if (ticks < 2) {
           return Promise.resolve({
             done: false,
-            awaitingContinue: false,
+            paused: false,
             foundCount: ticks,
             currentFolder: '/Users/me/Music/Packs',
             currentFile: 'loop.mid',
@@ -184,8 +178,8 @@ describe('useMidiScan', () => {
     expect(ticks).toBe(2);
   });
 
-  test('prompts to continue after a pause and resumes when confirmed', async () => {
-    appConfirm.mockResolvedValue({ canceled: false, result: true });
+  test('pauseScan stops the walk and stores a review snapshot', async () => {
+    let resolveTick;
     window.electron.ipcRenderer.invoke.mockImplementation((channel) => {
       if (channel === 'midi:default-folders') {
         return Promise.resolve({
@@ -195,16 +189,88 @@ describe('useMidiScan', () => {
       if (channel === 'midi:scan-folder') {
         return Promise.resolve({
           done: false,
-          awaitingContinue: true,
-          foundCount: 3,
+          paused: false,
+          foundCount: 1,
           currentFolder: '/Users/me/Music',
           currentFile: 'hook.mid',
+          elapsedMs: 31000,
           errors: [],
         });
       }
+      if (channel === 'midi:scan-tick') {
+        return new Promise((resolve) => {
+          resolveTick = () =>
+            resolve({
+              done: false,
+              paused: false,
+              foundCount: 2,
+              currentFolder: '/Users/me/Music',
+              currentFile: 'loop.mid',
+              elapsedMs: 32000,
+              errors: [],
+            });
+        });
+      }
+      if (channel === 'midi:scan-pause') {
+        return Promise.resolve({
+          done: false,
+          paused: true,
+          foundCount: 2,
+          files: [
+            {
+              name: 'Hook',
+              fileName: 'hook.mid',
+              path: '/Users/me/Music/hook.mid',
+              size: 12,
+            },
+          ],
+          finishedFolders: ['/Users/me/Music'],
+          remainingFolders: ['/Users/me/Documents'],
+          errors: [],
+        });
+      }
+      return Promise.resolve(null);
+    });
+
+    const store = makeStore();
+    const { result } = renderHook(() => useMidiScan({ enabled: true }), {
+      wrapper: wrapperFor(store),
+    });
+
+    let runPromise;
+    await act(async () => {
+      runPromise = result.current.runScan({ useDefaults: true });
+    });
+
+    await waitFor(() => {
+      expect(window.electron.ipcRenderer.invoke).toHaveBeenCalledWith(
+        'midi:scan-tick',
+      );
+    });
+
+    await act(async () => {
+      const pausePromise = result.current.pauseScan();
+      if (typeof resolveTick === 'function') resolveTick();
+      await pausePromise;
+      await runPromise;
+    });
+
+    expect(window.electron.ipcRenderer.invoke).toHaveBeenCalledWith(
+      'midi:scan-pause',
+    );
+    expect(result.current.status).toBe('paused');
+    expect(result.current.review.files[0].fileName).toBe('hook.mid');
+    expect(result.current.review.remainingFolders).toEqual([
+      '/Users/me/Documents',
+    ]);
+  });
+
+  test('continueScan resumes a paused search', async () => {
+    window.electron.ipcRenderer.invoke.mockImplementation((channel) => {
       if (channel === 'midi:scan-continue') {
         return Promise.resolve({
           done: true,
+          paused: false,
           added: 4,
           updated: 0,
           missing: 0,
@@ -236,51 +302,41 @@ describe('useMidiScan', () => {
     });
 
     await act(async () => {
-      await result.current.runScan({ useDefaults: true });
+      await result.current.continueScan();
     });
 
     await waitFor(() => {
       expect(result.current.status).toBe('ready');
     });
-    expect(appConfirm).toHaveBeenCalledWith(
-      expect.stringMatching(/1 minute and found 3 MIDI files/i),
-    );
     expect(window.electron.ipcRenderer.invoke).toHaveBeenCalledWith(
       'midi:scan-continue',
     );
     expect(result.current.lastScan.added).toBe(4);
   });
 
-  test('stops the scan when the continue prompt is canceled', async () => {
-    appConfirm.mockResolvedValue({ canceled: true, result: false });
+  test('saveScan ingests the current list and stays paused', async () => {
     window.electron.ipcRenderer.invoke.mockImplementation((channel) => {
-      if (channel === 'midi:default-folders') {
-        return Promise.resolve({
-          folders: [{ path: '/Users/me/Music', exists: true }],
-        });
-      }
-      if (channel === 'midi:scan-folder') {
+      if (channel === 'midi:scan-save') {
         return Promise.resolve({
           done: false,
-          awaitingContinue: true,
-          foundCount: 3,
-          currentFolder: '/Users/me/Music',
-          currentFile: 'hook.mid',
-          errors: [],
-        });
-      }
-      if (channel === 'midi:scan-stop') {
-        return Promise.resolve({
-          done: true,
-          truncated: true,
+          paused: true,
+          saved: true,
           added: 3,
-          updated: 0,
+          updated: 1,
           missing: 0,
           pending: 3,
-          errors: [
-            'Scan stopped after 1 minute so the app stays responsive. Add a specific MIDI folder to finish a pack.',
+          files: [
+            {
+              name: 'Hook',
+              fileName: 'hook.mid',
+              path: '/Users/me/Music/hook.mid',
+              size: 12,
+            },
           ],
-          scannedFolders: ['/Users/me/Music'],
+          finishedFolders: ['/Users/me/Music'],
+          remainingFolders: ['/Users/me/Documents'],
+          foundCount: 3,
+          errors: [],
         });
       }
       if (channel === 'midi:local-list') {
@@ -305,16 +361,18 @@ describe('useMidiScan', () => {
     });
 
     await act(async () => {
-      await result.current.runScan({ useDefaults: true });
+      await result.current.saveScan();
     });
 
-    await waitFor(() => {
-      expect(result.current.status).toBe('ready');
-    });
     expect(window.electron.ipcRenderer.invoke).toHaveBeenCalledWith(
-      'midi:scan-stop',
+      'midi:scan-save',
     );
-    expect(result.current.lastScan.truncated).toBe(true);
+    expect(result.current.status).toBe('paused');
+    expect(result.current.review.saved).toBe(true);
+    expect(result.current.review.added).toBe(3);
+    await waitFor(() => {
+      expect(store.getState().midiLibrary.items[0].name).toBe('Hook');
+    });
   });
 
   test('addFolder stores a picked path', async () => {
