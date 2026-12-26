@@ -1,5 +1,13 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import MidiList from './MidiList';
+import storage from '../../storage/storage';
+import {
+  DEFAULT_MIDI_NAME_WIDTH,
+  MIDI_NAME_WIDTH_STEP,
+} from '../../Hooks/midi/midiListLayout';
+import { MIDI_NAME_WIDTH_STORAGE_KEY } from '../../Hooks/midi/useMidiNameWidth';
+
+jest.mock('../../storage/storage', () => jest.fn(() => Promise.resolve(null)));
 
 jest.mock('./MidiRow', () => {
   const React = require('react');
@@ -46,6 +54,8 @@ describe('MidiList', () => {
 
   beforeEach(() => {
     mockListRect();
+    storage.mockClear();
+    storage.mockResolvedValue(null);
   });
 
   test('renders rows for visible MIDI files', () => {
@@ -122,5 +132,70 @@ describe('MidiList', () => {
     expect(trapGroup).toHaveAttribute('aria-expanded', 'false');
     expect(screen.getByText('House Piano')).toBeInTheDocument();
     expect(screen.queryByText('Trap Hats')).not.toBeInTheDocument();
+  });
+
+  test('widens the name column from the header handle and keeps the width', async () => {
+    const rows = [
+      { type: 'item', id: 'a', item: { id: 'a', name: 'House Piano' } },
+    ];
+    render(
+      <MidiList
+        rows={rows}
+        visibleCount={1}
+        totalCount={1}
+        filtersOn={false}
+      />,
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const list = screen.getByTestId('midi-list');
+    const handle = screen.getByTestId('midi-name-resize');
+    expect(list.style.getPropertyValue('--midi-name-col')).toBe(
+      `${DEFAULT_MIDI_NAME_WIDTH}px`,
+    );
+
+    fireEvent.mouseDown(handle, { clientX: 200, button: 0 });
+    fireEvent.mouseMove(document, { clientX: 280 });
+    fireEvent.mouseUp(document, { clientX: 280 });
+
+    expect(list.style.getPropertyValue('--midi-name-col')).toBe('300px');
+    expect(handle).toHaveAttribute('aria-valuenow', '300');
+    expect(storage).toHaveBeenCalledWith(
+      'ADD',
+      { nameWidth: 300 },
+      MIDI_NAME_WIDTH_STORAGE_KEY,
+    );
+  });
+
+  test('arrow keys and double-click adjust the name column', async () => {
+    const rows = [
+      { type: 'item', id: 'a', item: { id: 'a', name: 'House Piano' } },
+    ];
+    render(
+      <MidiList
+        rows={rows}
+        visibleCount={1}
+        totalCount={1}
+        filtersOn={false}
+      />,
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const list = screen.getByTestId('midi-list');
+    const handle = screen.getByRole('separator', {
+      name: 'Resize name column',
+    });
+
+    fireEvent.keyDown(handle, { key: 'ArrowRight' });
+    expect(list.style.getPropertyValue('--midi-name-col')).toBe(
+      `${DEFAULT_MIDI_NAME_WIDTH + MIDI_NAME_WIDTH_STEP}px`,
+    );
+
+    fireEvent.doubleClick(handle);
+    expect(list.style.getPropertyValue('--midi-name-col')).toBe(
+      `${DEFAULT_MIDI_NAME_WIDTH}px`,
+    );
   });
 });

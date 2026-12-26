@@ -3,10 +3,12 @@ import MidiHome from './MidiHome';
 import useMidiLibrary from '../../Hooks/midi/useMidiLibrary';
 import useMidiScan from '../../Hooks/midi/useMidiScan';
 import useMidiPackIgnores from '../../Hooks/midi/useMidiPackIgnores';
+import useMidiNameWidth from '../../Hooks/midi/useMidiNameWidth';
 
 jest.mock('../../Hooks/midi/useMidiLibrary');
 jest.mock('../../Hooks/midi/useMidiScan');
 jest.mock('../../Hooks/midi/useMidiPackIgnores');
+jest.mock('../../Hooks/midi/useMidiNameWidth');
 jest.mock('../../UI/Loaders/BarLoader/BarLoader', () => () => (
   <div>loader</div>
 ));
@@ -65,6 +67,12 @@ describe('MidiHome', () => {
       ignoreSystem: jest.fn(),
       addExtra: jest.fn(),
       removeExtra: jest.fn(),
+    });
+    useMidiNameWidth.mockReturnValue({
+      nameWidth: 220,
+      setLiveWidth: jest.fn(),
+      commitWidth: jest.fn(),
+      resetWidth: jest.fn(),
     });
   });
 

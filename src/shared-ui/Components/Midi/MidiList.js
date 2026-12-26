@@ -1,6 +1,19 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import MidiRow from './MidiRow';
+import {
+  MAX_MIDI_NAME_WIDTH,
+  MIDI_NAME_WIDTH_STEP,
+  MIN_MIDI_NAME_WIDTH,
+} from '../../Hooks/midi/midiListLayout';
+import useMidiNameWidth from '../../Hooks/midi/useMidiNameWidth';
 import styles from './MidiList.module.css';
 
 const GROUP_HEIGHT = 36;
@@ -33,8 +46,11 @@ function MidiList({
   onOpenDetail,
 }) {
   const listRef = useRef(null);
+  const dragRef = useRef(null);
   const [scrollMargin, setScrollMargin] = useState(0);
   const [expandedGroups, setExpandedGroups] = useState(() => new Set());
+  const { nameWidth, setLiveWidth, commitWidth, resetWidth } =
+    useMidiNameWidth();
   const listRows = Array.isArray(rows) ? rows : [];
   const visibleRows = useMemo(
     () => rowsWithCollapsedGroups(listRows, expandedGroups),
@@ -49,6 +65,64 @@ function MidiList({
       return next;
     });
   }, []);
+
+  const onResizeMouseDown = useCallback(
+    (event) => {
+      if (event.button > 0) return;
+      const startX = event.clientX;
+      const startW = nameWidth;
+      const previousCursor = document.body.style.cursor;
+      document.body.style.cursor = 'col-resize';
+      const handleMove = (moveEvent) => {
+        setLiveWidth(startW + moveEvent.clientX - startX);
+      };
+      const handleUp = (upEvent) => {
+        document.body.style.cursor = previousCursor;
+        document.removeEventListener('mousemove', handleMove);
+        document.removeEventListener('mouseup', handleUp);
+        dragRef.current = null;
+        commitWidth(startW + upEvent.clientX - startX);
+      };
+      dragRef.current = { handleMove, handleUp };
+      document.addEventListener('mousemove', handleMove);
+      document.addEventListener('mouseup', handleUp);
+    },
+    [commitWidth, nameWidth, setLiveWidth],
+  );
+
+  useEffect(() => {
+    return () => {
+      const drag = dragRef.current;
+      if (!drag) return;
+      document.removeEventListener('mousemove', drag.handleMove);
+      document.removeEventListener('mouseup', drag.handleUp);
+    };
+  }, []);
+
+  const onResizeKeyDown = useCallback(
+    (event) => {
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        commitWidth(nameWidth + MIDI_NAME_WIDTH_STEP);
+        return;
+      }
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        commitWidth(nameWidth - MIDI_NAME_WIDTH_STEP);
+        return;
+      }
+      if (event.key === 'Home') {
+        event.preventDefault();
+        commitWidth(MIN_MIDI_NAME_WIDTH);
+        return;
+      }
+      if (event.key === 'End') {
+        event.preventDefault();
+        commitWidth(MAX_MIDI_NAME_WIDTH);
+      }
+    },
+    [commitWidth, nameWidth],
+  );
 
   useLayoutEffect(() => {
     const element = listRef.current;
@@ -108,18 +182,49 @@ function MidiList({
       data-testid="midi-list"
       data-visible={visibleCount}
       data-total={totalCount}
+      style={{ '--midi-name-col': `${nameWidth}px` }}
     >
-      <div className={styles.header} aria-hidden="true">
-        <span>Name</span>
-        <span>Key</span>
-        <span>BPM</span>
-        <span>Bars</span>
-        <span>Role</span>
-        <span>Instrument</span>
-        <span>Style</span>
-        <span>Quality</span>
-        <span>Song</span>
-        <span />
+      <div className={styles.header}>
+        <span className={styles.nameHeader}>
+          <span className={styles.nameLabel} aria-hidden="true">
+            Name
+          </span>
+          <span
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize name column"
+            aria-valuemin={MIN_MIDI_NAME_WIDTH}
+            aria-valuemax={MAX_MIDI_NAME_WIDTH}
+            aria-valuenow={nameWidth}
+            tabIndex={0}
+            className={styles.nameResize}
+            data-testid="midi-name-resize"
+            title="Drag to show more of the name. Double-click to reset."
+            onMouseDown={onResizeMouseDown}
+            onKeyDown={onResizeKeyDown}
+            onDoubleClick={resetWidth}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M1.5 8h13M4.2 5.2 1.5 8l2.7 2.8M11.8 5.2 14.5 8l-2.7 2.8"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
+        </span>
+        <span aria-hidden="true">Key</span>
+        <span aria-hidden="true">BPM</span>
+        <span aria-hidden="true">Bars</span>
+        <span aria-hidden="true">Role</span>
+        <span aria-hidden="true">Instrument</span>
+        <span aria-hidden="true">Style</span>
+        <span aria-hidden="true">Quality</span>
+        <span aria-hidden="true">Song</span>
+        <span aria-hidden="true" />
       </div>
       <div
         className={styles.inner}

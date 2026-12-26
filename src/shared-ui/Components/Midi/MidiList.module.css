@@ -7,7 +7,7 @@
 .header {
   display: grid;
   grid-template-columns:
-    minmax(8rem, 1.7fr)
+    var(--midi-name-col, 220px)
     4.2rem
     3.1rem
     3.1rem
@@ -22,8 +22,67 @@
   font: 600 var(--apo-text-xs) / 1 var(--apo-font-ui);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  opacity: 0.62;
   border-bottom: var(--apo-hairline);
+}
+
+.header > span {
+  opacity: 0.62;
+}
+
+.header > .nameHeader {
+  opacity: 1;
+}
+
+.nameHeader {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  user-select: none;
+}
+
+.nameLabel {
+  min-width: 0;
+  flex: 1 1 auto;
+  opacity: 0.62;
+}
+
+.nameResize {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 1.4rem;
+  height: 1.25rem;
+  margin-right: -0.15rem;
+  padding: 0.08rem;
+  border: var(--apo-hairline);
+  border-radius: var(--apo-radius-control);
+  background: color-mix(in srgb, var(--iq-color-background) 22%, transparent);
+  color: inherit;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  z-index: 1;
+}
+
+.nameResize svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.nameResize:hover,
+.nameResize:focus-visible {
+  color: var(--iq-color-accent);
+  border-color: var(--iq-color-accent);
+  background: color-mix(in srgb, var(--iq-color-accent) 22%, var(--iq-color-background));
+}
+
+.nameResize:focus-visible {
+  outline: 2px solid var(--iq-color-accent);
+  outline-offset: 1px;
 }
 
 .inner {
