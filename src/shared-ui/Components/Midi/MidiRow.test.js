@@ -45,10 +45,7 @@ describe('MidiRow', () => {
     expect(screen.getByText('C min')).toBeInTheDocument();
     expect(screen.getByText('120')).toBeInTheDocument();
     expect(screen.getByText('Chords')).toBeInTheDocument();
-    expect(
-      screen.getByTestId('midi-row-quality').querySelector('input:checked')
-        .value,
-    ).toBe('must-use');
+    expect(screen.getByTestId('midi-row-quality')).toHaveValue('must-use');
   });
 
   test('prefers override name and marks missing files', () => {
@@ -67,6 +64,19 @@ describe('MidiRow', () => {
     expect(screen.getByTestId('midi-row-missing')).toBeInTheDocument();
   });
 
+  test('shows underscores in the name as spaces', () => {
+    render(
+      <MidiRow
+        item={{
+          id: 'c',
+          name: 'Cmin_90bpm_Piano_lofi',
+          quality: 'possibility',
+        }}
+      />,
+    );
+    expect(screen.getByText('Cmin 90bpm Piano lofi')).toBeInTheDocument();
+  });
+
   test('quality change and song usage patch the row', async () => {
     const onPatch = jest.fn();
     render(
@@ -81,7 +91,9 @@ describe('MidiRow', () => {
         onPatch={onPatch}
       />,
     );
-    fireEvent.click(screen.getByLabelText('Must Use'));
+    fireEvent.change(screen.getByLabelText('Quality'), {
+      target: { value: 'must-use' },
+    });
     expect(onPatch).toHaveBeenCalledWith('a', { quality: 'must-use' });
 
     fireEvent.click(screen.getByLabelText('MIDI actions'));

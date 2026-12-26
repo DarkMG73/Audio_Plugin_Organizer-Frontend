@@ -1,11 +1,15 @@
 import {
   barBucket,
+  displayMidiName,
   effectiveMidiField,
   filterMidiItems,
   flattenMidiGroups,
   groupMidiItems,
   hasActiveMidiFilters,
   matchesMidiSearch,
+  midiFacetOptions,
+  midiFilterOptionCounts,
+  packsOf,
   sortMidiItems,
 } from './filterMidiList';
 
@@ -69,6 +73,13 @@ const library = [
 ];
 
 describe('filterMidiList', () => {
+  test('displayMidiName replaces underscores with spaces', () => {
+    expect(displayMidiName('Cmin_90bpm_Piano_lofi')).toBe(
+      'Cmin 90bpm Piano lofi',
+    );
+    expect(displayMidiName('Hook__Fill')).toBe('Hook Fill');
+  });
+
   test('prefers user overrides for display fields', () => {
     expect(
       effectiveMidiField(
@@ -190,5 +201,107 @@ describe('filterMidiList', () => {
     expect(hasActiveMidiFilters({ bpmMin: '' })).toBe(false);
     expect(hasActiveMidiFilters({ bpmMin: 80 })).toBe(true);
     expect(hasActiveMidiFilters({ filters: { role: ['chords'] } })).toBe(true);
+  });
+
+  test('a nested file belongs to every non-system parent pack', () => {
+    const nested = row({
+      id: 'n',
+      name: 'Emotions Hook',
+      pack: '120bpm',
+      path: '/Users/me/Music/Niko Emotions/Cmin/House/120bpm/hook.mid',
+      usages: [],
+      tags: [],
+    });
+    expect(packsOf(nested)).toEqual([
+      'Niko Emotions',
+      'Cmin',
+      'House',
+      '120bpm',
+    ]);
+    expect(
+      filterMidiItems([nested, ...library], {
+        filters: { pack: ['Niko Emotions'] },
+      }).map((item) => item.id),
+    ).toEqual(['n']);
+    expect(
+      filterMidiItems([nested], { filters: { pack: ['House'] } }).map(
+        (item) => item.id,
+      ),
+    ).toEqual(['n']);
+    expect(
+      filterMidiItems([nested], { search: 'niko' }).map((item) => item.id),
+    ).toEqual(['n']);
+    const grouped = groupMidiItems([nested], 'pack');
+    expect(grouped.map((group) => group.label)).toEqual([
+      'Niko Emotions',
+      'Cmin',
+      'House',
+      '120bpm',
+    ]);
+    expect(grouped.every((group) => group.items[0].id === 'n')).toBe(true);
+    const packRows = flattenMidiGroups(grouped);
+    expect(packRows.filter((entry) => entry.type === 'item')).toHaveLength(4);
+    expect(
+      new Set(
+        packRows
+          .filter((entry) => entry.type === 'item')
+          .map((entry) => entry.id),
+      ).size,
+    ).toBe(4);
+    const facets = midiFacetOptions([nested]);
+    expect(facets.packs.map((option) => option.value)).toEqual([
+      '120bpm',
+      'Cmin',
+      'House',
+      'Niko Emotions',
+    ]);
+    expect(facets.packs.map((option) => option.label)).toEqual([
+      '120bpm',
+      'Cmin',
+      'House',
+      'Niko Emotions',
+    ]);
+    expect(
+      facets.packs.some((option) => option.value.includes('/Users')),
+    ).toBe(false);
+    const counts = midiFilterOptionCounts([nested]);
+    expect(counts.pack['Niko Emotions']).toBe(1);
+    expect(counts.pack['120bpm']).toBe(1);
+    expect(counts.quality['must-use']).toBe(1);
+  });
+
+  test('ignored pack folders leave search and grouping of other packs alone', () => {
+    const nested = row({
+      id: 'n',
+      name: 'Emotions Hook',
+      pack: '120bpm',
+      path: '/Users/me/Music/Niko Emotions/Cmin/House/120bpm/hook.mid',
+      usages: [],
+      tags: [],
+    });
+    const rules = { extra: ['House'], allowed: [] };
+    expect(packsOf(nested, rules)).toEqual([
+      'Niko Emotions',
+      'Cmin',
+      '120bpm',
+    ]);
+    expect(
+      groupMidiItems([nested], 'pack', rules).map((group) => group.label),
+    ).toEqual(['Niko Emotions', 'Cmin', '120bpm']);
+    expect(
+      midiFacetOptions([nested], rules).packs.map((option) => option.value),
+    ).toEqual(['120bpm', 'Cmin', 'Niko Emotions']);
+    expect(
+      filterMidiItems([nested], { search: 'house' }, rules).map(
+        (item) => item.id,
+      ),
+    ).toEqual(['n']);
+    expect(
+      filterMidiItems(
+        [nested],
+        { filters: { pack: ['House'] } },
+        rules,
+      ),
+    ).toEqual([]);
   });
 });

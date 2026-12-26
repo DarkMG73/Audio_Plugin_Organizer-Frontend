@@ -117,26 +117,18 @@
   resize: vertical;
 }
 
-.qualityGroup {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-}
-
-.qualityGroup label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.25rem 0.5rem;
+.qualitySelect {
+  width: 100%;
+  max-width: 16rem;
+  margin: 0;
+  box-sizing: border-box;
+  padding: 0.4rem 0.5rem;
   border-radius: var(--apo-radius-control);
-  border: 1px solid transparent;
-  cursor: pointer;
+  border: var(--apo-hairline);
+  background: color-mix(in srgb, var(--iq-color-background) 16%, transparent);
+  color: inherit;
   font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
-}
-
-.qualityGroup label[data-selected='true'] {
-  border-color: color-mix(in srgb, var(--iq-color-accent) 55%, transparent);
-  background: color-mix(in srgb, var(--iq-color-accent) 18%, transparent);
+  cursor: pointer;
 }
 
 .usageList {

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import MidiList from './MidiList';
 
 jest.mock('./MidiRow', () => {
@@ -93,5 +93,34 @@ describe('MidiList', () => {
       />,
     );
     expect(screen.getAllByTestId('midi-row').length).toBeLessThan(80);
+  });
+
+  test('grouped rows start collapsed and expand one group at a time', () => {
+    const rows = [
+      { type: 'group', id: 'pack:House Pack', label: 'House Pack', count: 1 },
+      { type: 'item', id: 'a', item: { id: 'a', name: 'House Piano' } },
+      { type: 'group', id: 'pack:Trap', label: 'Trap', count: 1 },
+      { type: 'item', id: 'b', item: { id: 'b', name: 'Trap Hats' } },
+    ];
+    render(
+      <MidiList
+        rows={rows}
+        visibleCount={2}
+        totalCount={2}
+        filtersOn={false}
+      />,
+    );
+    const houseGroup = screen.getByRole('button', { name: /House Pack/ });
+    const trapGroup = screen.getByRole('button', { name: /Trap/ });
+    expect(houseGroup).toHaveAttribute('aria-expanded', 'false');
+    expect(trapGroup).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('House Piano')).not.toBeInTheDocument();
+    expect(screen.queryByText('Trap Hats')).not.toBeInTheDocument();
+
+    fireEvent.click(houseGroup);
+    expect(houseGroup).toHaveAttribute('aria-expanded', 'true');
+    expect(trapGroup).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByText('House Piano')).toBeInTheDocument();
+    expect(screen.queryByText('Trap Hats')).not.toBeInTheDocument();
   });
 });

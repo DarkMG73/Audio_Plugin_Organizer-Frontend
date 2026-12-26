@@ -9,32 +9,50 @@ import {
   MIDI_STYLE_OPTIONS,
   MIDI_USAGE_OPTIONS,
 } from '../../data/midiOptions';
+import { displayMidiName } from '../../Hooks/midi/filterMidiList';
 
 function topicChecked(filters, topic, value) {
-  const selected = filters && Array.isArray(filters.filters[topic])
-    ? filters.filters[topic]
-    : [];
+  const selected =
+    filters && Array.isArray(filters.filters[topic])
+      ? filters.filters[topic]
+      : [];
   return selected.some((item) => String(item) === String(value));
 }
 
-function FilterTopic({ title, topic, options, filters }) {
-  if (!options || options.length === 0) return null;
+function topicCount(counts, topic, value) {
+  if (!counts || !counts[topic]) return 0;
+  return Number(counts[topic][value]) || 0;
+}
+
+function FilterTopic({ title, topic, options, filters, counts }) {
+  const visible = (options || []).filter((option) => {
+    const count = topicCount(counts, topic, option.value);
+    return count > 0 || topicChecked(filters, topic, option.value);
+  });
+  if (visible.length === 0) return null;
   return (
     <details className={styles.topic} open>
       <summary>{title}</summary>
       <div className={styles.options}>
-        {options.map((option) => {
+        {visible.map((option) => {
           const value = option.value;
-          const id = `midi-filter-${topic}-${String(value).replace(/\s+/g, '-')}`;
+          const count = topicCount(counts, topic, value);
+          const label = displayMidiName(option.label || value);
+          const id =
+            'midi-filter-' + topic + '-' + String(value).replace(/\s+/g, '-');
           return (
             <label key={value} className={styles.option} htmlFor={id}>
               <input
                 id={id}
                 type="checkbox"
+                aria-label={label}
                 checked={topicChecked(filters, topic, value)}
                 onChange={() => filters.toggleFilter(topic, value)}
               />
-              {option.label}
+              <span>{label}</span>
+              <span className={styles.optionCount} aria-hidden="true">
+                {count}
+              </span>
             </label>
           );
         })}
@@ -46,10 +64,13 @@ function FilterTopic({ title, topic, options, filters }) {
 function MidiFilter({ filters }) {
   if (!filters) return null;
   const facets = filters.facets || {};
+  const counts = filters.counts || {};
   const styleOptions =
     facets.styles && facets.styles.length > 0
       ? mergeOptions(MIDI_STYLE_OPTIONS, facets.styles)
       : MIDI_STYLE_OPTIONS;
+  const packOptions =
+    facets.packs && facets.packs.length > 0 ? facets.packs : [];
 
   return (
     <div className={styles.wrap} data-testid="midi-filter">
@@ -68,42 +89,49 @@ function MidiFilter({ filters }) {
         topic="quality"
         options={MIDI_QUALITY_OPTIONS}
         filters={filters}
+        counts={counts}
       />
       <FilterTopic
         title="Usage"
         topic="usage"
         options={MIDI_USAGE_OPTIONS}
         filters={filters}
+        counts={counts}
       />
       <FilterTopic
         title="Song"
         topic="song"
         options={facets.songs}
         filters={filters}
+        counts={counts}
       />
       <FilterTopic
         title="Role"
         topic="role"
         options={MIDI_ROLE_OPTIONS}
         filters={filters}
+        counts={counts}
       />
       <FilterTopic
         title="Instrument"
         topic="instrument"
         options={MIDI_INSTRUMENT_OPTIONS}
         filters={filters}
+        counts={counts}
       />
       <FilterTopic
         title="Key"
         topic="key"
         options={MIDI_KEY_OPTIONS}
         filters={filters}
+        counts={counts}
       />
       <FilterTopic
         title="Mode"
         topic="keyMode"
         options={MIDI_KEY_MODE_OPTIONS}
         filters={filters}
+        counts={counts}
       />
       <div className={styles.topic}>
         <p className={styles.bpmLabel}>BPM</p>
@@ -139,36 +167,42 @@ function MidiFilter({ filters }) {
         topic="style"
         options={styleOptions}
         filters={filters}
+        counts={counts}
       />
       <FilterTopic
         title="Pack"
         topic="pack"
-        options={facets.packs}
+        options={packOptions}
         filters={filters}
+        counts={counts}
       />
       <FilterTopic
         title="Time signature"
         topic="timeSignature"
         options={facets.timeSignatures}
         filters={filters}
+        counts={counts}
       />
       <FilterTopic
         title="Length"
         topic="bars"
         options={MIDI_BAR_OPTIONS}
         filters={filters}
+        counts={counts}
       />
       <FilterTopic
         title="Missing files"
         topic="missing"
         options={[{ value: 'missing', label: 'Missing on disk' }]}
         filters={filters}
+        counts={counts}
       />
       <FilterTopic
         title="Favorite"
         topic="favorite"
         options={[{ value: 'favorite', label: 'Favorites' }]}
         filters={filters}
+        counts={counts}
       />
     </div>
   );

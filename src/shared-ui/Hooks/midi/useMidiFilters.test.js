@@ -67,4 +67,26 @@ describe('useMidiFilters', () => {
     expect(result.current.visibleCount).toBe(2);
     expect(result.current.hideLowQuality).toBe(false);
   });
+
+  test('counts and pack facets include every non-system ancestor folder', () => {
+    const nested = [
+      {
+        id: 'n',
+        name: 'Hook',
+        path: '/Users/me/Music/Niko Emotions/Cmin/House/120bpm/hook.mid',
+        pack: '120bpm',
+      },
+    ];
+    const { result } = renderHook(() => useMidiFilters(nested));
+    expect(result.current.facets.packs.map((item) => item.value)).toEqual([
+      '120bpm',
+      'Cmin',
+      'House',
+      'Niko Emotions',
+    ]);
+    expect(result.current.counts.pack['Niko Emotions']).toBe(1);
+    expect(result.current.counts.pack['120bpm']).toBe(1);
+    expect(result.current.counts.quality.possibility).toBe(1);
+    expect(result.current.counts.usage.unused).toBe(1);
+  });
 });

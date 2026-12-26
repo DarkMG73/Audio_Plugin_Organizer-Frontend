@@ -3,6 +3,7 @@ import {
   midiQualityLabel,
   midiRoleLabel,
 } from '../../data/midiOptions';
+import { packsOfMidiRow } from './midiPacks';
 
 const KEY_ORDER = [
   'C',
@@ -38,6 +39,14 @@ export function effectiveMidiField(row, key) {
     return overrides[key];
   }
   return row[key];
+}
+
+export function displayMidiName(value) {
+  if (value == null) return '';
+  return String(value)
+    .replace(/_/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 export function compactText(value) {
@@ -101,13 +110,17 @@ export function bpmBucket(bpm) {
   return `${start}–${start + 9}`;
 }
 
+export function packsOf(row, packRules) {
+  return packsOfMidiRow(row, effectiveMidiField, packRules);
+}
+
 function searchHaystack(row) {
   const instruments = effectiveMidiField(row, 'instruments');
   const tags = row && Array.isArray(row.tags) ? row.tags : [];
   return normalizeText(
     [
       effectiveMidiField(row, 'name'),
-      effectiveMidiField(row, 'pack'),
+      ...packsOf(row),
       effectiveMidiField(row, 'folder'),
       row && row.notes,
       effectiveMidiField(row, 'style'),
@@ -174,7 +187,7 @@ function matchesBars(row, chosenValues) {
   return chosenValues.some((chosen) => String(chosen) === bucket);
 }
 
-function matchesCategory(row, filterName, chosenValues) {
+function matchesCategory(row, filterName, chosenValues, packRules) {
   if (!Array.isArray(chosenValues) || chosenValues.length === 0) return true;
   if (filterName === 'usage') return matchesUsage(row, chosenValues);
   if (filterName === 'song') return matchesSong(row, chosenValues);
@@ -183,6 +196,12 @@ function matchesCategory(row, filterName, chosenValues) {
   if (filterName === 'bars') return matchesBars(row, chosenValues);
   if (filterName === 'instrument') {
     return matchesUsageOrArray(effectiveMidiField(row, 'instruments'), chosenValues);
+  }
+  if (filterName === 'pack') {
+    const packs = packsOf(row, packRules);
+    return chosenValues.some((chosen) =>
+      packs.some((pack) => compactText(pack) === compactText(chosen)),
+    );
   }
   const field =
     filterName === 'timeSignature'
@@ -228,7 +247,7 @@ export function hasActiveMidiFilters(query) {
   );
 }
 
-export function filterMidiItems(items, query) {
+export function filterMidiItems(items, query, packRules) {
   const list = Array.isArray(items) ? items : [];
   const filters = (query && query.filters) || {};
   const hideLowQuality = Boolean(query && query.hideLowQuality);
@@ -246,7 +265,7 @@ export function filterMidiItems(items, query) {
       return false;
     }
     return categoryKeys.every((name) =>
-      matchesCategory(row, name, filters[name]),
+      matchesCategory(row, name, filters[name], packRules),
     );
   });
 }
@@ -328,13 +347,21 @@ export function sortMidiItems(items, sortBy = 'name') {
   return list;
 }
 
+function packGroupEntries(row, packRules) {
+  const packs = packsOf(row, packRules);
+  if (packs.length === 0) {
+    return [{ key: 'pack:none', label: 'No pack' }];
+  }
+  return packs.map((pack) => ({
+    key: `pack:${pack}`,
+    label: String(pack),
+  }));
+}
+
 function groupKeyAndLabel(row, groupBy) {
   if (groupBy === 'pack') {
-    const pack =
-      effectiveMidiField(row, 'pack') ||
-      effectiveMidiField(row, 'folder') ||
-      'No pack';
-    return { key: `pack:${pack}`, label: String(pack) };
+    const entries = packGroupEntries(row);
+    return entries[entries.length - 1];
   }
   if (groupBy === 'key') {
     const pitch = effectiveMidiField(row, 'key');
@@ -377,7 +404,7 @@ function groupKeyAndLabel(row, groupBy) {
   return { key: 'all', label: '' };
 }
 
-export function groupMidiItems(items, groupBy = 'none') {
+export function groupMidiItems(items, groupBy = 'none', packRules) {
   const list = Array.isArray(items) ? items : [];
   if (!groupBy || groupBy === 'none') {
     return [{ key: 'all', label: '', items: list }];
@@ -385,14 +412,19 @@ export function groupMidiItems(items, groupBy = 'none') {
   const groups = [];
   const indexByKey = new Map();
   list.forEach((row) => {
-    const { key, label } = groupKeyAndLabel(row, groupBy);
-    let group = indexByKey.get(key);
-    if (!group) {
-      group = { key, label, items: [] };
-      indexByKey.set(key, group);
-      groups.push(group);
-    }
-    group.items.push(row);
+    const entries =
+      groupBy === 'pack'
+        ? packGroupEntries(row, packRules)
+        : [groupKeyAndLabel(row, groupBy)];
+    entries.forEach(({ key, label }) => {
+      let group = indexByKey.get(key);
+      if (!group) {
+        group = { key, label, items: [] };
+        indexByKey.set(key, group);
+        groups.push(group);
+      }
+      group.items.push(row);
+    });
   });
   return groups;
 }
@@ -404,26 +436,28 @@ export function flattenMidiGroups(groups) {
       rows.push({
         type: 'group',
         id: group.key,
-        label: group.label,
+        label: displayMidiName(group.label),
         count: group.items.length,
       });
     }
     (group.items || []).forEach((item) => {
-      rows.push({ type: 'item', id: item.id, item });
+      rows.push({
+        type: 'item',
+        id: `${group.key}:${item.id}`,
+        item,
+      });
     });
   });
   return rows;
 }
 
-export function midiFacetOptions(items) {
+export function midiFacetOptions(items, packRules) {
   const packs = new Set();
   const songs = new Set();
   const timeSignatures = new Set();
   const styles = new Set();
   (Array.isArray(items) ? items : []).forEach((row) => {
-    const pack =
-      effectiveMidiField(row, 'pack') || effectiveMidiField(row, 'folder');
-    if (pack) packs.add(String(pack));
+    packsOf(row, packRules).forEach((pack) => packs.add(String(pack)));
     const style = effectiveMidiField(row, 'style');
     if (style) styles.add(String(style));
     const timeSignature = effectiveMidiField(row, 'timeSignature');
@@ -433,11 +467,54 @@ export function midiFacetOptions(items) {
   const asOptions = (set) =>
     Array.from(set)
       .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
-      .map((value) => ({ value, label: value }));
+      .map((value) => ({ value, label: displayMidiName(value) }));
   return {
     packs: asOptions(packs),
     songs: asOptions(songs),
     timeSignatures: asOptions(timeSignatures),
     styles: asOptions(styles),
   };
+}
+
+function bumpCount(counts, topic, value) {
+  if (value == null || value === '') return;
+  const key = String(value);
+  if (!counts[topic]) counts[topic] = {};
+  counts[topic][key] = (counts[topic][key] || 0) + 1;
+}
+
+export function midiFilterOptionCounts(items, packRules) {
+  const counts = {};
+  (Array.isArray(items) ? items : []).forEach((row) => {
+    bumpCount(
+      counts,
+      'quality',
+      effectiveMidiField(row, 'quality') || 'possibility',
+    );
+    const kinds = usageKindsOf(row);
+    if (kinds.size === 0) bumpCount(counts, 'usage', 'unused');
+    kinds.forEach((kind) => bumpCount(counts, 'usage', kind));
+    songNamesOf(row).forEach((name) => bumpCount(counts, 'song', name));
+    bumpCount(counts, 'role', effectiveMidiField(row, 'role') || 'other');
+    const instruments = effectiveMidiField(row, 'instruments');
+    (Array.isArray(instruments)
+      ? instruments
+      : instruments
+        ? [instruments]
+        : []
+    ).forEach((instrument) => bumpCount(counts, 'instrument', instrument));
+    bumpCount(counts, 'key', effectiveMidiField(row, 'key'));
+    bumpCount(counts, 'keyMode', effectiveMidiField(row, 'keyMode'));
+    bumpCount(counts, 'style', effectiveMidiField(row, 'style'));
+    packsOf(row, packRules).forEach((pack) => bumpCount(counts, 'pack', pack));
+    bumpCount(
+      counts,
+      'timeSignature',
+      effectiveMidiField(row, 'timeSignature'),
+    );
+    bumpCount(counts, 'bars', barBucket(effectiveMidiField(row, 'barCount')));
+    if (row && row.missing) bumpCount(counts, 'missing', 'missing');
+    if (row && row.favorite) bumpCount(counts, 'favorite', 'favorite');
+  });
+  return counts;
 }

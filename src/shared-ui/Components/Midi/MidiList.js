@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import MidiRow from './MidiRow';
 import styles from './MidiList.module.css';
@@ -6,6 +6,21 @@ import styles from './MidiList.module.css';
 const GROUP_HEIGHT = 36;
 
 const ROW_HEIGHT = 56;
+
+function rowsWithCollapsedGroups(listRows, expandedGroups) {
+  const visible = [];
+  let includeItems = true;
+  listRows.forEach((row) => {
+    if (!row) return;
+    if (row.type === 'group') {
+      visible.push(row);
+      includeItems = expandedGroups.has(row.id);
+      return;
+    }
+    if (includeItems) visible.push(row);
+  });
+  return visible;
+}
 
 function MidiList({
   rows,
@@ -19,7 +34,21 @@ function MidiList({
 }) {
   const listRef = useRef(null);
   const [scrollMargin, setScrollMargin] = useState(0);
+  const [expandedGroups, setExpandedGroups] = useState(() => new Set());
   const listRows = Array.isArray(rows) ? rows : [];
+  const visibleRows = useMemo(
+    () => rowsWithCollapsedGroups(listRows, expandedGroups),
+    [listRows, expandedGroups],
+  );
+
+  const toggleGroup = useCallback((groupId) => {
+    setExpandedGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(groupId)) next.delete(groupId);
+      else next.add(groupId);
+      return next;
+    });
+  }, []);
 
   useLayoutEffect(() => {
     const element = listRef.current;
@@ -36,23 +65,23 @@ function MidiList({
     const observer = new ResizeObserver(update);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [listRows.length]);
+  }, [visibleRows.length]);
 
   const estimateSize = useCallback(
     (index) =>
-      listRows[index] && listRows[index].type === 'group'
+      visibleRows[index] && visibleRows[index].type === 'group'
         ? GROUP_HEIGHT
         : ROW_HEIGHT,
-    [listRows],
+    [visibleRows],
   );
 
   const virtualizer = useWindowVirtualizer({
-    count: listRows.length,
+    count: visibleRows.length,
     estimateSize,
     overscan: 6,
     scrollMargin,
     getItemKey: (index) => {
-      const row = listRows[index];
+      const row = visibleRows[index];
       if (!row) return index;
       return row.type === 'group' ? `g:${row.id}` : `i:${row.id}`;
     },
@@ -60,7 +89,7 @@ function MidiList({
 
   useLayoutEffect(() => {
     virtualizer.measure();
-  }, [listRows.length, virtualizer]);
+  }, [visibleRows.length, virtualizer]);
 
   if (listRows.length === 0) {
     return (
@@ -101,8 +130,10 @@ function MidiList({
         }}
       >
         {virtualizer.getVirtualItems().map((virtualRow) => {
-          const row = listRows[virtualRow.index];
+          const row = visibleRows[virtualRow.index];
           if (!row) return null;
+          const groupOpen =
+            row.type === 'group' && expandedGroups.has(row.id);
           return (
             <div
               key={virtualRow.key}
@@ -120,9 +151,16 @@ function MidiList({
               }}
             >
               {row.type === 'group' ? (
-                <h3 className={styles.group} data-testid="midi-group">
-                  {row.label}
-                  <span className={styles.groupCount}>{row.count}</span>
+                <h3 className={styles.groupHeading} data-testid="midi-group">
+                  <button
+                    type="button"
+                    className={styles.group}
+                    aria-expanded={groupOpen}
+                    onClick={() => toggleGroup(row.id)}
+                  >
+                    <span className={styles.groupLabel}>{row.label}</span>
+                    <span className={styles.groupCount}>{row.count}</span>
+                  </button>
                 </h3>
               ) : (
                 <MidiRow

@@ -2,10 +2,12 @@ import { memo, useRef } from 'react';
 import styles from './MidiRow.module.css';
 import {
   MIDI_QUALITY_OPTIONS,
-  midiQualityLabel,
   midiRoleLabel,
 } from '../../data/midiOptions';
-import { effectiveMidiField } from '../../Hooks/midi/filterMidiList';
+import {
+  displayMidiName,
+  effectiveMidiField,
+} from '../../Hooks/midi/filterMidiList';
 import {
   applyMidiUsage,
   usageBadgeLabel,
@@ -60,7 +62,9 @@ function closeMenu(menuRef) {
 function MidiRow({ item, songNames, onPatch, onRemove, onOpenDetail }) {
   const menuRef = useRef(null);
   if (!item) return null;
-  const name = effectiveMidiField(item, 'name') || fileFallback(item);
+  const name = displayMidiName(
+    effectiveMidiField(item, 'name') || fileFallback(item),
+  );
   const quality = effectiveMidiField(item, 'quality') || 'possibility';
   const role = effectiveMidiField(item, 'role');
   const style = effectiveMidiField(item, 'style');
@@ -197,30 +201,23 @@ function MidiRow({ item, songNames, onPatch, onRemove, onOpenDetail }) {
       <span className={styles.cell} data-label="Style">
         {style || '—'}
       </span>
-      <div
-        className={styles.qualityGroup}
-        role="radiogroup"
-        aria-label="Quality"
-        data-testid="midi-row-quality"
-      >
-        {MIDI_QUALITY_OPTIONS.map((option) => (
-          <label
-            key={option.value}
-            className={styles.qualityOption}
-            data-quality={option.value}
-            data-selected={quality === option.value ? 'true' : 'false'}
-          >
-            <input
-              type="radio"
-              name={`midi-quality-${item.id}`}
-              value={option.value}
-              checked={quality === option.value}
-              onChange={() => patch({ quality: option.value })}
-            />
-            {option.label}
-          </label>
-        ))}
-      </div>
+      <label className={styles.qualityGroup}>
+        <span className={styles.srOnly}>Quality</span>
+        <select
+          className={styles.qualitySelect}
+          aria-label="Quality"
+          data-testid="midi-row-quality"
+          data-quality={quality}
+          value={quality}
+          onChange={(event) => patch({ quality: event.target.value })}
+        >
+          {MIDI_QUALITY_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
       <div className={styles.songs} data-testid="midi-row-songs">
         {usages.slice(0, 2).map((usage) => (
           <span
@@ -281,7 +278,6 @@ function MidiRow({ item, songNames, onPatch, onRemove, onOpenDetail }) {
           </button>
         </div>
       </details>
-      <span className={styles.srOnly}>{midiQualityLabel(quality)}</span>
     </article>
   );
 }

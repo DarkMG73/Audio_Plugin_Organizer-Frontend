@@ -4,8 +4,10 @@ import {
   MIDI_GROUP_BY_OPTIONS,
   MIDI_SORT_OPTIONS,
 } from '../../data/midiOptions';
+import { libraryPackFolderNames } from '../../Hooks/midi/midiPacks';
+import MidiPackIgnores from './MidiPackIgnores';
 
-function MidiSearch({ filters }) {
+function MidiSearch({ filters, packIgnores, items }) {
   const inputRef = useRef(null);
 
   useEffect(() => {
@@ -103,6 +105,13 @@ function MidiSearch({ filters }) {
             ))}
           </select>
         </label>
+        <MidiPackIgnores
+          packIgnores={packIgnores}
+          libraryNames={libraryPackFolderNames(
+            items,
+            packIgnores && packIgnores.rules,
+          )}
+        />
       </div>
     </div>
   );

@@ -54,6 +54,17 @@ describe('MidiDetailDialog', () => {
     });
   });
 
+  test('quality dropdown patches the item', () => {
+    const onPatch = jest.fn();
+    render(
+      <MidiDetailDialog item={item} onPatch={onPatch} onClose={jest.fn()} />,
+    );
+    fireEvent.change(screen.getByTestId('midi-detail-quality'), {
+      target: { value: 'must-use' },
+    });
+    expect(onPatch).toHaveBeenCalledWith('a', { quality: 'must-use' });
+  });
+
   test('Escape closes the dialog', () => {
     const onClose = jest.fn();
     render(

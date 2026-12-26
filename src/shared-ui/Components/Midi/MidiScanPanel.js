@@ -1,5 +1,6 @@
 import BarLoader from '../../UI/Loaders/BarLoader/BarLoader';
 import { MIDI_SCAN_PAUSE_BUTTON_MS } from '../../Hooks/midi/useMidiScan';
+import { displayMidiName } from '../../Hooks/midi/filterMidiList';
 import { folderLabelFromPath, groupFilesByFolder } from './midiScanReview';
 import styles from './MidiScanPanel.module.css';
 
@@ -76,10 +77,11 @@ function FileReviewTable({ files }) {
         <span>File</span>
       </div>
       {groups.map((group) => (
-        <div key={group.folderPath} className={styles.fileGroup}>
-          <h4 className={styles.fileGroupHeading} title={group.folderPath}>
-            {group.folderLabel}
-          </h4>
+        <details key={group.folderPath} className={styles.fileGroup}>
+          <summary className={styles.fileGroupHeading} title={group.folderPath}>
+            <span>{group.folderLabel}</span>
+            <span className={styles.fileGroupCount}>{group.files.length}</span>
+          </summary>
           {group.files.map((file) => (
             <div
               key={file.path || file.fileName}
@@ -87,12 +89,12 @@ function FileReviewTable({ files }) {
               title={file.path}
             >
               <span className={styles.fileName}>
-                {file.name || file.fileName}
+                {displayMidiName(file.name || file.fileName)}
               </span>
               <span className={styles.fileFileName}>{file.fileName}</span>
             </div>
           ))}
-        </div>
+        </details>
       ))}
     </div>
   );

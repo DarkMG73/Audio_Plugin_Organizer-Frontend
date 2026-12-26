@@ -39,6 +39,23 @@ describe('MidiSearch', () => {
     expect(filters.setGroupBy).toHaveBeenCalledWith('pack');
   });
 
+  test('shows Not packs next to grouping when packIgnores is provided', () => {
+    render(
+      <MidiSearch
+        filters={filtersStub()}
+        packIgnores={{
+          rules: { extra: [], allowed: [] },
+          allowSystem: jest.fn(),
+          ignoreSystem: jest.fn(),
+          addExtra: jest.fn(),
+          removeExtra: jest.fn(),
+        }}
+        items={[]}
+      />,
+    );
+    expect(screen.getByText('Not packs')).toBeInTheDocument();
+  });
+
   test('shows filtered counts', () => {
     render(
       <MidiSearch

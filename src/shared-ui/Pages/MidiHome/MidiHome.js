@@ -13,6 +13,7 @@ import { ErrorBoundary } from '../../Components/ErrorHandling/ErrorBoundary/Erro
 import useMidiLibrary from '../../Hooks/midi/useMidiLibrary';
 import useMidiScan from '../../Hooks/midi/useMidiScan';
 import useMidiFilters from '../../Hooks/midi/useMidiFilters';
+import useMidiPackIgnores from '../../Hooks/midi/useMidiPackIgnores';
 import appLogo from '../../assets/logos/icon.png';
 
 const FILTER_CARD_STYLES = {
@@ -42,7 +43,8 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
   const desktop = Boolean(isDesktopApp);
   const library = useMidiLibrary({ enabled: desktop });
   const scan = useMidiScan({ enabled: desktop });
-  const midiFilters = useMidiFilters(library.items);
+  const packIgnores = useMidiPackIgnores();
+  const midiFilters = useMidiFilters(library.items, packIgnores.rules);
   const [detailId, setDetailId] = useState(null);
   const detailItem =
     detailId && Array.isArray(library.items)
@@ -171,7 +173,11 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
             ) : (
               <ErrorBoundary>
                 <Fragment>
-                  <MidiSearch filters={midiFilters} />
+                  <MidiSearch
+                    filters={midiFilters}
+                    packIgnores={packIgnores}
+                    items={library.items}
+                  />
                   {library.pending > 0 && (
                     <p className={styles['library-pending']}>
                       Parsing {library.pending} remaining…

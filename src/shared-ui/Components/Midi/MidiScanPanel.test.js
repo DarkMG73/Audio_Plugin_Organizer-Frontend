@@ -196,6 +196,44 @@ describe('MidiScanPanel', () => {
     expect(continueScan).toHaveBeenCalled();
   });
 
+  test('paused file groups start collapsed and expand on the heading click', () => {
+    render(
+      <MidiScanPanel
+        scan={scanStub({
+          status: 'paused',
+          review: {
+            files: [
+              {
+                name: 'Hook',
+                fileName: 'hook.mid',
+                path: '/Users/me/Music/MIDI Packs/hook.mid',
+                folder: '/Users/me/Music/MIDI Packs',
+              },
+              {
+                name: 'Loop',
+                fileName: 'loop.mid',
+                path: '/Users/me/Music/Loops/loop.mid',
+                folder: '/Users/me/Music/Loops',
+              },
+            ],
+            finishedFolders: [],
+            remainingFolders: [],
+            partialFolder: '',
+          },
+        })}
+      />,
+    );
+    const groups = screen
+      .getByTestId('midi-scan-review-files')
+      .querySelectorAll('details');
+    expect(groups).toHaveLength(2);
+    expect(groups[0].open).toBe(false);
+    expect(groups[1].open).toBe(false);
+    fireEvent.click(groups[0].querySelector('summary'));
+    expect(groups[0].open).toBe(true);
+    expect(groups[1].open).toBe(false);
+  });
+
   test('paused review still shows save and continue when the snapshot is empty', () => {
     render(<MidiScanPanel scan={scanStub({ status: 'paused', review: null })} />);
     expect(screen.getByRole('button', { name: 'Save current list' })).toBeInTheDocument();

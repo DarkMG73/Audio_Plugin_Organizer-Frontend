@@ -175,24 +175,20 @@ function MidiDetailDialog({ item, songNames, onPatch, onClose }) {
         </header>
         <div className={styles.body}>
           <section>
-            <h3>Quality</h3>
-            <div className={styles.qualityGroup} role="radiogroup" aria-label="Quality">
+            <h3 id="midi-detail-quality-heading">Quality</h3>
+            <select
+              className={styles.qualitySelect}
+              aria-labelledby="midi-detail-quality-heading"
+              data-testid="midi-detail-quality"
+              value={quality}
+              onChange={(event) => patch({ quality: event.target.value })}
+            >
               {MIDI_QUALITY_OPTIONS.map((option) => (
-                <label
-                  key={option.value}
-                  data-selected={quality === option.value ? 'true' : 'false'}
-                >
-                  <input
-                    type="radio"
-                    name={`midi-detail-quality-${item.id}`}
-                    value={option.value}
-                    checked={quality === option.value}
-                    onChange={() => patch({ quality: option.value })}
-                  />
+                <option key={option.value} value={option.value}>
                   {option.label}
-                </label>
+                </option>
               ))}
-            </div>
+            </select>
           </section>
           <section>
             <h3>Notes</h3>

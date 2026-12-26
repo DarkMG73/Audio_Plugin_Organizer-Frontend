@@ -1,10 +1,12 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import MidiHome from './MidiHome';
 import useMidiLibrary from '../../Hooks/midi/useMidiLibrary';
 import useMidiScan from '../../Hooks/midi/useMidiScan';
+import useMidiPackIgnores from '../../Hooks/midi/useMidiPackIgnores';
 
 jest.mock('../../Hooks/midi/useMidiLibrary');
 jest.mock('../../Hooks/midi/useMidiScan');
+jest.mock('../../Hooks/midi/useMidiPackIgnores');
 jest.mock('../../UI/Loaders/BarLoader/BarLoader', () => () => (
   <div>loader</div>
 ));
@@ -57,6 +59,13 @@ describe('MidiHome', () => {
       remove: jest.fn(),
     });
     useMidiScan.mockReturnValue({ ...idleScan, runScan: jest.fn() });
+    useMidiPackIgnores.mockReturnValue({
+      rules: { extra: [], allowed: [] },
+      allowSystem: jest.fn(),
+      ignoreSystem: jest.fn(),
+      addExtra: jest.fn(),
+      removeExtra: jest.fn(),
+    });
   });
 
   test('desktop empty state offers Scan MIDI', () => {
@@ -123,4 +132,119 @@ describe('MidiHome', () => {
     fireEvent.click(screen.getByRole('button', { name: 'House Piano' }));
     expect(screen.getByTestId('midi-detail-dialog')).toBeInTheDocument();
   });
+
+  test('pack filters from ancestor folders still list the matching MIDI file', async () => {
+    useMidiLibrary.mockReturnValue({
+      items: [
+        {
+          id: 'n1',
+          name: 'Emotions Hook',
+          path: '/Users/me/Music/Niko Emotions/Cmin/House/120bpm/hook.mid',
+          pack: '120bpm',
+          style: 'house',
+          role: 'melody',
+          quality: 'possibility',
+        },
+        {
+          id: 't1',
+          name: 'Trap Hats',
+          path: '/Users/me/Music/Trap/hats.mid',
+          pack: 'Trap',
+          style: 'trap',
+          role: 'rhythm',
+          quality: 'possibility',
+        },
+      ],
+      pending: 0,
+      status: 'ready',
+      refresh: jest.fn(),
+      upsert: jest.fn(),
+      remove: jest.fn(),
+    });
+    render(<MidiHome isDesktopApp />);
+    expect(screen.getByTestId('midi-search-count')).toHaveTextContent(
+      '2 MIDI files',
+    );
+    expect(
+      screen.getByRole('checkbox', { name: /^Niko Emotions$/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /^Cmin$/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole('checkbox', { name: /^120bpm$/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('checkbox', { name: /^Techno$/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(
+        '/Users/me/Music/Niko Emotions/Cmin/House/120bpm',
+      ),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', { name: /^Niko Emotions$/ }));
+    await waitFor(() => {
+      expect(screen.getByTestId('midi-search-count')).toHaveTextContent(
+        '1 of 2 MIDI files',
+      );
+    });
+    expect(screen.getByText('Emotions Hook')).toBeInTheDocument();
+    expect(screen.queryByText('Trap Hats')).not.toBeInTheDocument();
+  });
+
+  test('Group dropdown starts each group collapsed', () => {
+    useMidiLibrary.mockReturnValue({
+      items: [
+        { id: 'a', name: 'House Piano', pack: 'House Pack' },
+        { id: 'b', name: 'Trap Hats', pack: 'Trap' },
+      ],
+      pending: 0,
+      status: 'ready',
+      refresh: jest.fn(),
+      upsert: jest.fn(),
+      remove: jest.fn(),
+    });
+    render(<MidiHome isDesktopApp />);
+    fireEvent.change(screen.getByTestId('midi-group-by'), {
+      target: { value: 'pack' },
+    });
+    const houseGroup = screen.getByRole('button', { name: /House Pack/ });
+    expect(houseGroup).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('House Piano')).not.toBeInTheDocument();
+    expect(screen.queryByText('Trap Hats')).not.toBeInTheDocument();
+    fireEvent.click(houseGroup);
+    expect(houseGroup).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('House Piano')).toBeInTheDocument();
+    expect(screen.queryByText('Trap Hats')).not.toBeInTheDocument();
+  });
+
+  test('Group by Pack lists a nested file under every ancestor pack', () => {
+    useMidiLibrary.mockReturnValue({
+      items: [
+        {
+          id: 'n1',
+          name: 'Emotions Hook',
+          path: '/Users/me/Music/Niko Emotions/Cmin/House/120bpm/hook.mid',
+          pack: '120bpm',
+        },
+      ],
+      pending: 0,
+      status: 'ready',
+      refresh: jest.fn(),
+      upsert: jest.fn(),
+      remove: jest.fn(),
+    });
+    render(<MidiHome isDesktopApp />);
+    fireEvent.change(screen.getByTestId('midi-group-by'), {
+      target: { value: 'pack' },
+    });
+    expect(screen.getByRole('button', { name: /Niko Emotions/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Cmin/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^House/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /120bpm/ })).toBeInTheDocument();
+    expect(screen.queryByText('Emotions Hook')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Niko Emotions/ }));
+    expect(screen.getByText('Emotions Hook')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /120bpm/ }));
+    expect(screen.getAllByText('Emotions Hook')).toHaveLength(2);
+  });
 });
+
