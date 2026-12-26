@@ -1,6 +1,13 @@
 import BarLoader from '../../UI/Loaders/BarLoader/BarLoader';
 import { MIDI_SCAN_PAUSE_BUTTON_MS } from '../../Hooks/midi/useMidiScan';
 import { displayMidiName } from '../../Hooks/midi/filterMidiList';
+import { isIgnoredRootPath } from '../../Hooks/midi/useMidiIgnoredRoots';
+import {
+  exportMidiBackup,
+  importMidiBackup,
+  removeMissingMidiFiles,
+} from '../../Hooks/midi/midiIpc';
+import { appAlert, appConfirm } from '../../UI/Dialog/appDialog';
 import { folderLabelFromPath, groupFilesByFolder } from './midiScanReview';
 import styles from './MidiScanPanel.module.css';
 
@@ -100,7 +107,66 @@ function FileReviewTable({ files }) {
   );
 }
 
-const MidiScanPanel = ({ scan }) => {
+function FolderIgnoreButton({ ignoredRoots, folderPath }) {
+  if (!ignoredRoots || !folderPath) return null;
+  if (isIgnoredRootPath(folderPath, ignoredRoots.roots)) {
+    return (
+      <button
+        type="button"
+        onClick={() => ignoredRoots.removeRoot(folderPath)}
+      >
+        Allow folder
+      </button>
+    );
+  }
+  return (
+    <button type="button" onClick={() => ignoredRoots.addRoot(folderPath)}>
+      Ignore folder
+    </button>
+  );
+}
+
+async function backupLibrary() {
+  const result = await exportMidiBackup();
+  if (result && result.canceled) return;
+  if (!result || !result.ok) {
+    await appAlert('Could not export the MIDI library.');
+  }
+}
+
+async function restoreLibrary(onRefreshLibrary) {
+  const result = await importMidiBackup();
+  if (result && result.canceled) return;
+  if (!result || !result.ok) {
+    await appAlert('Could not restore the MIDI library.');
+    return;
+  }
+  if (onRefreshLibrary) await onRefreshLibrary();
+}
+
+async function removeMissing(missingCount, onRefreshLibrary) {
+  const count = Number(missingCount) || 0;
+  if (count <= 0) return;
+  const confirm = await appConfirm(
+    count === 1
+      ? 'Remove 1 missing MIDI file from the library? The file on disk is not deleted.'
+      : `Remove ${count} missing MIDI files from the library? Files on disk are not deleted.`,
+  );
+  if (confirm.canceled) return;
+  const result = await removeMissingMidiFiles();
+  if (!result || !result.ok) {
+    await appAlert('Could not remove missing MIDI files.');
+    return;
+  }
+  if (onRefreshLibrary) await onRefreshLibrary();
+}
+
+const MidiScanPanel = ({
+  scan,
+  ignoredRoots,
+  missingCount = 0,
+  onRefreshLibrary,
+}) => {
   if (!scan) return null;
   const busy = busyStatuses.includes(scan.status);
   const elapsedMs = scan.progress ? Number(scan.progress.elapsedMs) || 0 : 0;
@@ -145,25 +211,32 @@ const MidiScanPanel = ({ scan }) => {
             Music media libraries, app bundles, and hidden folders are skipped.
             Add a specific pack folder for a tighter scan.
           </p>
-          {Object.keys(scan.folders).map((key, index) => (
-            <div key={key} className={styles.folderRow}>
-              <label htmlFor={'midi-scan-folder-' + key}>
-                Folder {index + 1}
-              </label>
-              <input
-                id={'midi-scan-folder-' + key}
-                type="text"
-                readOnly
-                value={scan.folders[key] || ''}
-              />
-              <button type="button" onClick={() => scan.browseFolder(key)}>
-                Browse
-              </button>
-              <button type="button" onClick={() => scan.removeFolder(key)}>
-                Remove
-              </button>
-            </div>
-          ))}
+          {Object.keys(scan.folders).map((key, index) => {
+            const folderPath = scan.folders[key] || '';
+            return (
+              <div key={key} className={styles.folderRow}>
+                <label htmlFor={'midi-scan-folder-' + key}>
+                  Folder {index + 1}
+                </label>
+                <input
+                  id={'midi-scan-folder-' + key}
+                  type="text"
+                  readOnly
+                  value={folderPath}
+                />
+                <button type="button" onClick={() => scan.browseFolder(key)}>
+                  Browse
+                </button>
+                <button type="button" onClick={() => scan.removeFolder(key)}>
+                  Remove
+                </button>
+                <FolderIgnoreButton
+                  ignoredRoots={ignoredRoots}
+                  folderPath={folderPath}
+                />
+              </div>
+            );
+          })}
           <div className={styles.folderActions}>
             <button type="button" onClick={scan.addFolder}>
               Add MIDI folder
@@ -175,6 +248,82 @@ const MidiScanPanel = ({ scan }) => {
             >
               Scan these folders
             </button>
+          </div>
+          {ignoredRoots ? (
+            <div
+              className={styles.libraryActions}
+              data-testid="midi-ignored-roots"
+            >
+              <h3 className={styles.reviewHeading}>Ignored folders</h3>
+              <p className={styles.optionsHelp}>
+                Ignored folders are skipped on later scans. Files already in the
+                library stay until you remove them.
+              </p>
+              {(ignoredRoots.roots || []).length === 0 ? (
+                <p className={styles.optionsHelp}>No ignored folders.</p>
+              ) : (
+                <ul className={styles.folderList}>
+                  {ignoredRoots.roots.map((folderPath) => (
+                    <li
+                      key={folderPath}
+                      className={styles.folderListItem}
+                      title={folderPath}
+                    >
+                      <span className={styles.folderLabel}>
+                        {folderLabelFromPath(folderPath)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => ignoredRoots.removeRoot(folderPath)}
+                      >
+                        Allow again
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className={styles.folderActions}>
+                <button
+                  type="button"
+                  data-testid="midi-ignore-folder"
+                  onClick={ignoredRoots.pickRoot}
+                >
+                  Ignore a folder
+                </button>
+              </div>
+            </div>
+          ) : null}
+          <div className={styles.libraryActions} data-testid="midi-library-tools">
+            <h3 className={styles.reviewHeading}>Library</h3>
+            <p className={styles.optionsHelp}>
+              Backup saves paths and annotations, not the MIDI files themselves.
+              Restore merges by content hash.
+            </p>
+            <div className={styles.folderActions}>
+              <button
+                type="button"
+                data-testid="midi-scan-backup"
+                onClick={backupLibrary}
+              >
+                Backup library
+              </button>
+              <button
+                type="button"
+                data-testid="midi-scan-restore"
+                onClick={() => restoreLibrary(onRefreshLibrary)}
+              >
+                Restore library
+              </button>
+              <button
+                type="button"
+                data-testid="midi-scan-remove-missing"
+                onClick={() => removeMissing(missingCount, onRefreshLibrary)}
+                disabled={!missingCount}
+              >
+                Remove missing files
+                {missingCount ? ` (${missingCount})` : ''}
+              </button>
+            </div>
           </div>
         </div>
       )}

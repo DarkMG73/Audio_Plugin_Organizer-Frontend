@@ -1,9 +1,24 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import MidiScanPanel from './MidiScanPanel';
+import {
+  exportMidiBackup,
+  importMidiBackup,
+  removeMissingMidiFiles,
+} from '../../Hooks/midi/midiIpc';
+import { appAlert, appConfirm } from '../../UI/Dialog/appDialog';
 
 jest.mock('../../UI/Loaders/BarLoader/BarLoader', () => () => (
   <div>loader</div>
 ));
+jest.mock('../../Hooks/midi/midiIpc', () => ({
+  exportMidiBackup: jest.fn(() => Promise.resolve({ ok: true })),
+  importMidiBackup: jest.fn(() => Promise.resolve({ ok: true, items: [] })),
+  removeMissingMidiFiles: jest.fn(() => Promise.resolve({ ok: true, items: [] })),
+}));
+jest.mock('../../UI/Dialog/appDialog', () => ({
+  appAlert: jest.fn(() => Promise.resolve({ canceled: false })),
+  appConfirm: jest.fn(() => Promise.resolve({ canceled: false, result: true })),
+}));
 
 function scanStub(overrides) {
   return {
@@ -26,6 +41,14 @@ function scanStub(overrides) {
 }
 
 describe('MidiScanPanel', () => {
+  beforeEach(() => {
+    exportMidiBackup.mockResolvedValue({ ok: true });
+    importMidiBackup.mockResolvedValue({ ok: true, items: [] });
+    removeMissingMidiFiles.mockResolvedValue({ ok: true, items: [] });
+    appAlert.mockResolvedValue({ canceled: false });
+    appConfirm.mockResolvedValue({ canceled: false, result: true });
+  });
+
   test('default scan uses Music, Documents, and Desktop', () => {
     const scan = scanStub();
     render(<MidiScanPanel scan={scan} />);
@@ -98,6 +121,45 @@ describe('MidiScanPanel', () => {
     render(<MidiScanPanel scan={scan} />);
     fireEvent.click(screen.getByRole('button', { name: 'Scan these folders' }));
     expect(scan.runScan).toHaveBeenCalledWith({ useDefaults: false });
+  });
+
+  test('scan options backup, restore, ignore, and remove missing', async () => {
+    const addRoot = jest.fn();
+    const removeRoot = jest.fn();
+    const pickRoot = jest.fn();
+    const onRefreshLibrary = jest.fn();
+    render(
+      <MidiScanPanel
+        scan={scanStub({
+          showOptions: true,
+          folders: { 'location-1': '/Users/me/Music' },
+        })}
+        ignoredRoots={{
+          roots: ['/Users/me/Music/Skip'],
+          addRoot,
+          removeRoot,
+          pickRoot,
+        }}
+        missingCount={2}
+        onRefreshLibrary={onRefreshLibrary}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Ignore folder' }));
+    expect(addRoot).toHaveBeenCalledWith('/Users/me/Music');
+    fireEvent.click(screen.getByRole('button', { name: 'Allow again' }));
+    expect(removeRoot).toHaveBeenCalledWith('/Users/me/Music/Skip');
+    fireEvent.click(screen.getByTestId('midi-scan-backup'));
+    expect(exportMidiBackup).toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('midi-scan-restore'));
+    expect(importMidiBackup).toHaveBeenCalled();
+    await waitFor(() => {
+      expect(onRefreshLibrary).toHaveBeenCalled();
+    });
+    fireEvent.click(screen.getByTestId('midi-scan-remove-missing'));
+    expect(appConfirm).toHaveBeenCalled();
+    await waitFor(() => {
+      expect(removeMissingMidiFiles).toHaveBeenCalled();
+    });
   });
 
   test('hides the pause button until 30 seconds have elapsed', () => {

@@ -159,6 +159,40 @@ describe('filterMidiList', () => {
     ).toEqual(['a', 'c']);
   });
 
+  test('song chips keep considering and used to the current song', () => {
+    expect(
+      filterMidiItems(library, {
+        songUsageKind: 'considering',
+        songName: 'Sunset',
+      }).map((item) => item.id),
+    ).toEqual(['c']);
+    expect(
+      filterMidiItems(library, {
+        songUsageKind: 'used',
+        songName: 'Sunset',
+      }).map((item) => item.id),
+    ).toEqual(['a']);
+  });
+
+  test('compatible toggle keeps relative-key and nearby-BPM files', () => {
+    const compatible = filterMidiItems(library, {
+      compatible: true,
+      songName: 'Sunset',
+      songKey: 'A',
+      songKeyMode: 'minor',
+      songBpm: 120,
+    });
+    expect(compatible.map((item) => item.id)).toEqual(['a']);
+    expect(
+      hasActiveMidiFilters({
+        compatible: true,
+        songName: 'Sunset',
+        songKey: 'A',
+        songBpm: 120,
+      }),
+    ).toBe(true);
+  });
+
   test('sorts by name, BPM, quality, and key', () => {
     expect(sortMidiItems(library, 'name').map((item) => item.id)).toEqual([
       'a',

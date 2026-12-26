@@ -55,6 +55,18 @@ export function previewMidi(id) {
   return electronInvoke('midi:preview', { id });
 }
 
+export function exportMidiBackup() {
+  return electronInvoke('midi:backup-export');
+}
+
+export function importMidiBackup() {
+  return electronInvoke('midi:backup-import');
+}
+
+export function removeMissingMidiFiles() {
+  return electronInvoke('midi:local-delete', { allMissing: true });
+}
+
 export async function copyMidiPath(pathValue) {
   const text = String(pathValue || '');
   if (!text) return false;

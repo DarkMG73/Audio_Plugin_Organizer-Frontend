@@ -67,6 +67,23 @@ export function songNamesFromItems(items) {
   );
 }
 
+export function songUsageCounts(items, songName) {
+  const target = String(songName || '')
+    .trim()
+    .toLowerCase();
+  const counts = { considering: 0, used: 0 };
+  if (!target) return counts;
+  (Array.isArray(items) ? items : []).forEach((row) => {
+    (Array.isArray(row && row.usages) ? row.usages : []).forEach((usage) => {
+      const name = usage && usage.songName ? String(usage.songName).trim() : '';
+      if (name.toLowerCase() !== target) return;
+      if (usage.kind === 'used') counts.used += 1;
+      else if (usage.kind === 'considering') counts.considering += 1;
+    });
+  });
+  return counts;
+}
+
 export function fieldSourceLabel(item, key) {
   if (!item) return '';
   const overrides =

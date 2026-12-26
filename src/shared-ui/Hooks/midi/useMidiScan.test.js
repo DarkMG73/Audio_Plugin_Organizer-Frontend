@@ -86,6 +86,7 @@ describe('useMidiScan', () => {
       expect.objectContaining({
         useDefaults: true,
         folders: expect.arrayContaining(['/Users/me/Music']),
+        ignoredRoots: [],
       }),
     );
     await waitFor(() => {

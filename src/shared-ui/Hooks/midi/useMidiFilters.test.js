@@ -68,6 +68,50 @@ describe('useMidiFilters', () => {
     expect(result.current.hideLowQuality).toBe(false);
   });
 
+  test('song considering chip and compatible toggle filter after debounce', () => {
+    const songItems = [
+      {
+        id: 'a',
+        name: 'House Piano',
+        key: 'C',
+        keyMode: 'major',
+        bpm: 120,
+        usages: [{ kind: 'used', songName: 'Sunset' }],
+      },
+      {
+        id: 'c',
+        name: 'Soul Keys',
+        key: 'A',
+        keyMode: 'minor',
+        bpm: 118,
+        usages: [{ kind: 'considering', songName: 'Sunset' }],
+      },
+    ];
+    const { result } = renderHook(() =>
+      useMidiFilters(songItems, undefined, {
+        songName: 'Sunset',
+        key: 'C',
+        keyMode: 'major',
+        bpm: 120,
+        compatible: true,
+      }),
+    );
+    act(() => {
+      jest.advanceTimersByTime(FILTER_DEBOUNCE_MS);
+    });
+    expect(result.current.visibleCount).toBe(2);
+
+    act(() => {
+      result.current.toggleSongChip('considering');
+    });
+    act(() => {
+      jest.advanceTimersByTime(FILTER_DEBOUNCE_MS);
+    });
+    expect(result.current.visibleCount).toBe(1);
+    expect(result.current.filteredItems[0].id).toBe('c');
+    expect(result.current.songUsageKind).toBe('considering');
+  });
+
   test('counts and pack facets include every non-system ancestor folder', () => {
     const nested = [
       {

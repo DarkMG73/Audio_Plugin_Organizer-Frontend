@@ -72,7 +72,10 @@ async function applyLibrary(dispatch, scan, gen, scanGenRef) {
   }
 }
 
-export default function useMidiScan({ enabled = false } = {}) {
+export default function useMidiScan({
+  enabled = false,
+  ignoredRoots = [],
+} = {}) {
   const dispatch = useDispatch();
   const [status, setStatus] = useState('idle');
   const [errorMessage, setErrorMessage] = useState('');
@@ -203,6 +206,7 @@ export default function useMidiScan({ enabled = false } = {}) {
         const scan = await electronInvoke('midi:scan-folder', {
           folders: folderList,
           useDefaults,
+          ignoredRoots: Array.isArray(ignoredRoots) ? ignoredRoots : [],
         });
         if (scanGenRef.current !== gen) return;
         if (!scan) {
@@ -217,7 +221,7 @@ export default function useMidiScan({ enabled = false } = {}) {
         setErrorMessage((err && err.message) || 'Scan failed.');
       }
     },
-    [folders, pumpScan, replaceFolders],
+    [folders, ignoredRoots, pumpScan, replaceFolders],
   );
 
   const pauseScan = useCallback(async () => {

@@ -4,6 +4,7 @@ import {
   normalizeMidiUsages,
   setMidiOverride,
   songNamesFromItems,
+  songUsageCounts,
   usageBadgeLabel,
 } from './midiUsages';
 
@@ -52,6 +53,16 @@ describe('midiUsages', () => {
         { usages: [{ kind: 'considering', songName: 'Skyline' }] },
       ]),
     ).toEqual(['Skyline', 'Sunset']);
+    expect(
+      songUsageCounts(
+        [
+          { usages: [{ kind: 'used', songName: 'Sunset' }] },
+          { usages: [{ kind: 'considering', songName: 'sunset' }] },
+          { usages: [{ kind: 'used', songName: 'Skyline' }] },
+        ],
+        'Sunset',
+      ),
+    ).toEqual({ considering: 1, used: 1 });
   });
 
   test('field source prefers override, then MIDI meta or filename', () => {

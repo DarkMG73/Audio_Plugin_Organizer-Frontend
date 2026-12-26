@@ -3,6 +3,7 @@ import {
   midiQualityLabel,
   midiRoleLabel,
 } from '../../data/midiOptions';
+import { midiIsCompatible } from './midiCompatible';
 import { packsOfMidiRow } from './midiPacks';
 
 const KEY_ORDER = [
@@ -165,6 +166,15 @@ function matchesSong(row, chosenValues) {
   return chosenValues.some((chosen) => names.includes(compactText(chosen)));
 }
 
+function matchesSongUsage(row, kind, songName) {
+  const target = compactText(songName);
+  if (!kind || !target) return true;
+  return usagesOf(row).some((usage) => {
+    if (!usage || usage.kind !== kind) return false;
+    return compactText(usage.songName) === target;
+  });
+}
+
 function matchesMissing(row, chosenValues) {
   const missing = Boolean(row && row.missing);
   return chosenValues.some((chosen) => {
@@ -241,6 +251,18 @@ export function hasActiveMidiFilters(query) {
   if (query && query.hideLowQuality) return true;
   if (optionalNumber(query && query.bpmMin) != null) return true;
   if (optionalNumber(query && query.bpmMax) != null) return true;
+  if (query && query.songUsageKind && String(query.songName || '').trim()) {
+    return true;
+  }
+  if (
+    query &&
+    query.compatible &&
+    String(query.songName || '').trim() &&
+    (String(query.songKey || '').trim() ||
+      optionalNumber(query.songBpm) != null)
+  ) {
+    return true;
+  }
   const filters = (query && query.filters) || {};
   return Object.keys(filters).some(
     (key) => Array.isArray(filters[key]) && filters[key].length > 0,
@@ -262,6 +284,25 @@ export function filterMidiItems(items, query, packRules) {
     }
     if (!matchesMidiSearch(row, query && query.search)) return false;
     if (!matchesBpmRange(row, query && query.bpmMin, query && query.bpmMax)) {
+      return false;
+    }
+    if (
+      query &&
+      query.songUsageKind &&
+      !matchesSongUsage(row, query.songUsageKind, query.songName)
+    ) {
+      return false;
+    }
+    if (
+      query &&
+      query.compatible &&
+      String(query.songName || '').trim() &&
+      !midiIsCompatible(row, {
+        key: query.songKey,
+        keyMode: query.songKeyMode,
+        bpm: query.songBpm,
+      })
+    ) {
       return false;
     }
     return categoryKeys.every((name) =>

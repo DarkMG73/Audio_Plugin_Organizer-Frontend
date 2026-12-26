@@ -10,7 +10,7 @@ import {
   sortMidiItems,
 } from './filterMidiList';
 
-export default function useMidiFilters(items, packRules) {
+export default function useMidiFilters(items, packRules, song) {
   const [searchQuery, setSearchQuery] = useState('');
   const [filters, setFilters] = useState({});
   const [hideLowQuality, setHideLowQuality] = useState(false);
@@ -18,6 +18,12 @@ export default function useMidiFilters(items, packRules) {
   const [sortBy, setSortBy] = useState('name');
   const [bpmMin, setBpmMin] = useState('');
   const [bpmMax, setBpmMax] = useState('');
+  const [songUsageKind, setSongUsageKind] = useState(null);
+  const songName = song && song.songName;
+  const songKey = song && song.key;
+  const songKeyMode = song && song.keyMode;
+  const songBpm = song && song.bpm;
+  const compatible = Boolean(song && song.compatible);
 
   const liveQuery = useMemo(
     () => ({
@@ -26,8 +32,26 @@ export default function useMidiFilters(items, packRules) {
       hideLowQuality,
       bpmMin,
       bpmMax,
+      songUsageKind,
+      songName,
+      songKey,
+      songKeyMode,
+      songBpm,
+      compatible,
     }),
-    [searchQuery, filters, hideLowQuality, bpmMin, bpmMax],
+    [
+      searchQuery,
+      filters,
+      hideLowQuality,
+      bpmMin,
+      bpmMax,
+      songUsageKind,
+      songName,
+      songKey,
+      songKeyMode,
+      songBpm,
+      compatible,
+    ],
   );
   const query = useDebouncedValue(liveQuery);
 
@@ -42,12 +66,18 @@ export default function useMidiFilters(items, packRules) {
     });
   }, []);
 
+  const toggleSongChip = useCallback((kind) => {
+    if (kind !== 'used' && kind !== 'considering') return;
+    setSongUsageKind((prev) => (prev === kind ? null : kind));
+  }, []);
+
   const clearFilters = useCallback(() => {
     setFilters({});
     setSearchQuery('');
     setHideLowQuality(false);
     setBpmMin('');
     setBpmMax('');
+    setSongUsageKind(null);
   }, []);
 
   const filteredItems = useMemo(
@@ -91,6 +121,8 @@ export default function useMidiFilters(items, packRules) {
     bpmMax,
     setBpmMin,
     setBpmMax,
+    songUsageKind,
+    toggleSongChip,
     filteredItems: sortedItems,
     groups,
     rows,

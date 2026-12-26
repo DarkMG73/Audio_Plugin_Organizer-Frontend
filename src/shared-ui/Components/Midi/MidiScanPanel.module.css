@@ -74,7 +74,7 @@
 
 .folderRow {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) repeat(3, auto);
   gap: 0.4rem;
   align-items: center;
 }
@@ -88,8 +88,17 @@
   color: var(--iq-color-foreground);
 }
 
+.libraryActions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: var(--apo-hairline);
+}
+
 .folderRow button,
-.folderActions button {
+.folderActions button,
+.folderListItem button {
   appearance: none;
   cursor: pointer;
   border: var(--apo-hairline);

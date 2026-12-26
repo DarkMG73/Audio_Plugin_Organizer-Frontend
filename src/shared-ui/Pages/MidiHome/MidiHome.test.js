@@ -5,12 +5,16 @@ import useMidiScan from '../../Hooks/midi/useMidiScan';
 import useMidiPackIgnores from '../../Hooks/midi/useMidiPackIgnores';
 import useMidiNameWidth from '../../Hooks/midi/useMidiNameWidth';
 import useMidiPlayer from '../../Hooks/midi/useMidiPlayer';
+import useMidiSong from '../../Hooks/midi/useMidiSong';
+import useMidiIgnoredRoots from '../../Hooks/midi/useMidiIgnoredRoots';
 
 jest.mock('../../Hooks/midi/useMidiLibrary');
 jest.mock('../../Hooks/midi/useMidiScan');
 jest.mock('../../Hooks/midi/useMidiPackIgnores');
 jest.mock('../../Hooks/midi/useMidiNameWidth');
 jest.mock('../../Hooks/midi/useMidiPlayer');
+jest.mock('../../Hooks/midi/useMidiSong');
+jest.mock('../../Hooks/midi/useMidiIgnoredRoots');
 jest.mock('../../UI/Loaders/BarLoader/BarLoader', () => () => (
   <div>loader</div>
 ));
@@ -87,6 +91,24 @@ describe('MidiHome', () => {
       play: jest.fn(),
       stop: jest.fn(),
     });
+    useMidiSong.mockReturnValue({
+      songName: '',
+      key: '',
+      keyMode: '',
+      bpm: '',
+      compatible: false,
+      setSongName: jest.fn(),
+      setKey: jest.fn(),
+      setKeyMode: jest.fn(),
+      setBpm: jest.fn(),
+      setCompatible: jest.fn(),
+    });
+    useMidiIgnoredRoots.mockReturnValue({
+      roots: [],
+      addRoot: jest.fn(),
+      removeRoot: jest.fn(),
+      pickRoot: jest.fn(),
+    });
   });
 
   test('desktop empty state offers Scan MIDI', () => {
@@ -143,6 +165,7 @@ describe('MidiHome', () => {
     render(<MidiHome isDesktopApp />);
     expect(screen.queryByTestId('midi-empty-library')).not.toBeInTheDocument();
     expect(screen.getByTestId('midi-search')).toBeInTheDocument();
+    expect(screen.getByTestId('midi-song-bar')).toBeInTheDocument();
     expect(screen.getByTestId('midi-search-count')).toHaveTextContent(
       '2 MIDI files',
     );
@@ -266,6 +289,55 @@ describe('MidiHome', () => {
     expect(screen.getByText('Emotions Hook')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /120bpm/ }));
     expect(screen.getAllByText('Emotions Hook')).toHaveLength(2);
+  });
+
+  test('Considering chip filters MIDI marked for the current song', async () => {
+    useMidiSong.mockReturnValue({
+      songName: 'Sunset',
+      key: '',
+      keyMode: '',
+      bpm: '',
+      compatible: false,
+      setSongName: jest.fn(),
+      setKey: jest.fn(),
+      setKeyMode: jest.fn(),
+      setBpm: jest.fn(),
+      setCompatible: jest.fn(),
+    });
+    useMidiLibrary.mockReturnValue({
+      items: [
+        {
+          id: 'a',
+          name: 'House Piano',
+          usages: [{ kind: 'used', songName: 'Sunset' }],
+        },
+        {
+          id: 'c',
+          name: 'Soul Keys',
+          usages: [{ kind: 'considering', songName: 'Sunset' }],
+        },
+        { id: 'b', name: 'Trap Hats', usages: [] },
+      ],
+      pending: 0,
+      status: 'ready',
+      refresh: jest.fn(),
+      upsert: jest.fn(),
+      remove: jest.fn(),
+    });
+    render(<MidiHome isDesktopApp />);
+    expect(screen.getByTestId('midi-song-considering')).toHaveTextContent(
+      'Considering (1)',
+    );
+    expect(screen.getByTestId('midi-song-used')).toHaveTextContent('Used (1)');
+    fireEvent.click(screen.getByTestId('midi-song-considering'));
+    await waitFor(() => {
+      expect(screen.getByTestId('midi-search-count')).toHaveTextContent(
+        '1 of 3 MIDI files',
+      );
+    });
+    expect(screen.getByText('Soul Keys')).toBeInTheDocument();
+    expect(screen.queryByText('House Piano')).not.toBeInTheDocument();
+    expect(screen.queryByText('Trap Hats')).not.toBeInTheDocument();
   });
 });
 

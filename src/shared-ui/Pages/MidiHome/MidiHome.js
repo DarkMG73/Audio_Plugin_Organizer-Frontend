@@ -8,6 +8,7 @@ import MidiFilter from '../../Components/Midi/MidiFilter';
 import MidiList from '../../Components/Midi/MidiList';
 import MidiDetailDialog from '../../Components/Midi/MidiDetailDialog';
 import MidiPlayer from '../../Components/Midi/MidiPlayer';
+import MidiSongBar from '../../Components/Midi/MidiSongBar';
 import BarLoader from '../../UI/Loaders/BarLoader/BarLoader';
 import MobileSlideContainer from '../../UI/MobileSlideContainer/MobileSlideContainer';
 import { ErrorBoundary } from '../../Components/ErrorHandling/ErrorBoundary/ErrorBoundary';
@@ -16,6 +17,8 @@ import useMidiScan from '../../Hooks/midi/useMidiScan';
 import useMidiFilters from '../../Hooks/midi/useMidiFilters';
 import useMidiPackIgnores from '../../Hooks/midi/useMidiPackIgnores';
 import useMidiPlayer from '../../Hooks/midi/useMidiPlayer';
+import useMidiSong from '../../Hooks/midi/useMidiSong';
+import useMidiIgnoredRoots from '../../Hooks/midi/useMidiIgnoredRoots';
 import appLogo from '../../assets/logos/icon.png';
 
 const FILTER_CARD_STYLES = {
@@ -44,9 +47,14 @@ function handleDesktopDownload(url) {
 const MidiHome = ({ appVersions, isDesktopApp }) => {
   const desktop = Boolean(isDesktopApp);
   const library = useMidiLibrary({ enabled: desktop });
-  const scan = useMidiScan({ enabled: desktop });
+  const ignoredRoots = useMidiIgnoredRoots();
+  const scan = useMidiScan({
+    enabled: desktop,
+    ignoredRoots: ignoredRoots.roots,
+  });
   const packIgnores = useMidiPackIgnores();
-  const midiFilters = useMidiFilters(library.items, packIgnores.rules);
+  const song = useMidiSong();
+  const midiFilters = useMidiFilters(library.items, packIgnores.rules, song);
   const player = useMidiPlayer({
     onPlayed: (id, patch) => library.upsert(id, patch),
   });
@@ -183,6 +191,12 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
                     packIgnores={packIgnores}
                     items={library.items}
                   />
+                  <MidiSongBar
+                    song={song}
+                    filters={midiFilters}
+                    items={library.items}
+                    songNames={songNames}
+                  />
                   <MidiPlayer player={player} />
                   {library.pending > 0 && (
                     <p className={styles['library-pending']}>
@@ -211,7 +225,16 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
                 </Fragment>
               </ErrorBoundary>
             )}
-            {desktop && <MidiScanPanel scan={scan} />}
+            {desktop && (
+              <MidiScanPanel
+                scan={scan}
+                ignoredRoots={ignoredRoots}
+                missingCount={
+                  library.items.filter((row) => row && row.missing).length
+                }
+                onRefreshLibrary={library.refresh}
+              />
+            )}
           </div>
         </CardPrimaryLarge>
       </div>
