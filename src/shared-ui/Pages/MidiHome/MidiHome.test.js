@@ -4,11 +4,13 @@ import useMidiLibrary from '../../Hooks/midi/useMidiLibrary';
 import useMidiScan from '../../Hooks/midi/useMidiScan';
 import useMidiPackIgnores from '../../Hooks/midi/useMidiPackIgnores';
 import useMidiNameWidth from '../../Hooks/midi/useMidiNameWidth';
+import useMidiPlayer from '../../Hooks/midi/useMidiPlayer';
 
 jest.mock('../../Hooks/midi/useMidiLibrary');
 jest.mock('../../Hooks/midi/useMidiScan');
 jest.mock('../../Hooks/midi/useMidiPackIgnores');
 jest.mock('../../Hooks/midi/useMidiNameWidth');
+jest.mock('../../Hooks/midi/useMidiPlayer');
 jest.mock('../../UI/Loaders/BarLoader/BarLoader', () => () => (
   <div>loader</div>
 ));
@@ -73,6 +75,17 @@ describe('MidiHome', () => {
       setLiveWidth: jest.fn(),
       commitWidth: jest.fn(),
       resetWidth: jest.fn(),
+    });
+    useMidiPlayer.mockReturnValue({
+      playingId: null,
+      playingName: '',
+      loop: false,
+      setLoop: jest.fn(),
+      status: 'idle',
+      error: '',
+      toggle: jest.fn(),
+      play: jest.fn(),
+      stop: jest.fn(),
     });
   });
 

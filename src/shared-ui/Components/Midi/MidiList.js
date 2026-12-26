@@ -44,6 +44,7 @@ function MidiList({
   onPatch,
   onRemove,
   onOpenDetail,
+  player,
 }) {
   const listRef = useRef(null);
   const dragRef = useRef(null);
@@ -185,6 +186,7 @@ function MidiList({
       style={{ '--midi-name-col': `${nameWidth}px` }}
     >
       <div className={styles.header}>
+        <span aria-hidden="true" />
         <span className={styles.nameHeader}>
           <span className={styles.nameLabel} aria-hidden="true">
             Name
@@ -274,6 +276,7 @@ function MidiList({
                   onPatch={onPatch}
                   onRemove={onRemove}
                   onOpenDetail={onOpenDetail}
+                  player={player}
                 />
               )}
             </div>

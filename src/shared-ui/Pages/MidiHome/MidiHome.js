@@ -7,6 +7,7 @@ import MidiSearch from '../../Components/Midi/MidiSearch';
 import MidiFilter from '../../Components/Midi/MidiFilter';
 import MidiList from '../../Components/Midi/MidiList';
 import MidiDetailDialog from '../../Components/Midi/MidiDetailDialog';
+import MidiPlayer from '../../Components/Midi/MidiPlayer';
 import BarLoader from '../../UI/Loaders/BarLoader/BarLoader';
 import MobileSlideContainer from '../../UI/MobileSlideContainer/MobileSlideContainer';
 import { ErrorBoundary } from '../../Components/ErrorHandling/ErrorBoundary/ErrorBoundary';
@@ -14,6 +15,7 @@ import useMidiLibrary from '../../Hooks/midi/useMidiLibrary';
 import useMidiScan from '../../Hooks/midi/useMidiScan';
 import useMidiFilters from '../../Hooks/midi/useMidiFilters';
 import useMidiPackIgnores from '../../Hooks/midi/useMidiPackIgnores';
+import useMidiPlayer from '../../Hooks/midi/useMidiPlayer';
 import appLogo from '../../assets/logos/icon.png';
 
 const FILTER_CARD_STYLES = {
@@ -45,6 +47,9 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
   const scan = useMidiScan({ enabled: desktop });
   const packIgnores = useMidiPackIgnores();
   const midiFilters = useMidiFilters(library.items, packIgnores.rules);
+  const player = useMidiPlayer({
+    onPlayed: (id, patch) => library.upsert(id, patch),
+  });
   const [detailId, setDetailId] = useState(null);
   const detailItem =
     detailId && Array.isArray(library.items)
@@ -178,6 +183,7 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
                     packIgnores={packIgnores}
                     items={library.items}
                   />
+                  <MidiPlayer player={player} />
                   {library.pending > 0 && (
                     <p className={styles['library-pending']}>
                       Parsing {library.pending} remaining…
@@ -192,6 +198,7 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
                     onPatch={library.upsert}
                     onRemove={library.remove}
                     onOpenDetail={setDetailId}
+                    player={player}
                   />
                   {detailItem && (
                     <MidiDetailDialog

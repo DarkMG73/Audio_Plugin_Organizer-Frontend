@@ -1,6 +1,7 @@
 .row {
    display: grid;
    grid-template-columns:
+      2.1rem
       var(--midi-name-col, 220px)
       4.2rem
       3.1rem
@@ -17,6 +18,35 @@
    padding: 0.4rem 0.55rem 0.4rem 0.45rem;
    border-bottom: var(--apo-hairline);
    box-sizing: border-box;
+}
+
+.play {
+   appearance: none;
+   flex: 0 0 auto;
+   width: 1.7rem;
+   height: 1.7rem;
+   margin: 0;
+   padding: 0.2rem;
+   border: none;
+   border-radius: var(--apo-radius-control);
+   background: transparent;
+   color: inherit;
+   cursor: pointer;
+}
+
+.play svg {
+   display: block;
+   width: 100%;
+   height: 100%;
+}
+
+.play:disabled {
+   opacity: 0.35;
+   cursor: default;
+}
+
+.row[data-playing='true'] .play {
+   color: var(--iq-color-accent);
 }
 
 .nameCell {
@@ -211,11 +241,15 @@
 
 @media only screen and (max-width: 900px) {
    .row {
-      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
       grid-template-areas:
-         "name quality menu"
-         "meta meta meta"
-         "songs songs songs";
+         "play name quality menu"
+         "meta meta meta meta"
+         "songs songs songs songs";
+   }
+
+   .play {
+      grid-area: play;
    }
 
    .nameCell {

@@ -59,7 +59,14 @@ function closeMenu(menuRef) {
   if (menuRef.current) menuRef.current.open = false;
 }
 
-function MidiRow({ item, songNames, onPatch, onRemove, onOpenDetail }) {
+function MidiRow({
+  item,
+  songNames,
+  onPatch,
+  onRemove,
+  onOpenDetail,
+  player,
+}) {
   const menuRef = useRef(null);
   if (!item) return null;
   const name = displayMidiName(
@@ -127,6 +134,23 @@ function MidiRow({ item, songNames, onPatch, onRemove, onOpenDetail }) {
     if (typeof onOpenDetail === 'function') onOpenDetail(item.id);
   };
 
+  const isPlaying =
+    Boolean(player && player.playingId === item.id) &&
+    (player.status === 'playing' || player.status === 'loading');
+
+  const handlePreview = (event) => {
+    if (event) event.stopPropagation();
+    if (player && typeof player.toggle === 'function') player.toggle(item);
+  };
+
+  const handleRowKeyDown = (event) => {
+    if (event.key !== ' ' && event.key !== 'Spacebar') return;
+    const tag = event.target && event.target.tagName;
+    if (tag && tag !== 'ARTICLE') return;
+    event.preventDefault();
+    handlePreview();
+  };
+
   const handleDragStart = (event) => {
     const target = event.target;
     if (
@@ -150,9 +174,30 @@ function MidiRow({ item, songNames, onPatch, onRemove, onOpenDetail }) {
       className={styles.row}
       data-testid="midi-row"
       data-midi-id={item.id}
+      data-playing={isPlaying ? 'true' : undefined}
+      tabIndex={0}
       draggable={!missing}
       onDragStart={handleDragStart}
+      onKeyDown={handleRowKeyDown}
     >
+      <button
+        type="button"
+        className={styles.play}
+        data-testid="midi-row-preview"
+        aria-label={isPlaying ? 'Stop preview' : 'Preview'}
+        aria-pressed={isPlaying}
+        title="Preview"
+        disabled={missing}
+        onClick={handlePreview}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          {isPlaying ? (
+            <rect x="3.5" y="3.5" width="9" height="9" rx="1" fill="currentColor" />
+          ) : (
+            <path d="M4.5 2.8v10.4L13.2 8z" fill="currentColor" />
+          )}
+        </svg>
+      </button>
       <div className={styles.nameCell}>
         <button
           type="button"
@@ -287,8 +332,15 @@ function sameRow(prev, next) {
     prev.item === next.item &&
     prev.onPatch === next.onPatch &&
     prev.onRemove === next.onRemove &&
-    prev.onOpenDetail === next.onOpenDetail
+    prev.onOpenDetail === next.onOpenDetail &&
+    isRowPlaying(prev.player, prev.item) === isRowPlaying(next.player, next.item)
   );
+}
+
+function isRowPlaying(player, item) {
+  if (!player || !item) return false;
+  if (player.playingId !== item.id) return false;
+  return player.status === 'playing' || player.status === 'loading';
 }
 
 export default memo(MidiRow, sameRow);

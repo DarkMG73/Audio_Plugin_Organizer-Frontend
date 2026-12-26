@@ -1,0 +1,40 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.85rem;
+  margin: 0 0 0.45rem;
+  padding: 0.2rem 0.1rem 0.15rem;
+  font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
+}
+
+.loop {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.status {
+  margin: 0;
+  flex: 1 1 10rem;
+  min-width: 0;
+  opacity: 0.82;
+}
+
+.stop {
+  appearance: none;
+  margin: 0;
+  padding: 0.2rem 0.55rem;
+  border: var(--apo-hairline);
+  border-radius: var(--apo-radius-control);
+  background: transparent;
+  color: inherit;
+  font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
+  cursor: pointer;
+}
+
+.stop:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

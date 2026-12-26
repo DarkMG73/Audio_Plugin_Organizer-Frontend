@@ -130,4 +130,20 @@ describe('MidiRow', () => {
       expect(showMidiInFolder).toHaveBeenCalledWith('a');
     });
   });
+
+  test('preview button toggles the player', () => {
+    const player = { playingId: null, status: 'idle', toggle: jest.fn() };
+    render(
+      <MidiRow
+        item={{ id: 'a', name: 'House Piano', quality: 'possibility' }}
+        player={player}
+      />,
+    );
+    fireEvent.click(screen.getByTestId('midi-row-preview'));
+    expect(player.toggle).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'a' }),
+    );
+    fireEvent.keyDown(screen.getByTestId('midi-row'), { key: ' ' });
+    expect(player.toggle).toHaveBeenCalledTimes(2);
+  });
 });

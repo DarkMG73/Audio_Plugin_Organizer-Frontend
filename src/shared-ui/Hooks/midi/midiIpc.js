@@ -51,6 +51,10 @@ export function startMidiDrag(id) {
   return electronInvoke('midi:start-drag', { id });
 }
 
+export function previewMidi(id) {
+  return electronInvoke('midi:preview', { id });
+}
+
 export async function copyMidiPath(pathValue) {
   const text = String(pathValue || '');
   if (!text) return false;
