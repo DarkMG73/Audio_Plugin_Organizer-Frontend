@@ -11,8 +11,10 @@ function MidiSongBar({
   filters,
   items,
   songNames,
+  assignCount,
   copyCount,
   copyBusy,
+  onAssignToSong,
   onCopyToFolder,
 }) {
   if (!song || !filters) return null;
@@ -23,11 +25,21 @@ function MidiSongBar({
   const usedOn = filters.songUsageKind === 'used';
   const hasTarget =
     Boolean(String(song.key || '').trim()) || numericBpm(song.bpm) != null;
+  const assignN = Number(assignCount) || 0;
   const copyN = Number(copyCount) || 0;
+  const canAssign =
+    hasSong && assignN > 0 && typeof onAssignToSong === 'function';
   const canCopy = hasSong && copyN > 0 && typeof onCopyToFolder === 'function';
   let compatibleHint = '';
   if (hasSong && song.compatible && !hasTarget) {
     compatibleHint = 'Set a key or BPM to filter compatible MIDI.';
+  } else if (
+    hasSong &&
+    assignN === 0 &&
+    copyN === 0 &&
+    typeof onAssignToSong === 'function'
+  ) {
+    compatibleHint = 'Select MIDI files to add them to this song.';
   } else if (hasSong && copyN === 0 && typeof onCopyToFolder === 'function') {
     compatibleHint =
       'Select files, or mark them considering or used, then copy them into a folder.';
@@ -132,6 +144,28 @@ function MidiSongBar({
           />
           Compatible
         </label>
+        {typeof onAssignToSong === 'function' ? (
+          <button
+            type="button"
+            className={styles.assign}
+            data-testid="midi-song-assign-considering"
+            disabled={!canAssign}
+            onClick={() => onAssignToSong('considering')}
+          >
+            Add {assignN} considering
+          </button>
+        ) : null}
+        {typeof onAssignToSong === 'function' ? (
+          <button
+            type="button"
+            className={styles.assign}
+            data-testid="midi-song-assign-used"
+            disabled={!canAssign}
+            onClick={() => onAssignToSong('used')}
+          >
+            Add {assignN} as used
+          </button>
+        ) : null}
         {typeof onCopyToFolder === 'function' ? (
           <button
             type="button"

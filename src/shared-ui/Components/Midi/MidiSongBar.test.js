@@ -72,6 +72,46 @@ describe('MidiSongBar', () => {
     expect(filters.toggleSongChip).toHaveBeenCalledWith('considering');
   });
 
+  test('adds the current selection to the named song', () => {
+    const onAssignToSong = jest.fn();
+    render(
+      <MidiSongBar
+        song={songStub({ songName: 'Sunset' })}
+        filters={filtersStub()}
+        items={items}
+        assignCount={2}
+        onAssignToSong={onAssignToSong}
+      />,
+    );
+    const considering = screen.getByTestId('midi-song-assign-considering');
+    const used = screen.getByTestId('midi-song-assign-used');
+    expect(considering).toHaveTextContent('Add 2 considering');
+    expect(used).toHaveTextContent('Add 2 as used');
+    expect(considering).toBeEnabled();
+    expect(used).toBeEnabled();
+    fireEvent.click(considering);
+    expect(onAssignToSong).toHaveBeenCalledWith('considering');
+    fireEvent.click(used);
+    expect(onAssignToSong).toHaveBeenCalledWith('used');
+  });
+
+  test('disables add-to-song until files are selected', () => {
+    render(
+      <MidiSongBar
+        song={songStub({ songName: 'Sunset' })}
+        filters={filtersStub()}
+        items={items}
+        assignCount={0}
+        onAssignToSong={jest.fn()}
+      />,
+    );
+    expect(screen.getByTestId('midi-song-assign-considering')).toBeDisabled();
+    expect(screen.getByTestId('midi-song-assign-used')).toBeDisabled();
+    expect(
+      screen.getByText('Select MIDI files to add them to this song.'),
+    ).toBeInTheDocument();
+  });
+
   test('copies considering and used files for the current song', () => {
     const onCopyToFolder = jest.fn();
     render(

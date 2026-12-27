@@ -91,17 +91,23 @@
   cursor: default;
 }
 
+.assign,
 .copy {
   appearance: none;
   cursor: pointer;
   border: var(--apo-hairline);
   border-radius: var(--apo-radius-control);
-  background: color-mix(in srgb, var(--iq-color-accent) 22%, transparent);
+  background: transparent;
   color: inherit;
   font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
   padding: 0.35rem 0.75rem;
 }
 
+.copy {
+  background: color-mix(in srgb, var(--iq-color-accent) 22%, transparent);
+}
+
+.assign:disabled,
 .copy:disabled {
   opacity: 0.5;
   cursor: default;

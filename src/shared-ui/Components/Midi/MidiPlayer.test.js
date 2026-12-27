@@ -106,6 +106,9 @@ describe('MidiPlayer', () => {
       })),
     };
     render(<MidiPlayer player={player} />);
+    expect(
+      screen.getByRole('group', { name: 'Transpose' }),
+    ).toBeInTheDocument();
     expect(screen.getByTestId('midi-player-transpose')).toHaveTextContent('+1');
     fireEvent.click(
       screen.getByRole('button', { name: 'Transpose up a semitone' }),

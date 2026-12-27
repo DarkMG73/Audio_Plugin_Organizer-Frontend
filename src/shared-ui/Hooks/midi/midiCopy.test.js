@@ -1,4 +1,4 @@
-import { midiFilesToCopy } from './midiCopy';
+import { midiFilesFromSelection, midiFilesToCopy } from './midiCopy';
 
 describe('midiFilesToCopy', () => {
   const items = [
@@ -23,6 +23,14 @@ describe('midiFilesToCopy', () => {
 
   test('prefers an explicit selection over song usages', () => {
     expect(midiFilesToCopy(items, new Set(['d']), 'Sunset')).toEqual(['d']);
+  });
+
+  test('assigns only checked files that are still on disk', () => {
+    expect(midiFilesFromSelection(items, new Set(['a', 'c', 'd']))).toEqual([
+      'a',
+      'd',
+    ]);
+    expect(midiFilesFromSelection(items, new Set())).toEqual([]);
   });
 
   test('copies considering and used files for the current song', () => {

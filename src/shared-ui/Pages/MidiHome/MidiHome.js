@@ -18,7 +18,11 @@ import useMidiPackIgnores from '../../Hooks/midi/useMidiPackIgnores';
 import useMidiPlayer from '../../Hooks/midi/useMidiPlayer';
 import useMidiSong from '../../Hooks/midi/useMidiSong';
 import useMidiIgnoredRoots from '../../Hooks/midi/useMidiIgnoredRoots';
-import { midiFilesToCopy } from '../../Hooks/midi/midiCopy';
+import {
+  midiFilesFromSelection,
+  midiFilesToCopy,
+} from '../../Hooks/midi/midiCopy';
+import { applyMidiUsage } from '../../Hooks/midi/midiUsages';
 import { copyMidiToFolder } from '../../Hooks/midi/midiIpc';
 import { appAlert } from '../../UI/Dialog/appDialog';
 import appLogo from '../../assets/logos/icon.png';
@@ -92,6 +96,10 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
     if (picked) scan.runScan({ useDefaults: false });
   };
 
+  const assignIds = useMemo(
+    () => midiFilesFromSelection(library.items, selectedIds),
+    [library.items, selectedIds],
+  );
   const copyIds = useMemo(
     () => midiFilesToCopy(library.items, selectedIds, song.songName),
     [library.items, selectedIds, song.songName],
@@ -121,6 +129,26 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
       return next;
     });
   }, []);
+
+  const handleAssignToSong = useCallback(
+    (kind) => {
+      const name = String(song.songName || '').trim();
+      if (!name || assignIds.length === 0) return;
+      if (kind !== 'used' && kind !== 'considering') return;
+      const byId = new Map();
+      library.items.forEach((item) => {
+        if (item && item.id) byId.set(String(item.id), item);
+      });
+      assignIds.forEach((id) => {
+        const item = byId.get(id);
+        if (!item) return;
+        library.upsert(id, {
+          usages: applyMidiUsage(item.usages, kind, name),
+        });
+      });
+    },
+    [assignIds, library.items, library.upsert, song.songName],
+  );
 
   const handleCopyToFolder = async () => {
     if (!desktop || copyBusy || copyIds.length === 0) return;
@@ -267,8 +295,10 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
                       filters={midiFilters}
                       items={library.items}
                       songNames={songNames}
+                      assignCount={assignIds.length}
                       copyCount={copyIds.length}
                       copyBusy={copyBusy}
+                      onAssignToSong={handleAssignToSong}
                       onCopyToFolder={desktop ? handleCopyToFolder : undefined}
                     />
                   </div>

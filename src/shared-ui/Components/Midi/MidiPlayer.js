@@ -111,8 +111,14 @@ function MidiPlayer({ player }) {
         <div
           className={styles.transpose}
           role="group"
-          aria-label="Preview transpose"
+          aria-labelledby="midi-player-transpose-label"
         >
+          <span
+            id="midi-player-transpose-label"
+            className={styles.transposeLabel}
+          >
+            Transpose
+          </span>
           <button
             type="button"
             className={styles.step}
