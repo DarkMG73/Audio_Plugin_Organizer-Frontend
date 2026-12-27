@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { previewMidi } from './midiIpc';
-import { getMidiPreviewEngine } from './midiPreviewEngine';
+import {
+  clampTranspose,
+  getMidiPreviewEngine,
+} from './midiPreviewEngine';
 import {
   displayMidiName,
   effectiveMidiField,
@@ -13,22 +16,46 @@ function itemName(item) {
   return displayMidiName(effectiveMidiField(item, 'name') || item.name || '');
 }
 
-export default function useMidiPlayer({ onPlayed } = {}) {
+function bpmNumber(value) {
+  if (value == null || value === '') return null;
+  const numeric = Number(value);
+  return Number.isFinite(numeric) && numeric > 0 ? numeric : null;
+}
+
+function sourceBpmOf(preview, item) {
+  const fromPreview = bpmNumber(preview && preview.bpm);
+  if (fromPreview != null) return fromPreview;
+  return bpmNumber(effectiveMidiField(item, 'bpm'));
+}
+
+export default function useMidiPlayer({ onPlayed, songBpm } = {}) {
   const [playingId, setPlayingId] = useState(null);
   const [playingName, setPlayingName] = useState('');
   const [loop, setLoopState] = useState(false);
+  const [transpose, setTransposeState] = useState(0);
+  const [matchTempo, setMatchTempoState] = useState(false);
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
   const loopRef = useRef(false);
+  const transposeRef = useRef(0);
+  const matchTempoRef = useRef(false);
+  const songBpmRef = useRef(songBpm);
+  const sourceBpmRef = useRef(null);
+  const playingIdRef = useRef(null);
+  const statusRef = useRef('idle');
   const requestRef = useRef(0);
   const lastPlayedRef = useRef({});
   const cacheRef = useRef(new Map());
   const onPlayedRef = useRef(onPlayed);
   onPlayedRef.current = onPlayed;
   loopRef.current = loop;
+  songBpmRef.current = songBpm;
+  statusRef.current = status;
 
   const stop = useCallback(() => {
     requestRef.current += 1;
+    playingIdRef.current = null;
+    statusRef.current = 'idle';
     getMidiPreviewEngine().stop();
     setPlayingId(null);
     setPlayingName('');
@@ -45,12 +72,45 @@ export default function useMidiPlayer({ onPlayed } = {}) {
     onPlayedRef.current(key, { lastPlayedAt: new Date(now).toISOString() });
   }, []);
 
+  const enginePlayOptions = useCallback((request, extra = {}) => {
+    return {
+      loop: loopRef.current,
+      transpose: transposeRef.current,
+      matchTempo: matchTempoRef.current,
+      songBpm: songBpmRef.current,
+      sourceBpm: sourceBpmRef.current,
+      onEnded: () => {
+        if (requestRef.current !== request) return;
+        playingIdRef.current = null;
+        statusRef.current = 'idle';
+        setPlayingId(null);
+        setPlayingName('');
+        setStatus('idle');
+      },
+      ...extra,
+    };
+  }, []);
+
+  const replayIfPlaying = useCallback(() => {
+    const id = playingIdRef.current;
+    if (!id || statusRef.current !== 'playing') return;
+    const cached = cacheRef.current.get(id);
+    if (!cached || !cached.preview) return;
+    const ratio = getMidiPreviewEngine().getProgress().ratio;
+    const request = requestRef.current;
+    getMidiPreviewEngine().play(
+      cached.preview,
+      enginePlayOptions(request, { startAtRatio: ratio }),
+    );
+  }, [enginePlayOptions]);
+
   const play = useCallback(
     async (item) => {
       if (!item || !item.id || item.missing) return false;
       const id = String(item.id);
       const request = requestRef.current + 1;
       requestRef.current = request;
+      playingIdRef.current = id;
       getMidiPreviewEngine().stop();
       setPlayingId(id);
       setPlayingName(itemName(item));
@@ -66,33 +126,26 @@ export default function useMidiPlayer({ onPlayed } = {}) {
       }
       if (request !== requestRef.current) return false;
       if (!result || result.ok === false || !result.preview) {
-        setPlayingId(null);
-        setPlayingName('');
         setStatus('error');
         setError((result && result.error) || 'Could not preview this MIDI file.');
         return false;
       }
-      const started = getMidiPreviewEngine().play(result.preview, {
-        loop: loopRef.current,
-        onEnded: () => {
-          if (requestRef.current !== request) return;
-          setPlayingId(null);
-          setPlayingName('');
-          setStatus('idle');
-        },
-      });
+      sourceBpmRef.current = sourceBpmOf(result.preview, item);
+      const started = getMidiPreviewEngine().play(
+        result.preview,
+        enginePlayOptions(request),
+      );
       if (!started || started.ok === false) {
-        setPlayingId(null);
-        setPlayingName('');
         setStatus('error');
         setError((started && started.error) || 'Preview audio is not available.');
         return false;
       }
+      statusRef.current = 'playing';
       setStatus('playing');
       markPlayed(id);
       return true;
     },
-    [markPlayed],
+    [enginePlayOptions, markPlayed],
   );
 
   const toggle = useCallback(
@@ -114,9 +167,41 @@ export default function useMidiPlayer({ onPlayed } = {}) {
     getMidiPreviewEngine().setLoop(value);
   }, []);
 
+  const setTranspose = useCallback(
+    (next) => {
+      const value = clampTranspose(next);
+      if (value === transposeRef.current) return;
+      transposeRef.current = value;
+      setTransposeState(value);
+      replayIfPlaying();
+    },
+    [replayIfPlaying],
+  );
+
+  const setMatchTempo = useCallback(
+    (next) => {
+      const value = Boolean(next);
+      if (value === matchTempoRef.current) return;
+      matchTempoRef.current = value;
+      setMatchTempoState(value);
+      replayIfPlaying();
+    },
+    [replayIfPlaying],
+  );
+
+  const getProgress = useCallback(() => {
+    return getMidiPreviewEngine().getProgress();
+  }, []);
+
+  useEffect(() => {
+    songBpmRef.current = songBpm;
+    if (matchTempoRef.current) replayIfPlaying();
+  }, [songBpm, replayIfPlaying]);
+
   useEffect(() => {
     return () => {
       requestRef.current += 1;
+      playingIdRef.current = null;
       getMidiPreviewEngine().stop();
     };
   }, []);
@@ -126,10 +211,17 @@ export default function useMidiPlayer({ onPlayed } = {}) {
     playingName,
     loop,
     setLoop,
+    transpose,
+    setTranspose,
+    matchTempo,
+    setMatchTempo,
+    hasSongBpm: bpmNumber(songBpm) != null,
+    songBpm,
     status,
     error,
     toggle,
     play,
     stop,
+    getProgress,
   };
 }

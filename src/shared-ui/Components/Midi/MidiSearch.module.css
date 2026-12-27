@@ -1,14 +1,7 @@
 .wrap {
-  position: sticky;
-  top: var(--apo-header-offset, 39px);
-  z-index: 60;
-  width: calc(100% + 1.8rem);
-  margin: 0 -0.9rem 0.45em;
-  padding: 0.4em 0.9rem 0.55em;
-  background: color-mix(in srgb, var(--iq-color-foreground) 78%, transparent);
-  color: var(--iq-color-background);
-  backdrop-filter: blur(16px) saturate(1.15);
-  box-shadow: var(--apo-boxshadow-outer);
+  width: 100%;
+  margin: 0;
+  padding: 0.4em 0.9rem 0.45em;
 }
 
 .primaryRow {
@@ -119,8 +112,4 @@
   font: 500 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
 }
 
-@media only screen and (max-width: 600px) {
-  .wrap {
-    top: 60px;
-  }
-}
+

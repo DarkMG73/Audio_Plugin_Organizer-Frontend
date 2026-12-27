@@ -8,13 +8,21 @@ jest.mock('./midiIpc', () => ({
 }));
 
 jest.mock('./midiPreviewEngine', () => {
+  const actual = jest.requireActual('./midiPreviewEngine');
   const engine = {
     play: jest.fn(() => ({ ok: true })),
     stop: jest.fn(),
     setLoop: jest.fn(),
     isPlaying: jest.fn(() => false),
+    getProgress: jest.fn(() => ({
+      currentSec: 0,
+      durationSec: 0,
+      ratio: 0,
+      notes: [],
+    })),
   };
   return {
+    ...actual,
     getMidiPreviewEngine: () => engine,
   };
 });
@@ -41,6 +49,13 @@ describe('useMidiPlayer', () => {
     engine.play.mockImplementation(() => ({ ok: true }));
     engine.stop.mockReset();
     engine.setLoop.mockReset();
+    engine.getProgress.mockReset();
+    engine.getProgress.mockReturnValue({
+      currentSec: 0.5,
+      durationSec: 2,
+      ratio: 0.25,
+      notes: [],
+    });
   });
 
   test('loads a preview and starts the engine', async () => {
@@ -50,7 +65,15 @@ describe('useMidiPlayer', () => {
       await result.current.play({ id: 'a', name: 'House_Piano' });
     });
     expect(previewMidi).toHaveBeenCalledWith('a');
-    expect(getMidiPreviewEngine().play).toHaveBeenCalled();
+    expect(getMidiPreviewEngine().play).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'a', bpm: 120 }),
+      expect.objectContaining({
+        loop: false,
+        transpose: 0,
+        matchTempo: false,
+        sourceBpm: 120,
+      }),
+    );
     expect(result.current.playingId).toBe('a');
     expect(result.current.playingName).toBe('House Piano');
     expect(result.current.status).toBe('playing');
@@ -84,6 +107,30 @@ describe('useMidiPlayer', () => {
     });
     expect(result.current.status).toBe('error');
     expect(result.current.error).toBe('Unknown MIDI file.');
-    expect(result.current.playingId).toBe(null);
+    expect(result.current.playingId).toBe('missing');
+  });
+
+  test('replays the current clip when transpose or tempo match changes', async () => {
+    const { result } = renderHook(() => useMidiPlayer({ songBpm: 90 }));
+    await act(async () => {
+      await result.current.play({ id: 'a', name: 'House_Piano' });
+    });
+    expect(result.current.hasSongBpm).toBe(true);
+    act(() => {
+      result.current.setTranspose(3);
+      result.current.setMatchTempo(true);
+    });
+    expect(result.current.transpose).toBe(3);
+    expect(result.current.matchTempo).toBe(true);
+    expect(getMidiPreviewEngine().play).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'a' }),
+      expect.objectContaining({
+        transpose: 3,
+        matchTempo: true,
+        songBpm: 90,
+        sourceBpm: 120,
+        startAtRatio: 0.25,
+      }),
+    );
   });
 });

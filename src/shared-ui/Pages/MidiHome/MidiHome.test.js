@@ -85,11 +85,22 @@ describe('MidiHome', () => {
       playingName: '',
       loop: false,
       setLoop: jest.fn(),
+      transpose: 0,
+      setTranspose: jest.fn(),
+      matchTempo: false,
+      setMatchTempo: jest.fn(),
+      hasSongBpm: false,
       status: 'idle',
       error: '',
       toggle: jest.fn(),
       play: jest.fn(),
       stop: jest.fn(),
+      getProgress: jest.fn(() => ({
+        currentSec: 0,
+        durationSec: 0,
+        ratio: 0,
+        notes: [],
+      })),
     });
     useMidiSong.mockReturnValue({
       songName: '',
@@ -165,7 +176,9 @@ describe('MidiHome', () => {
     render(<MidiHome isDesktopApp />);
     expect(screen.queryByTestId('midi-empty-library')).not.toBeInTheDocument();
     expect(screen.getByTestId('midi-search')).toBeInTheDocument();
+    expect(screen.getByTestId('midi-library-sticky')).toBeInTheDocument();
     expect(screen.getByTestId('midi-song-bar')).toBeInTheDocument();
+    expect(screen.queryByTestId('midi-player')).not.toBeInTheDocument();
     expect(screen.getByTestId('midi-search-count')).toHaveTextContent(
       '2 MIDI files',
     );

@@ -8,18 +8,57 @@ function velocityGain(velocity) {
   return unit * unit;
 }
 
-function flattenNotes(preview) {
+function bpmNumber(value) {
+  if (value == null || value === '') return null;
+  const numeric = Number(value);
+  return Number.isFinite(numeric) && numeric > 0 ? numeric : null;
+}
+
+export function clampTranspose(semitones) {
+  const numeric = Math.round(Number(semitones) || 0);
+  if (!Number.isFinite(numeric)) return 0;
+  return Math.max(-12, Math.min(12, numeric));
+}
+
+function clampMidiNumber(value) {
+  const numeric = Math.round(Number(value) || 0);
+  if (!Number.isFinite(numeric)) return 0;
+  return Math.max(0, Math.min(127, numeric));
+}
+
+export function playbackTimeScale(sourceBpm, targetBpm) {
+  const source = bpmNumber(sourceBpm);
+  const target = bpmNumber(targetBpm);
+  if (source == null || target == null) return 1;
+  return source / target;
+}
+
+function timeScaleFor(preview, options = {}) {
+  if (!options.matchTempo) return 1;
+  const source = options.sourceBpm != null ? options.sourceBpm : preview && preview.bpm;
+  return playbackTimeScale(source, options.songBpm);
+}
+
+export function previewDurationSec(preview, options = {}) {
+  const scale = timeScaleFor(preview, options);
+  return Math.max(0.12, (Number(preview && preview.durationSec) || 0.25) * scale);
+}
+
+function flattenNotes(preview, options = {}) {
   const notes = [];
+  const transpose = clampTranspose(options.transpose);
+  const scale = timeScaleFor(preview, options);
   const tracks = preview && Array.isArray(preview.tracks) ? preview.tracks : [];
   tracks.forEach((track) => {
     const isDrum = Boolean(track && track.isDrum);
     const list = track && Array.isArray(track.notes) ? track.notes : [];
     list.forEach((note) => {
       if (!note) return;
+      const midi = clampMidiNumber(note.midi);
       notes.push({
-        midi: Number(note.midi) || 0,
-        time: Number(note.time) || 0,
-        duration: Math.max(0.03, Number(note.duration) || 0.2),
+        midi: isDrum ? midi : clampMidiNumber(midi + transpose),
+        time: (Number(note.time) || 0) * scale,
+        duration: Math.max(0.03, Number(note.duration) || 0.2) * scale,
         velocity: Number(note.velocity) || 80,
         isDrum,
       });
@@ -202,16 +241,25 @@ export function createMidiPreviewEngine(options = {}) {
       const ctxNow = audio();
       if (!ctxNow) return { ok: false, error: 'Preview audio is not available.' };
       stop();
-      notes = flattenNotes(preview);
-      durationSec = Math.max(0.12, Number(preview && preview.durationSec) || 0.25);
+      notes = flattenNotes(preview, playOptions);
+      durationSec = previewDurationSec(preview, playOptions);
       looping = Boolean(playOptions.loop);
       onEnded = playOptions.onEnded || null;
       playing = true;
       if (ctxNow.state === 'suspended' && typeof ctxNow.resume === 'function') {
         ctxNow.resume();
       }
-      origin = ctxNow.currentTime + 0.04;
+      const ratio = Number(playOptions.startAtRatio);
+      const startAtRatio = Number.isFinite(ratio)
+        ? Math.max(0, Math.min(1, ratio))
+        : 0;
+      const lead = startAtRatio > 0 ? 0 : 0.04;
+      origin = ctxNow.currentTime + lead - startAtRatio * durationSec;
+      const currentSec = startAtRatio * durationSec;
       nextIndex = 0;
+      while (nextIndex < notes.length && notes[nextIndex].time < currentSec) {
+        nextIndex += 1;
+      }
       pump();
       return { ok: true };
     },
@@ -225,6 +273,26 @@ export function createMidiPreviewEngine(options = {}) {
     },
     isPlaying() {
       return playing;
+    },
+    getProgress() {
+      if (!playing || !ctx || durationSec <= 0) {
+        return {
+          currentSec: 0,
+          durationSec: playing ? durationSec : 0,
+          ratio: 0,
+          notes,
+        };
+      }
+      const currentSec = Math.max(
+        0,
+        Math.min(durationSec, ctx.currentTime - origin),
+      );
+      return {
+        currentSec,
+        durationSec,
+        ratio: currentSec / durationSec,
+        notes,
+      };
     },
   };
 }

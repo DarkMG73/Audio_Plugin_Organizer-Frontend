@@ -8,6 +8,7 @@ import {
 } from 'react';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import MidiRow from './MidiRow';
+import MidiPlayer from './MidiPlayer';
 import {
   MAX_MIDI_NAME_WIDTH,
   MIDI_NAME_WIDTH_STEP,
@@ -19,6 +20,8 @@ import styles from './MidiList.module.css';
 const GROUP_HEIGHT = 36;
 
 const ROW_HEIGHT = 56;
+
+const PLAYER_DOCK_HEIGHT = 150;
 
 function rowsWithCollapsedGroups(listRows, expandedGroups) {
   const visible = [];
@@ -57,6 +60,17 @@ function MidiList({
     () => rowsWithCollapsedGroups(listRows, expandedGroups),
     [listRows, expandedGroups],
   );
+  const playingId = player && player.playingId;
+  const playerRowIndex = useMemo(() => {
+    if (!playingId) return -1;
+    return visibleRows.findIndex(
+      (row) =>
+        row &&
+        row.type === 'item' &&
+        row.item &&
+        row.item.id === playingId,
+    );
+  }, [visibleRows, playingId]);
 
   const toggleGroup = useCallback((groupId) => {
     setExpandedGroups((prev) => {
@@ -143,11 +157,13 @@ function MidiList({
   }, [visibleRows.length]);
 
   const estimateSize = useCallback(
-    (index) =>
-      visibleRows[index] && visibleRows[index].type === 'group'
-        ? GROUP_HEIGHT
-        : ROW_HEIGHT,
-    [visibleRows],
+    (index) => {
+      const row = visibleRows[index];
+      if (row && row.type === 'group') return GROUP_HEIGHT;
+      if (index === playerRowIndex) return ROW_HEIGHT + PLAYER_DOCK_HEIGHT;
+      return ROW_HEIGHT;
+    },
+    [visibleRows, playerRowIndex],
   );
 
   const virtualizer = useWindowVirtualizer({
@@ -164,7 +180,7 @@ function MidiList({
 
   useLayoutEffect(() => {
     virtualizer.measure();
-  }, [visibleRows.length, virtualizer]);
+  }, [visibleRows.length, playerRowIndex, virtualizer]);
 
   if (listRows.length === 0) {
     return (
@@ -270,14 +286,19 @@ function MidiList({
                   </button>
                 </h3>
               ) : (
-                <MidiRow
-                  item={row.item}
-                  songNames={songNames}
-                  onPatch={onPatch}
-                  onRemove={onRemove}
-                  onOpenDetail={onOpenDetail}
-                  player={player}
-                />
+                <div>
+                  <MidiRow
+                    item={row.item}
+                    songNames={songNames}
+                    onPatch={onPatch}
+                    onRemove={onRemove}
+                    onOpenDetail={onOpenDetail}
+                    player={player}
+                  />
+                  {virtualRow.index === playerRowIndex ? (
+                    <MidiPlayer player={player} />
+                  ) : null}
+                </div>
               )}
             </div>
           );

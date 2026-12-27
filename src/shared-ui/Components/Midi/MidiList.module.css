@@ -101,6 +101,10 @@
   z-index: 6;
 }
 
+.virtualRow:has([data-testid='midi-player']) {
+  z-index: 4;
+}
+
 .groupHeading {
   margin: 0;
 }

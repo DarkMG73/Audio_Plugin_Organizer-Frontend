@@ -1,10 +1,19 @@
-.bar {
+.dock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0 0.45rem 0.5rem;
+  padding: 0.45rem 0.55rem 0.5rem;
+  border: var(--apo-hairline);
+  border-radius: var(--apo-radius-control);
+  background: color-mix(in srgb, var(--iq-color-foreground) 10%, transparent);
+}
+
+.controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem 0.85rem;
-  margin: 0 0 0.45rem;
-  padding: 0.2rem 0.1rem 0.15rem;
+  gap: 0.4rem 0.75rem;
   font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
 }
 
@@ -17,9 +26,15 @@
 
 .status {
   margin: 0;
-  flex: 1 1 10rem;
+  flex: 1 1 6rem;
   min-width: 0;
   opacity: 0.82;
+}
+
+.time {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+  white-space: nowrap;
 }
 
 .stop {
@@ -37,4 +52,93 @@
 .stop:disabled {
   opacity: 0.45;
   cursor: default;
+}
+
+.playback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
+}
+
+.transpose {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.step {
+  appearance: none;
+  margin: 0;
+  min-width: 1.7rem;
+  padding: 0.15rem 0.4rem;
+  border: var(--apo-hairline);
+  border-radius: var(--apo-radius-control);
+  background: transparent;
+  color: inherit;
+  font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
+  cursor: pointer;
+}
+
+.step:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.transposeValue {
+  min-width: 2.1rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.match {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.match:has(input:disabled) {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.meter {
+  height: 0.38rem;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--iq-color-foreground) 16%, transparent);
+  overflow: hidden;
+}
+
+.meterFill {
+  display: block;
+  height: 100%;
+  background: var(--iq-color-accent);
+}
+
+.roll {
+  display: block;
+  width: 100%;
+  height: 3.4rem;
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, var(--iq-color-foreground) 14%, transparent);
+}
+
+.note {
+  fill: color-mix(in srgb, var(--iq-color-background) 72%, var(--iq-color-accent));
+}
+
+.activeNote {
+  fill: var(--iq-color-accent);
+}
+
+.drumNote {
+  fill: color-mix(in srgb, var(--iq-color-accent) 42%, transparent);
+}
+
+.playhead {
+  stroke: var(--iq-color-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
 }

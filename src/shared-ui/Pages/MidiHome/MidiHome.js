@@ -7,7 +7,6 @@ import MidiSearch from '../../Components/Midi/MidiSearch';
 import MidiFilter from '../../Components/Midi/MidiFilter';
 import MidiList from '../../Components/Midi/MidiList';
 import MidiDetailDialog from '../../Components/Midi/MidiDetailDialog';
-import MidiPlayer from '../../Components/Midi/MidiPlayer';
 import MidiSongBar from '../../Components/Midi/MidiSongBar';
 import BarLoader from '../../UI/Loaders/BarLoader/BarLoader';
 import MobileSlideContainer from '../../UI/MobileSlideContainer/MobileSlideContainer';
@@ -57,6 +56,7 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
   const midiFilters = useMidiFilters(library.items, packIgnores.rules, song);
   const player = useMidiPlayer({
     onPlayed: (id, patch) => library.upsert(id, patch),
+    songBpm: song.bpm,
   });
   const [detailId, setDetailId] = useState(null);
   const detailItem =
@@ -186,18 +186,22 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
             ) : (
               <ErrorBoundary>
                 <Fragment>
-                  <MidiSearch
-                    filters={midiFilters}
-                    packIgnores={packIgnores}
-                    items={library.items}
-                  />
-                  <MidiSongBar
-                    song={song}
-                    filters={midiFilters}
-                    items={library.items}
-                    songNames={songNames}
-                  />
-                  <MidiPlayer player={player} />
+                  <div
+                    className={styles['library-sticky']}
+                    data-testid="midi-library-sticky"
+                  >
+                    <MidiSearch
+                      filters={midiFilters}
+                      packIgnores={packIgnores}
+                      items={library.items}
+                    />
+                    <MidiSongBar
+                      song={song}
+                      filters={midiFilters}
+                      items={library.items}
+                      songNames={songNames}
+                    />
+                  </div>
                   {library.pending > 0 && (
                     <p className={styles['library-pending']}>
                       Parsing {library.pending} remaining…

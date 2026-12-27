@@ -57,6 +57,26 @@
   box-sizing: border-box;
 }
 
+.library-sticky {
+  position: sticky;
+  top: var(--apo-header-offset, 39px);
+  z-index: 60;
+  width: calc(100% + 1.8rem);
+  margin: 0 -0.9rem 0.15em;
+  display: flex;
+  flex-direction: column;
+  background: color-mix(in srgb, var(--iq-color-foreground) 78%, transparent);
+  color: var(--iq-color-background);
+  backdrop-filter: blur(16px) saturate(1.15);
+  box-shadow: var(--apo-boxshadow-outer);
+}
+
+@media only screen and (max-width: 600px) {
+  .library-sticky {
+    top: 60px;
+  }
+}
+
 .library-status {
   display: flex;
   flex-direction: column;

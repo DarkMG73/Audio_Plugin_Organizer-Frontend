@@ -58,6 +58,45 @@ describe('MidiList', () => {
     storage.mockResolvedValue(null);
   });
 
+  test('docks the player under the playing row', () => {
+    const rows = [
+      { type: 'item', id: 'a', item: { id: 'a', name: 'House Piano' } },
+      { type: 'item', id: 'b', item: { id: 'b', name: 'Trap Hats' } },
+    ];
+    const player = {
+      playingId: 'b',
+      status: 'playing',
+      loop: false,
+      setLoop: jest.fn(),
+      stop: jest.fn(),
+      error: '',
+      getProgress: jest.fn(() => ({
+        currentSec: 1,
+        durationSec: 4,
+        ratio: 0.25,
+        notes: [{ midi: 60, time: 0, duration: 0.2, velocity: 90 }],
+      })),
+    };
+    render(
+      <MidiList
+        rows={rows}
+        visibleCount={2}
+        totalCount={2}
+        filtersOn={false}
+        player={player}
+      />,
+    );
+    const playerEl = screen.getByTestId('midi-player');
+    expect(playerEl).toBeInTheDocument();
+    expect(screen.getByTestId('midi-player-status')).toHaveTextContent(
+      'Previewing',
+    );
+    expect(playerEl.closest('[data-index]')).toHaveTextContent('Trap Hats');
+    expect(playerEl.closest('[data-index]')).not.toHaveTextContent(
+      'House Piano',
+    );
+  });
+
   test('renders rows for visible MIDI files', () => {
     const rows = [
       { type: 'item', id: 'a', item: { id: 'a', name: 'House Piano' } },
