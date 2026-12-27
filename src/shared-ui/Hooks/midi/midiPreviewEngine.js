@@ -238,7 +238,8 @@ export function createMidiPreviewEngine(options = {}) {
   let nextIndex = 0;
   let nextClickIndex = 0;
   let origin = 0;
-  let durationSec = 0.25;
+  let durationSec = 0;
+  let lastCurrentSec = 0;
   let looping = false;
   let onEnded = null;
   let playing = false;
@@ -320,13 +321,30 @@ export function createMidiPreviewEngine(options = {}) {
     timer = setTimeout(pump, 70);
   }
 
+  function freezeProgress() {
+    if (playing && ctx && durationSec > 0) {
+      lastCurrentSec = Math.max(
+        0,
+        Math.min(durationSec, ctx.currentTime - origin),
+      );
+    }
+  }
+
   function stop() {
+    freezeProgress();
     playing = false;
     clearTimer();
     nextIndex = 0;
     nextClickIndex = 0;
+  }
+
+  function clearClip() {
+    stop();
     notes = [];
     clicks = [];
+    durationSec = 0;
+    lastCurrentSec = 0;
+    onEnded = null;
   }
 
   return {
@@ -366,6 +384,11 @@ export function createMidiPreviewEngine(options = {}) {
       stop();
       return ended;
     },
+    clear() {
+      const ended = playing;
+      clearClip();
+      return ended;
+    },
     setLoop(next) {
       looping = Boolean(next);
     },
@@ -384,22 +407,24 @@ export function createMidiPreviewEngine(options = {}) {
       return playing;
     },
     getProgress() {
-      if (!playing || !ctx || durationSec <= 0) {
+      if (playing && ctx && durationSec > 0) {
+        const currentSec = Math.max(
+          0,
+          Math.min(durationSec, ctx.currentTime - origin),
+        );
         return {
-          currentSec: 0,
-          durationSec: playing ? durationSec : 0,
-          ratio: 0,
+          currentSec,
+          durationSec,
+          ratio: currentSec / durationSec,
           notes,
         };
       }
-      const currentSec = Math.max(
-        0,
-        Math.min(durationSec, ctx.currentTime - origin),
-      );
+      const duration = durationSec > 0 ? durationSec : 0;
+      const current = duration > 0 ? lastCurrentSec : 0;
       return {
-        currentSec,
-        durationSec,
-        ratio: currentSec / durationSec,
+        currentSec: current,
+        durationSec: duration,
+        ratio: duration > 0 ? current / duration : 0,
         notes,
       };
     },
@@ -414,7 +439,7 @@ export function getMidiPreviewEngine() {
 }
 
 export function resetMidiPreviewEngine() {
-  if (sharedEngine) sharedEngine.stop();
+  if (sharedEngine) sharedEngine.clear();
   sharedEngine = null;
 }
 

@@ -24,6 +24,23 @@ describe('MidiRow', () => {
     showMidiInFolder.mockResolvedValue({ ok: true });
   });
 
+  test('toggles selection for copy', () => {
+    const onToggleSelect = jest.fn();
+    render(
+      <MidiRow
+        item={{
+          id: 'a',
+          name: 'House Piano',
+          quality: 'possibility',
+        }}
+        selected
+        onToggleSelect={onToggleSelect}
+      />,
+    );
+    fireEvent.click(screen.getByLabelText('Select House Piano'));
+    expect(onToggleSelect).toHaveBeenCalledWith('a');
+  });
+
   test('shows name, key, BPM, role, and quality', () => {
     render(
       <MidiRow

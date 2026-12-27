@@ -6,7 +6,15 @@ import {
 import { songUsageCounts } from '../../Hooks/midi/midiUsages';
 import { numericBpm } from '../../Hooks/midi/midiCompatible';
 
-function MidiSongBar({ song, filters, items, songNames }) {
+function MidiSongBar({
+  song,
+  filters,
+  items,
+  songNames,
+  copyCount,
+  copyBusy,
+  onCopyToFolder,
+}) {
   if (!song || !filters) return null;
   const hasSong = Boolean(String(song.songName || '').trim());
   const counts = songUsageCounts(items, song.songName);
@@ -15,10 +23,15 @@ function MidiSongBar({ song, filters, items, songNames }) {
   const usedOn = filters.songUsageKind === 'used';
   const hasTarget =
     Boolean(String(song.key || '').trim()) || numericBpm(song.bpm) != null;
-  const compatibleHint =
-    hasSong && song.compatible && !hasTarget
-      ? 'Set a key or BPM to filter compatible MIDI.'
-      : '';
+  const copyN = Number(copyCount) || 0;
+  const canCopy = hasSong && copyN > 0 && typeof onCopyToFolder === 'function';
+  let compatibleHint = '';
+  if (hasSong && song.compatible && !hasTarget) {
+    compatibleHint = 'Set a key or BPM to filter compatible MIDI.';
+  } else if (hasSong && copyN === 0 && typeof onCopyToFolder === 'function') {
+    compatibleHint =
+      'Select files, or mark them considering or used, then copy them into a folder.';
+  }
 
   return (
     <div className={styles.wrap} data-testid="midi-song-bar">
@@ -119,6 +132,17 @@ function MidiSongBar({ song, filters, items, songNames }) {
           />
           Compatible
         </label>
+        {typeof onCopyToFolder === 'function' ? (
+          <button
+            type="button"
+            className={styles.copy}
+            data-testid="midi-song-copy"
+            disabled={!canCopy || Boolean(copyBusy)}
+            onClick={onCopyToFolder}
+          >
+            Copy {copyN} to song folder
+          </button>
+        ) : null}
       </div>
       {compatibleHint ? (
         <p className={styles.hint}>{compatibleHint}</p>

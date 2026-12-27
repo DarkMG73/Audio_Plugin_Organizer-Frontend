@@ -7,6 +7,7 @@
 .header {
   display: grid;
   grid-template-columns:
+    1.6rem
     2.1rem
     var(--midi-name-col, 220px)
     4.2rem
@@ -28,6 +29,17 @@
 
 .header > span {
   opacity: 0.62;
+}
+
+.selectAll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+
+.selectAll input {
+  margin: 0;
 }
 
 .header > .nameHeader {

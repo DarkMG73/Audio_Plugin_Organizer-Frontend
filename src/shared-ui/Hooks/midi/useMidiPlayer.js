@@ -58,9 +58,16 @@ export default function useMidiPlayer({ onPlayed, songBpm } = {}) {
 
   const stop = useCallback(() => {
     requestRef.current += 1;
-    playingIdRef.current = null;
     statusRef.current = 'idle';
     getMidiPreviewEngine().stop();
+    setStatus('idle');
+  }, []);
+
+  const close = useCallback(() => {
+    requestRef.current += 1;
+    playingIdRef.current = null;
+    statusRef.current = 'idle';
+    getMidiPreviewEngine().clear();
     setPlayingId(null);
     setPlayingName('');
     setStatus('idle');
@@ -88,10 +95,7 @@ export default function useMidiPlayer({ onPlayed, songBpm } = {}) {
       listedBpm: listedBpmRef.current,
       onEnded: () => {
         if (requestRef.current !== request) return;
-        playingIdRef.current = null;
         statusRef.current = 'idle';
-        setPlayingId(null);
-        setPlayingName('');
         setStatus('idle');
       },
       ...extra,
@@ -226,7 +230,7 @@ export default function useMidiPlayer({ onPlayed, songBpm } = {}) {
     return () => {
       requestRef.current += 1;
       playingIdRef.current = null;
-      getMidiPreviewEngine().stop();
+      getMidiPreviewEngine().clear();
     };
   }, []);
 
@@ -250,6 +254,7 @@ export default function useMidiPlayer({ onPlayed, songBpm } = {}) {
     toggle,
     play,
     stop,
+    close,
     getProgress,
   };
 }

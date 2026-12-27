@@ -55,6 +55,10 @@ export function previewMidi(id) {
   return electronInvoke('midi:preview', { id });
 }
 
+export function copyMidiToFolder(ids, songName) {
+  return electronInvoke('midi:copy-to-folder', { ids, songName });
+}
+
 export function exportMidiBackup() {
   return electronInvoke('midi:backup-export');
 }

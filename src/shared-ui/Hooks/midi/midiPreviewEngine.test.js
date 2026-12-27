@@ -197,7 +197,14 @@ describe('midiPreviewEngine', () => {
     expect(progress.ratio).toBeCloseTo(0.25);
     expect(progress.notes).toHaveLength(1);
     engine.stop();
+    const frozen = engine.getProgress();
+    expect(frozen.currentSec).toBeCloseTo(0.5);
+    expect(frozen.durationSec).toBe(2);
+    expect(frozen.ratio).toBeCloseTo(0.25);
+    expect(frozen.notes).toHaveLength(1);
+    engine.clear();
     expect(engine.getProgress().durationSec).toBe(0);
+    expect(engine.getProgress().notes).toHaveLength(0);
   });
 
   test('applies transpose and tempo match when playing', () => {

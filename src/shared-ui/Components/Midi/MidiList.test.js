@@ -97,6 +97,61 @@ describe('MidiList', () => {
     );
   });
 
+  test('keeps the player docked after preview ends', () => {
+    const rows = [
+      { type: 'item', id: 'a', item: { id: 'a', name: 'House Piano' } },
+      { type: 'item', id: 'b', item: { id: 'b', name: 'Trap Hats' } },
+    ];
+    const player = {
+      playingId: 'b',
+      status: 'idle',
+      loop: false,
+      setLoop: jest.fn(),
+      stop: jest.fn(),
+      close: jest.fn(),
+      error: '',
+      getProgress: jest.fn(() => ({
+        currentSec: 4,
+        durationSec: 4,
+        ratio: 1,
+        notes: [{ midi: 60, time: 0, duration: 0.2, velocity: 90 }],
+      })),
+    };
+    render(
+      <MidiList
+        rows={rows}
+        visibleCount={2}
+        totalCount={2}
+        filtersOn={false}
+        player={player}
+      />,
+    );
+    const playerEl = screen.getByTestId('midi-player');
+    expect(playerEl).toBeInTheDocument();
+    expect(playerEl.closest('[data-index]')).toHaveTextContent('Trap Hats');
+    expect(screen.getByRole('button', { name: 'Close preview' })).toBeInTheDocument();
+  });
+
+  test('selects all visible MIDI files', () => {
+    const rows = [
+      { type: 'item', id: 'a', item: { id: 'a', name: 'House Piano' } },
+      { type: 'item', id: 'b', item: { id: 'b', name: 'Trap Hats' } },
+    ];
+    const onToggleSelectMany = jest.fn();
+    render(
+      <MidiList
+        rows={rows}
+        visibleCount={2}
+        totalCount={2}
+        filtersOn={false}
+        selectedIds={new Set()}
+        onToggleSelectMany={onToggleSelectMany}
+      />,
+    );
+    fireEvent.click(screen.getByLabelText('Select all visible MIDI files'));
+    expect(onToggleSelectMany).toHaveBeenCalledWith(['a', 'b'], true);
+  });
+
   test('renders rows for visible MIDI files', () => {
     const rows = [
       { type: 'item', id: 'a', item: { id: 'a', name: 'House Piano' } },

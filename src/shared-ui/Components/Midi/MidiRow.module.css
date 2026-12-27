@@ -1,6 +1,7 @@
 .row {
    display: grid;
    grid-template-columns:
+      1.6rem
       2.1rem
       var(--midi-name-col, 220px)
       4.2rem
@@ -18,6 +19,17 @@
    padding: 0.4rem 0.55rem 0.4rem 0.45rem;
    border-bottom: var(--apo-hairline);
    box-sizing: border-box;
+}
+
+.select {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   margin: 0;
+}
+
+.select input {
+   margin: 0;
 }
 
 .play {

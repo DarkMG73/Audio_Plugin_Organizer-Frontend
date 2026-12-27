@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useCallback, useMemo, useState } from 'react';
 import styles from './MidiHome.module.css';
 import CardPrimaryLarge from '../../UI/Cards/CardPrimaryLarge/CardPrimaryLarge';
 import CardSecondary from '../../UI/Cards/CardSecondary/CardSecondary';
@@ -18,6 +18,9 @@ import useMidiPackIgnores from '../../Hooks/midi/useMidiPackIgnores';
 import useMidiPlayer from '../../Hooks/midi/useMidiPlayer';
 import useMidiSong from '../../Hooks/midi/useMidiSong';
 import useMidiIgnoredRoots from '../../Hooks/midi/useMidiIgnoredRoots';
+import { midiFilesToCopy } from '../../Hooks/midi/midiCopy';
+import { copyMidiToFolder } from '../../Hooks/midi/midiIpc';
+import { appAlert } from '../../UI/Dialog/appDialog';
 import appLogo from '../../assets/logos/icon.png';
 
 const FILTER_CARD_STYLES = {
@@ -59,6 +62,8 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
     songBpm: song.bpm,
   });
   const [detailId, setDetailId] = useState(null);
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [copyBusy, setCopyBusy] = useState(false);
   const detailItem =
     detailId && Array.isArray(library.items)
       ? library.items.find((row) => row && row.id === detailId) || null
@@ -85,6 +90,68 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
   const handleAddFolder = async () => {
     const picked = await scan.addFolder();
     if (picked) scan.runScan({ useDefaults: false });
+  };
+
+  const copyIds = useMemo(
+    () => midiFilesToCopy(library.items, selectedIds, song.songName),
+    [library.items, selectedIds, song.songName],
+  );
+
+  const toggleSelect = useCallback((id) => {
+    const key = String(id || '');
+    if (!key) return;
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }, []);
+
+  const toggleSelectMany = useCallback((ids, selected) => {
+    const list = Array.isArray(ids) ? ids : [];
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      list.forEach((id) => {
+        const key = String(id || '');
+        if (!key) return;
+        if (selected) next.add(key);
+        else next.delete(key);
+      });
+      return next;
+    });
+  }, []);
+
+  const handleCopyToFolder = async () => {
+    if (!desktop || copyBusy || copyIds.length === 0) return;
+    setCopyBusy(true);
+    try {
+      const result = await copyMidiToFolder(copyIds, song.songName);
+      if (!result || result.canceled) return;
+      if (result.ok === false) {
+        await appAlert(result.error || 'Could not copy MIDI files.');
+        return;
+      }
+      const copied = Number(result.copied) || 0;
+      const failed = Array.isArray(result.failed) ? result.failed.length : 0;
+      if (copied > 0 && failed === 0) {
+        let message = `Copied ${copied} MIDI files to the song folder.`;
+        if (copied === 1) {
+          message = 'Copied 1 MIDI file to the song folder.';
+        }
+        await appAlert(message);
+        return;
+      }
+      if (copied > 0) {
+        await appAlert(
+          `Copied ${copied} MIDI file(s). ${failed} could not be copied.`,
+        );
+        return;
+      }
+      await appAlert('No MIDI files were copied.');
+    } finally {
+      setCopyBusy(false);
+    }
   };
 
   return (
@@ -200,6 +267,9 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
                       filters={midiFilters}
                       items={library.items}
                       songNames={songNames}
+                      copyCount={copyIds.length}
+                      copyBusy={copyBusy}
+                      onCopyToFolder={desktop ? handleCopyToFolder : undefined}
                     />
                   </div>
                   {library.pending > 0 && (
@@ -217,6 +287,9 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
                     onRemove={library.remove}
                     onOpenDetail={setDetailId}
                     player={player}
+                    selectedIds={selectedIds}
+                    onToggleSelect={toggleSelect}
+                    onToggleSelectMany={toggleSelectMany}
                   />
                   {detailItem && (
                     <MidiDetailDialog

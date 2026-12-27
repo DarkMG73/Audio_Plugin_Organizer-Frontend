@@ -29,9 +29,15 @@ function MidiPlayer({ player }) {
   const loading = Boolean(player) && player.status === 'loading';
   const getProgress = player && player.getProgress;
 
+  const playingId = player && player.playingId;
+
   useEffect(() => {
-    if (!playing || typeof getProgress !== 'function') {
+    if (!playingId || typeof getProgress !== 'function') {
       setProgress(null);
+      return undefined;
+    }
+    if (!playing) {
+      setProgress(getProgress());
       return undefined;
     }
     const tick = () => {
@@ -40,7 +46,7 @@ function MidiPlayer({ player }) {
     tick();
     const timer = setInterval(tick, 80);
     return () => clearInterval(timer);
-  }, [playing, getProgress]);
+  }, [playing, playingId, getProgress]);
 
   const layout = useMemo(
     () =>
@@ -91,6 +97,14 @@ function MidiPlayer({ player }) {
           disabled={!playing && !loading}
         >
           Stop
+        </button>
+        <button
+          type="button"
+          className={styles.close}
+          onClick={player.close}
+          aria-label="Close preview"
+        >
+          Close
         </button>
       </div>
       <div className={styles.playback}>

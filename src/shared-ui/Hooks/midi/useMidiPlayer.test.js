@@ -12,6 +12,7 @@ jest.mock('./midiPreviewEngine', () => {
   const engine = {
     play: jest.fn(() => ({ ok: true })),
     stop: jest.fn(),
+    clear: jest.fn(),
     setLoop: jest.fn(),
     setClick: jest.fn(),
     setClickVolume: jest.fn(),
@@ -50,6 +51,7 @@ describe('useMidiPlayer', () => {
     engine.play.mockReset();
     engine.play.mockImplementation(() => ({ ok: true }));
     engine.stop.mockReset();
+    engine.clear.mockReset();
     engine.setLoop.mockReset();
     engine.setClick.mockReset();
     engine.setClickVolume.mockReset();
@@ -98,9 +100,37 @@ describe('useMidiPlayer', () => {
     act(() => {
       result.current.toggle({ id: 'a', name: 'Loop' });
     });
-    expect(result.current.playingId).toBe(null);
+    expect(result.current.playingId).toBe('a');
     expect(result.current.status).toBe('idle');
     expect(getMidiPreviewEngine().stop).toHaveBeenCalled();
+  });
+
+  test('keeps the dock after the clip ends', async () => {
+    const { result } = renderHook(() => useMidiPlayer());
+    await act(async () => {
+      await result.current.play({ id: 'a', name: 'Loop' });
+    });
+    const options = getMidiPreviewEngine().play.mock.calls[0][1];
+    act(() => {
+      options.onEnded();
+    });
+    expect(result.current.playingId).toBe('a');
+    expect(result.current.playingName).toBe('Loop');
+    expect(result.current.status).toBe('idle');
+  });
+
+  test('close dismisses the preview dock', async () => {
+    const { result } = renderHook(() => useMidiPlayer());
+    await act(async () => {
+      await result.current.play({ id: 'a', name: 'Loop' });
+    });
+    act(() => {
+      result.current.close();
+    });
+    expect(result.current.playingId).toBe(null);
+    expect(result.current.playingName).toBe('');
+    expect(result.current.status).toBe('idle');
+    expect(getMidiPreviewEngine().clear).toHaveBeenCalled();
   });
 
   test('shows the IPC error when preview is refused', async () => {

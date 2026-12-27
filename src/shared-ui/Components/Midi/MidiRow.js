@@ -66,6 +66,8 @@ function MidiRow({
   onRemove,
   onOpenDetail,
   player,
+  selected,
+  onToggleSelect,
 }) {
   const menuRef = useRef(null);
   if (!item) return null;
@@ -180,6 +182,15 @@ function MidiRow({
       onDragStart={handleDragStart}
       onKeyDown={handleRowKeyDown}
     >
+      <label className={styles.select}>
+        <input
+          type="checkbox"
+          checked={Boolean(selected)}
+          disabled={missing || typeof onToggleSelect !== 'function'}
+          aria-label={'Select ' + name}
+          onChange={() => onToggleSelect(item.id)}
+        />
+      </label>
       <button
         type="button"
         className={styles.play}

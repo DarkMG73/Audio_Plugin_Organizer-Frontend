@@ -37,7 +37,8 @@
   white-space: nowrap;
 }
 
-.stop {
+.stop,
+.close {
   appearance: none;
   margin: 0;
   padding: 0.2rem 0.55rem;

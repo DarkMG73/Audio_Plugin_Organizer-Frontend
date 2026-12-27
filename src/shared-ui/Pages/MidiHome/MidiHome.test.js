@@ -99,6 +99,7 @@ describe('MidiHome', () => {
       toggle: jest.fn(),
       play: jest.fn(),
       stop: jest.fn(),
+      close: jest.fn(),
       getProgress: jest.fn(() => ({
         currentSec: 0,
         durationSec: 0,
@@ -190,6 +191,7 @@ describe('MidiHome', () => {
     expect(screen.getByTestId('midi-list')).toBeInTheDocument();
     expect(screen.getByText('House Piano')).toBeInTheDocument();
     expect(screen.getByTestId('midi-scan-panel')).toBeInTheDocument();
+    expect(screen.getByTestId('midi-song-copy')).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'House Piano' }));
     expect(screen.getByTestId('midi-detail-dialog')).toBeInTheDocument();
   });

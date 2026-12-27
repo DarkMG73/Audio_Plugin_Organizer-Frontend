@@ -18,6 +18,7 @@ describe('MidiPlayer', () => {
       loop: false,
       setLoop: jest.fn(),
       stop: jest.fn(),
+      close: jest.fn(),
       error: '',
       getProgress: jest.fn(() => ({
         currentSec: 12,
@@ -45,6 +46,43 @@ describe('MidiPlayer', () => {
     expect(player.setLoop).toHaveBeenCalledWith(true);
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
     expect(player.stop).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Close preview' }));
+    expect(player.close).toHaveBeenCalled();
+  });
+
+  test('keeps the progress roll after preview ends', () => {
+    const player = {
+      playingId: 'a',
+      playingName: 'House Piano',
+      status: 'idle',
+      loop: false,
+      setLoop: jest.fn(),
+      stop: jest.fn(),
+      close: jest.fn(),
+      error: '',
+      getProgress: jest.fn(() => ({
+        currentSec: 48,
+        durationSec: 48,
+        ratio: 1,
+        notes: [{ midi: 60, time: 0, duration: 0.4, velocity: 90 }],
+      })),
+    };
+    render(<MidiPlayer player={player} />);
+    expect(screen.getByTestId('midi-player')).toBeInTheDocument();
+    expect(screen.getByTestId('midi-player-status')).toHaveTextContent(
+      'Preview',
+    );
+    expect(screen.getByTestId('midi-player-time')).toHaveTextContent(
+      '0:48 / 0:48',
+    );
+    expect(screen.getByTestId('midi-player-progress')).toHaveAttribute(
+      'aria-valuenow',
+      '100',
+    );
+    expect(screen.getByTestId('midi-player-roll')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Stop' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Close preview' }));
+    expect(player.close).toHaveBeenCalled();
   });
 
   test('steps transpose and matches song BPM from the dock', () => {

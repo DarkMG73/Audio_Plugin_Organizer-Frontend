@@ -72,6 +72,24 @@ describe('MidiSongBar', () => {
     expect(filters.toggleSongChip).toHaveBeenCalledWith('considering');
   });
 
+  test('copies considering and used files for the current song', () => {
+    const onCopyToFolder = jest.fn();
+    render(
+      <MidiSongBar
+        song={songStub({ songName: 'Sunset' })}
+        filters={filtersStub()}
+        items={items}
+        copyCount={2}
+        onCopyToFolder={onCopyToFolder}
+      />,
+    );
+    const button = screen.getByTestId('midi-song-copy');
+    expect(button).toHaveTextContent('Copy 2 to song folder');
+    expect(button).toBeEnabled();
+    fireEvent.click(button);
+    expect(onCopyToFolder).toHaveBeenCalled();
+  });
+
   test('compatible toggle patches the current song', () => {
     const song = songStub({ songName: 'Sunset' });
     render(

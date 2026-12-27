@@ -48,6 +48,9 @@ function MidiList({
   onRemove,
   onOpenDetail,
   player,
+  selectedIds,
+  onToggleSelect,
+  onToggleSelectMany,
 }) {
   const listRef = useRef(null);
   const dragRef = useRef(null);
@@ -60,6 +63,25 @@ function MidiList({
     () => rowsWithCollapsedGroups(listRows, expandedGroups),
     [listRows, expandedGroups],
   );
+  const selected = selectedIds instanceof Set ? selectedIds : new Set();
+  const visibleSelectableIds = useMemo(() => {
+    const ids = [];
+    const seen = new Set();
+    visibleRows.forEach((row) => {
+      if (!row || row.type === 'group' || !row.item || row.item.missing) return;
+      const id = String(row.item.id);
+      if (!id || seen.has(id)) return;
+      seen.add(id);
+      ids.push(id);
+    });
+    return ids;
+  }, [visibleRows]);
+  const selectedVisibleCount = visibleSelectableIds.filter((id) =>
+    selected.has(id),
+  ).length;
+  const allVisibleSelected =
+    visibleSelectableIds.length > 0 &&
+    selectedVisibleCount === visibleSelectableIds.length;
   const playingId = player && player.playingId;
   const playerRowIndex = useMemo(() => {
     if (!playingId) return -1;
@@ -202,6 +224,20 @@ function MidiList({
       style={{ '--midi-name-col': `${nameWidth}px` }}
     >
       <div className={styles.header}>
+        <label className={styles.selectAll}>
+          <input
+            type="checkbox"
+            checked={allVisibleSelected}
+            disabled={
+              visibleSelectableIds.length === 0 ||
+              typeof onToggleSelectMany !== 'function'
+            }
+            aria-label="Select all visible MIDI files"
+            onChange={() =>
+              onToggleSelectMany(visibleSelectableIds, !allVisibleSelected)
+            }
+          />
+        </label>
         <span aria-hidden="true" />
         <span className={styles.nameHeader}>
           <span className={styles.nameLabel} aria-hidden="true">
@@ -294,6 +330,8 @@ function MidiList({
                     onRemove={onRemove}
                     onOpenDetail={onOpenDetail}
                     player={player}
+                    selected={selected.has(row.item.id)}
+                    onToggleSelect={onToggleSelect}
                   />
                   {virtualRow.index === playerRowIndex ? (
                     <MidiPlayer player={player} />
