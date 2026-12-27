@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { previewMidi } from './midiIpc';
 import {
+  clampClickVolume,
   clampTranspose,
   getMidiPreviewEngine,
 } from './midiPreviewEngine';
@@ -22,10 +23,8 @@ function bpmNumber(value) {
   return Number.isFinite(numeric) && numeric > 0 ? numeric : null;
 }
 
-function sourceBpmOf(preview, item) {
-  const fromPreview = bpmNumber(preview && preview.bpm);
-  if (fromPreview != null) return fromPreview;
-  return bpmNumber(effectiveMidiField(item, 'bpm'));
+function sourceBpmOf(preview) {
+  return bpmNumber(preview && preview.bpm) || 120;
 }
 
 export default function useMidiPlayer({ onPlayed, songBpm } = {}) {
@@ -34,13 +33,18 @@ export default function useMidiPlayer({ onPlayed, songBpm } = {}) {
   const [loop, setLoopState] = useState(false);
   const [transpose, setTransposeState] = useState(0);
   const [matchTempo, setMatchTempoState] = useState(false);
+  const [click, setClickState] = useState(false);
+  const [clickVolume, setClickVolumeState] = useState(0.55);
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
   const loopRef = useRef(false);
   const transposeRef = useRef(0);
   const matchTempoRef = useRef(false);
+  const clickRef = useRef(false);
+  const clickVolumeRef = useRef(0.55);
   const songBpmRef = useRef(songBpm);
   const sourceBpmRef = useRef(null);
+  const listedBpmRef = useRef(null);
   const playingIdRef = useRef(null);
   const statusRef = useRef('idle');
   const requestRef = useRef(0);
@@ -77,8 +81,11 @@ export default function useMidiPlayer({ onPlayed, songBpm } = {}) {
       loop: loopRef.current,
       transpose: transposeRef.current,
       matchTempo: matchTempoRef.current,
+      click: clickRef.current,
+      clickVolume: clickVolumeRef.current,
       songBpm: songBpmRef.current,
       sourceBpm: sourceBpmRef.current,
+      listedBpm: listedBpmRef.current,
       onEnded: () => {
         if (requestRef.current !== request) return;
         playingIdRef.current = null;
@@ -130,7 +137,8 @@ export default function useMidiPlayer({ onPlayed, songBpm } = {}) {
         setError((result && result.error) || 'Could not preview this MIDI file.');
         return false;
       }
-      sourceBpmRef.current = sourceBpmOf(result.preview, item);
+      sourceBpmRef.current = sourceBpmOf(result.preview);
+      listedBpmRef.current = bpmNumber(effectiveMidiField(item, 'bpm'));
       const started = getMidiPreviewEngine().play(
         result.preview,
         enginePlayOptions(request),
@@ -189,6 +197,22 @@ export default function useMidiPlayer({ onPlayed, songBpm } = {}) {
     [replayIfPlaying],
   );
 
+  const setClick = useCallback((next) => {
+    const value = Boolean(next);
+    if (value === clickRef.current) return;
+    clickRef.current = value;
+    setClickState(value);
+    getMidiPreviewEngine().setClick(value);
+  }, []);
+
+  const setClickVolume = useCallback((next) => {
+    const value = clampClickVolume(next);
+    if (value === clickVolumeRef.current) return;
+    clickVolumeRef.current = value;
+    setClickVolumeState(value);
+    getMidiPreviewEngine().setClickVolume(value);
+  }, []);
+
   const getProgress = useCallback(() => {
     return getMidiPreviewEngine().getProgress();
   }, []);
@@ -215,6 +239,10 @@ export default function useMidiPlayer({ onPlayed, songBpm } = {}) {
     setTranspose,
     matchTempo,
     setMatchTempo,
+    click,
+    setClick,
+    clickVolume,
+    setClickVolume,
     hasSongBpm: bpmNumber(songBpm) != null,
     songBpm,
     status,

@@ -13,6 +13,8 @@ jest.mock('./midiPreviewEngine', () => {
     play: jest.fn(() => ({ ok: true })),
     stop: jest.fn(),
     setLoop: jest.fn(),
+    setClick: jest.fn(),
+    setClickVolume: jest.fn(),
     isPlaying: jest.fn(() => false),
     getProgress: jest.fn(() => ({
       currentSec: 0,
@@ -49,6 +51,8 @@ describe('useMidiPlayer', () => {
     engine.play.mockImplementation(() => ({ ok: true }));
     engine.stop.mockReset();
     engine.setLoop.mockReset();
+    engine.setClick.mockReset();
+    engine.setClickVolume.mockReset();
     engine.getProgress.mockReset();
     engine.getProgress.mockReturnValue({
       currentSec: 0.5,
@@ -71,7 +75,10 @@ describe('useMidiPlayer', () => {
         loop: false,
         transpose: 0,
         matchTempo: false,
+        click: false,
+        clickVolume: 0.55,
         sourceBpm: 120,
+        listedBpm: null,
       }),
     );
     expect(result.current.playingId).toBe('a');
@@ -132,5 +139,37 @@ describe('useMidiPlayer', () => {
         startAtRatio: 0.25,
       }),
     );
+  });
+
+  test('passes the listed file BPM so preview is not stuck at 120', async () => {
+    const { result } = renderHook(() => useMidiPlayer());
+    await act(async () => {
+      await result.current.play({ id: 'a', name: 'Hook_180bpm', bpm: 180 });
+    });
+    expect(getMidiPreviewEngine().play).toHaveBeenCalledWith(
+      expect.objectContaining({ bpm: 120 }),
+      expect.objectContaining({
+        matchTempo: false,
+        sourceBpm: 120,
+        listedBpm: 180,
+      }),
+    );
+  });
+
+  test('toggles click and volume on the running engine', async () => {
+    const { result } = renderHook(() => useMidiPlayer());
+    await act(async () => {
+      await result.current.play({ id: 'a', name: 'House_Piano' });
+    });
+    const playCount = getMidiPreviewEngine().play.mock.calls.length;
+    act(() => {
+      result.current.setClick(true);
+      result.current.setClickVolume(0.2);
+    });
+    expect(result.current.click).toBe(true);
+    expect(result.current.clickVolume).toBe(0.2);
+    expect(getMidiPreviewEngine().setClick).toHaveBeenCalledWith(true);
+    expect(getMidiPreviewEngine().setClickVolume).toHaveBeenCalledWith(0.2);
+    expect(getMidiPreviewEngine().play.mock.calls.length).toBe(playCount);
   });
 });

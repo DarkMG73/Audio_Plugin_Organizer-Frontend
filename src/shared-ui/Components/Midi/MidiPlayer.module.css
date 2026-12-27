@@ -104,6 +104,29 @@
   cursor: default;
 }
 
+.click {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.volume {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.volume input[type='range'] {
+  width: 5.5rem;
+  margin: 0;
+  accent-color: var(--iq-color-accent);
+}
+
+.volume:has(input:disabled) {
+  opacity: 0.45;
+}
+
 .meter {
   height: 0.38rem;
   border-radius: 99px;

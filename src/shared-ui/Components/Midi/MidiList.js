@@ -21,7 +21,7 @@ const GROUP_HEIGHT = 36;
 
 const ROW_HEIGHT = 56;
 
-const PLAYER_DOCK_HEIGHT = 150;
+const PLAYER_DOCK_HEIGHT = 176;
 
 function rowsWithCollapsedGroups(listRows, expandedGroups) {
   const visible = [];

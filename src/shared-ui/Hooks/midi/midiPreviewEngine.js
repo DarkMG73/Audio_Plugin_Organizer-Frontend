@@ -34,14 +34,57 @@ export function playbackTimeScale(sourceBpm, targetBpm) {
 }
 
 function timeScaleFor(preview, options = {}) {
-  if (!options.matchTempo) return 1;
-  const source = options.sourceBpm != null ? options.sourceBpm : preview && preview.bpm;
-  return playbackTimeScale(source, options.songBpm);
+  const source =
+    options.sourceBpm != null ? options.sourceBpm : preview && preview.bpm;
+  let target = null;
+  if (options.matchTempo) {
+    target = options.songBpm;
+  }
+  if (bpmNumber(target) == null) {
+    target = options.listedBpm;
+  }
+  return playbackTimeScale(source, target);
 }
 
 export function previewDurationSec(preview, options = {}) {
   const scale = timeScaleFor(preview, options);
   return Math.max(0.12, (Number(preview && preview.durationSec) || 0.25) * scale);
+}
+
+export function playbackBpm(preview, options = {}) {
+  if (options.matchTempo) {
+    const song = bpmNumber(options.songBpm);
+    if (song != null) return song;
+  }
+  const listed = bpmNumber(options.listedBpm);
+  if (listed != null) return listed;
+  const source = bpmNumber(
+    options.sourceBpm != null ? options.sourceBpm : preview && preview.bpm,
+  );
+  return source != null ? source : 120;
+}
+
+export function clampClickVolume(value) {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return 0.55;
+  if (numeric < 0) return 0;
+  if (numeric > 1) return 1;
+  return numeric;
+}
+
+export function clickBeats(durationSec, bpm) {
+  const tempo = bpmNumber(bpm);
+  const length = Number(durationSec);
+  if (tempo == null || !Number.isFinite(length) || length <= 0) return [];
+  const beatSec = 60 / tempo;
+  const beats = [];
+  const maxBeats = 8000;
+  for (let beat = 0; beat < maxBeats; beat += 1) {
+    const time = beat * beatSec;
+    if (time >= length) break;
+    beats.push({ time, downbeat: beat % 4 === 0 });
+  }
+  return beats;
 }
 
 function flattenNotes(preview, options = {}) {
@@ -166,20 +209,41 @@ function playDrum(ctx, dest, note, when, sharedNoise) {
   stopNode(src, when + duration + 0.02);
 }
 
+function playClick(ctx, dest, when, downbeat) {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const freq = downbeat ? 1320 : 880;
+  const peak = downbeat ? 0.28 : 0.12;
+  const duration = downbeat ? 0.055 : 0.035;
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq, when);
+  gain.gain.setValueAtTime(0.0001, when);
+  gain.gain.exponentialRampToValueAtTime(Math.max(0.001, peak), when + 0.004);
+  gain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+  connectChain([osc, gain, dest]);
+  osc.start(when);
+  stopNode(osc, when + duration + 0.02);
+}
+
 export function createMidiPreviewEngine(options = {}) {
   const AudioCtx = options.AudioContext
     || (typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext));
   let ctx = null;
   let master = null;
+  let clickGain = null;
   let noise = null;
   let timer = null;
   let notes = [];
+  let clicks = [];
   let nextIndex = 0;
+  let nextClickIndex = 0;
   let origin = 0;
   let durationSec = 0.25;
   let looping = false;
   let onEnded = null;
   let playing = false;
+  let clickEnabled = false;
+  let clickVolume = 0.55;
 
   function audio() {
     if (!AudioCtx) return null;
@@ -188,9 +252,24 @@ export function createMidiPreviewEngine(options = {}) {
       master = ctx.createGain();
       master.gain.value = 0.85;
       master.connect(ctx.destination);
+      clickGain = ctx.createGain();
+      clickGain.gain.value = 0;
+      clickGain.connect(ctx.destination);
       noise = noiseBuffer(ctx);
     }
     return ctx;
+  }
+
+  function applyClickGain() {
+    if (!clickGain) return;
+    clickGain.gain.value = clickEnabled ? clickVolume : 0;
+  }
+
+  function skipClicksBefore(currentSec) {
+    nextClickIndex = 0;
+    while (nextClickIndex < clicks.length && clicks[nextClickIndex].time < currentSec) {
+      nextClickIndex += 1;
+    }
   }
 
   function clearTimer() {
@@ -217,10 +296,22 @@ export function createMidiPreviewEngine(options = {}) {
       if (when >= ctx.currentTime - 0.02) voice(note, Math.max(when, ctx.currentTime));
       nextIndex += 1;
     }
+    if (clickEnabled && clickGain) {
+      while (nextClickIndex < clicks.length) {
+        const click = clicks[nextClickIndex];
+        const when = origin + click.time;
+        if (when > horizon) break;
+        if (when >= ctx.currentTime - 0.02) {
+          playClick(ctx, clickGain, Math.max(when, ctx.currentTime), click.downbeat);
+        }
+        nextClickIndex += 1;
+      }
+    }
     const loopAt = origin + durationSec;
     if (nextIndex >= notes.length && looping && loopAt <= horizon) {
       origin = Math.max(loopAt, ctx.currentTime);
       nextIndex = 0;
+      nextClickIndex = 0;
     } else if (nextIndex >= notes.length && !looping && ctx.currentTime >= loopAt) {
       stop();
       if (typeof onEnded === 'function') onEnded();
@@ -233,7 +324,9 @@ export function createMidiPreviewEngine(options = {}) {
     playing = false;
     clearTimer();
     nextIndex = 0;
+    nextClickIndex = 0;
     notes = [];
+    clicks = [];
   }
 
   return {
@@ -245,6 +338,10 @@ export function createMidiPreviewEngine(options = {}) {
       durationSec = previewDurationSec(preview, playOptions);
       looping = Boolean(playOptions.loop);
       onEnded = playOptions.onEnded || null;
+      clickEnabled = Boolean(playOptions.click);
+      clickVolume = clampClickVolume(playOptions.clickVolume);
+      clicks = clickBeats(durationSec, playbackBpm(preview, playOptions));
+      applyClickGain();
       playing = true;
       if (ctxNow.state === 'suspended' && typeof ctxNow.resume === 'function') {
         ctxNow.resume();
@@ -260,6 +357,7 @@ export function createMidiPreviewEngine(options = {}) {
       while (nextIndex < notes.length && notes[nextIndex].time < currentSec) {
         nextIndex += 1;
       }
+      skipClicksBefore(currentSec);
       pump();
       return { ok: true };
     },
@@ -270,6 +368,17 @@ export function createMidiPreviewEngine(options = {}) {
     },
     setLoop(next) {
       looping = Boolean(next);
+    },
+    setClick(next) {
+      clickEnabled = Boolean(next);
+      applyClickGain();
+      if (!clickEnabled || !playing || !ctx) return;
+      const currentSec = Math.max(0, ctx.currentTime - origin);
+      skipClicksBefore(currentSec);
+    },
+    setClickVolume(next) {
+      clickVolume = clampClickVolume(next);
+      applyClickGain();
     },
     isPlaying() {
       return playing;

@@ -104,4 +104,37 @@ describe('MidiPlayer', () => {
     render(<MidiPlayer player={player} />);
     expect(screen.getByLabelText('Match song BPM')).toBeDisabled();
   });
+
+  test('toggles click and click volume on the dock', () => {
+    const player = {
+      playingId: 'a',
+      status: 'playing',
+      loop: false,
+      setLoop: jest.fn(),
+      stop: jest.fn(),
+      transpose: 0,
+      setTranspose: jest.fn(),
+      matchTempo: false,
+      setMatchTempo: jest.fn(),
+      hasSongBpm: true,
+      click: true,
+      setClick: jest.fn(),
+      clickVolume: 0.4,
+      setClickVolume: jest.fn(),
+      error: '',
+      getProgress: jest.fn(() => ({
+        currentSec: 0,
+        durationSec: 4,
+        ratio: 0,
+        notes: [],
+      })),
+    };
+    render(<MidiPlayer player={player} />);
+    fireEvent.click(screen.getByLabelText('Click'));
+    expect(player.setClick).toHaveBeenCalledWith(false);
+    fireEvent.change(screen.getByLabelText('Click volume'), {
+      target: { value: '80' },
+    });
+    expect(player.setClickVolume).toHaveBeenCalledWith(0.8);
+  });
 });

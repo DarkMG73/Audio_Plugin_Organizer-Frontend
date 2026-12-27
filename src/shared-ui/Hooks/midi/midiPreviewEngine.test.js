@@ -1,7 +1,10 @@
 import {
+  clampClickVolume,
   clampTranspose,
+  clickBeats,
   createMidiPreviewEngine,
   flattenNotes,
+  playbackBpm,
   playbackTimeScale,
   previewDurationSec,
 } from './midiPreviewEngine';
@@ -257,6 +260,93 @@ describe('midiPreviewEngine', () => {
     expect(progress.currentSec).toBeCloseTo(1);
     expect(progress.ratio).toBeCloseTo(0.5);
     expect(progress.notes[0].midi).toBe(62);
+    engine.stop();
+  });
+
+  test('plays the listed file BPM when song tempo match is off', () => {
+    const preview = {
+      durationSec: 2,
+      bpm: 120,
+      tracks: [
+        {
+          isDrum: false,
+          notes: [{ midi: 60, time: 1, duration: 0.3, velocity: 90 }],
+        },
+      ],
+    };
+    const notes = flattenNotes(preview, { listedBpm: 180 });
+    expect(notes[0].time).toBeCloseTo(1 * (120 / 180));
+    expect(notes[0].duration).toBeCloseTo(0.3 * (120 / 180));
+    expect(previewDurationSec(preview, { listedBpm: 180 })).toBeCloseTo(
+      2 * (120 / 180),
+    );
+    expect(playbackBpm(preview, { listedBpm: 180 })).toBe(180);
+    expect(playbackBpm(preview, { matchTempo: true, songBpm: 90, listedBpm: 180 })).toBe(
+      90,
+    );
+  });
+
+  test('click BPM follows playback tempo, with 4/4 downbeats', () => {
+    expect(playbackBpm({ bpm: 90 }, {})).toBe(90);
+    expect(playbackBpm({ bpm: 90 }, { matchTempo: true, songBpm: 128 })).toBe(
+      128,
+    );
+    expect(playbackBpm({ bpm: 120 }, { listedBpm: 180 })).toBe(180);
+    expect(playbackBpm({}, {})).toBe(120);
+    const beats = clickBeats(2, 120);
+    expect(beats.map((beat) => beat.time)).toEqual([0, 0.5, 1, 1.5]);
+    expect(beats.filter((beat) => beat.downbeat).map((beat) => beat.time)).toEqual(
+      [0],
+    );
+    const stretched = clickBeats(
+      previewDurationSec({ durationSec: 2, bpm: 120 }, {
+        matchTempo: true,
+        songBpm: 60,
+      }),
+      playbackBpm({ bpm: 120 }, { matchTempo: true, songBpm: 60 }),
+    );
+    expect(stretched.map((beat) => beat.time)).toEqual([0, 1, 2, 3]);
+    expect(stretched.filter((beat) => beat.downbeat).map((beat) => beat.time)).toEqual(
+      [0],
+    );
+    expect(
+      clickBeats(8, 60)
+        .filter((beat) => beat.downbeat)
+        .map((beat) => beat.time),
+    ).toEqual([0, 4]);
+    expect(clampClickVolume(2)).toBe(1);
+    expect(clampClickVolume(-1)).toBe(0);
+  });
+
+  test('schedules an accented click on the downbeat', () => {
+    const ctx = fakeAudioContext();
+    const engine = createMidiPreviewEngine({
+      AudioContext: function Audio() {
+        return ctx;
+      },
+    });
+    engine.play(
+      {
+        durationSec: 2,
+        bpm: 120,
+        tracks: [
+          {
+            isDrum: false,
+            notes: [{ midi: 60, time: 0, duration: 0.2, velocity: 100 }],
+          },
+        ],
+      },
+      { click: true, clickVolume: 0.8 },
+    );
+    const clickOsc = ctx.nodes.find(
+      (node) =>
+        node.frequency &&
+        node.frequency.setValueAtTime.mock.calls.some(
+          (call) => call[0] === 1320,
+        ),
+    );
+    expect(clickOsc).toBeTruthy();
+    expect(engine.getProgress().notes.every((note) => !note.isClick)).toBe(true);
     engine.stop();
   });
 });

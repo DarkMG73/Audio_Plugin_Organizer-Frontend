@@ -3,7 +3,10 @@ import {
   formatPreviewTime,
   layoutMidiRoll,
 } from '../../Hooks/midi/midiNoteRoll';
-import { clampTranspose } from '../../Hooks/midi/midiPreviewEngine';
+import {
+  clampClickVolume,
+  clampTranspose,
+} from '../../Hooks/midi/midiPreviewEngine';
 import styles from './MidiPlayer.module.css';
 
 function statusText(player, playing, loading) {
@@ -58,6 +61,10 @@ function MidiPlayer({ player }) {
   const matchDisabled = !player.hasSongBpm;
   const setTranspose = player.setTranspose;
   const setMatchTempo = player.setMatchTempo;
+  const setClick = player.setClick;
+  const setClickVolume = player.setClickVolume;
+  const clickOn = Boolean(player.click);
+  const clickVolume = Math.round(clampClickVolume(player.clickVolume) * 100);
 
   return (
     <div className={styles.dock} data-testid="midi-player">
@@ -125,6 +132,32 @@ function MidiPlayer({ player }) {
             onChange={(event) => setMatchTempo(event.target.checked)}
           />
           Match song BPM
+        </label>
+        <label className={styles.click}>
+          <input
+            type="checkbox"
+            checked={clickOn}
+            disabled={typeof setClick !== 'function'}
+            onChange={(event) => setClick(event.target.checked)}
+          />
+          Click
+        </label>
+        <label className={styles.volume}>
+          Click volume
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value={clickVolume}
+            disabled={!clickOn || typeof setClickVolume !== 'function'}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={clickVolume}
+            onChange={(event) =>
+              setClickVolume(Number(event.target.value) / 100)
+            }
+          />
         </label>
       </div>
       <div
