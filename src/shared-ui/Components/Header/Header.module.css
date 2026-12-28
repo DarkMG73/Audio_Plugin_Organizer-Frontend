@@ -10,7 +10,8 @@
   justify-content: space-between;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--iq-color-accent) 22%, var(--iq-color-foreground)) 0%,
+    color-mix(in srgb, var(--iq-color-accent) 22%, var(--iq-color-foreground))
+      0%,
     color-mix(in srgb, var(--iq-color-foreground) 88%, transparent) 100%
   );
   color: var(--iq-color-background-warm);
@@ -141,8 +142,7 @@
 .login-slide-panel > div {
   max-width: 800px;
   margin: auto;
-  background:
-    var(--apo-sheen),
+  background: var(--apo-sheen),
     color-mix(in srgb, var(--iq-color-foreground) 92%, #1b2748);
   border: var(--apo-hairline);
   border-radius: var(--apo-radius-lg);
@@ -225,7 +225,7 @@ body[class*='can-hover']
   border-radius: var(--apo-radius-control);
   background: transparent;
   color: inherit;
-  font: 600 var(--apo-text-sm)/1 var(--apo-font-ui);
+  font: 600 var(--apo-text-sm) / 1 var(--apo-font-ui);
   letter-spacing: 0.04em;
   opacity: 0.78;
   cursor: pointer;
@@ -291,9 +291,9 @@ body[class*='can-hover'] .chromeBtnAccent:hover {
 .header-bar .section-title-wrap {
   margin: auto 0;
   padding: 0;
-  background: var(--apo-color-navbar-title-wrap);
+  /* background: var(--apo-color-navbar-title-wrap); */
   border-radius: var(--apo-border-radius-navbar-title-wrap);
-  box-shadow: var(--apo-box-shadow-navbar-title-wrap);
+  /* box-shadow: var(--apo-box-shadow-navbar-title-wrap); */
 }
 
 span.logo-wrap path:nth-last-child(2),
