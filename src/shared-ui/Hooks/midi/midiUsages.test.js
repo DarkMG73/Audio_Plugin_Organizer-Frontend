@@ -1,7 +1,9 @@
 import {
   applyMidiUsage,
   fieldSourceLabel,
+  midiFilesAssignedToSong,
   normalizeMidiUsages,
+  removeMidiUsage,
   setMidiOverride,
   songNamesFromItems,
   songUsageCounts,
@@ -41,6 +43,38 @@ describe('midiUsages', () => {
 
   test('ignores blank song names', () => {
     expect(applyMidiUsage([], 'used', '   ')).toEqual([]);
+  });
+
+  test('removes a song usage without touching other songs', () => {
+    const usages = removeMidiUsage(
+      [
+        { kind: 'used', songName: 'Night Drive' },
+        { kind: 'considering', songName: 'Skyline' },
+      ],
+      'night drive',
+    );
+    expect(usages).toEqual([
+      expect.objectContaining({
+        kind: 'considering',
+        songName: 'Skyline',
+      }),
+    ]);
+    expect(removeMidiUsage(usages, 'Skyline')).toEqual([]);
+    expect(removeMidiUsage(usages, '   ')).toEqual(usages);
+  });
+
+  test('lists selected files assigned to the current song', () => {
+    expect(
+      midiFilesAssignedToSong(
+        [
+          { id: 'a', usages: [{ kind: 'used', songName: 'Sunset' }] },
+          { id: 'b', usages: [{ kind: 'considering', songName: 'Sunset' }] },
+          { id: 'c', usages: [{ kind: 'used', songName: 'Skyline' }] },
+        ],
+        new Set(['a', 'c', 'missing']),
+        'sunset',
+      ),
+    ).toEqual(['a']);
   });
 
   test('builds badges and unique song names', () => {

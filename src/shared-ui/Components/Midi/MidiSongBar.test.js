@@ -95,6 +95,37 @@ describe('MidiSongBar', () => {
     expect(onAssignToSong).toHaveBeenCalledWith('used');
   });
 
+  test('removes the current selection from the named song', () => {
+    const onRemoveFromSong = jest.fn();
+    render(
+      <MidiSongBar
+        song={songStub({ songName: 'Sunset' })}
+        filters={filtersStub()}
+        items={items}
+        removeCount={2}
+        onRemoveFromSong={onRemoveFromSong}
+      />,
+    );
+    const button = screen.getByTestId('midi-song-remove');
+    expect(button).toHaveTextContent('Remove 2 from song');
+    expect(button).toBeEnabled();
+    fireEvent.click(button);
+    expect(onRemoveFromSong).toHaveBeenCalled();
+  });
+
+  test('disables remove-from-song until assigned files are selected', () => {
+    render(
+      <MidiSongBar
+        song={songStub({ songName: 'Sunset' })}
+        filters={filtersStub()}
+        items={items}
+        removeCount={0}
+        onRemoveFromSong={jest.fn()}
+      />,
+    );
+    expect(screen.getByTestId('midi-song-remove')).toBeDisabled();
+  });
+
   test('disables add-to-song until files are selected', () => {
     render(
       <MidiSongBar

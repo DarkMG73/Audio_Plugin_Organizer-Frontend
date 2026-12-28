@@ -48,6 +48,49 @@ export function applyMidiUsage(usages, kind, songName, at) {
   return normalizeMidiUsages(next, at);
 }
 
+export function removeMidiUsage(usages, songName) {
+  const target = String(songName || '')
+    .trim()
+    .toLowerCase();
+  const list = Array.isArray(usages) ? usages : [];
+  if (!target) return list.slice();
+  return normalizeMidiUsages(
+    list.filter((item) => {
+      if (!item) return false;
+      const name = String(item.songName || '')
+        .trim()
+        .toLowerCase();
+      return name !== target;
+    }),
+  );
+}
+
+export function midiFilesAssignedToSong(items, selectedIds, songName) {
+  const target = String(songName || '')
+    .trim()
+    .toLowerCase();
+  if (!target) return [];
+  const selected = selectedIds instanceof Set ? selectedIds : new Set();
+  const ids = [];
+  const seen = new Set();
+  (Array.isArray(items) ? items : []).forEach((item) => {
+    if (!item || !item.id) return;
+    const id = String(item.id);
+    if (!selected.has(id) || seen.has(id)) return;
+    const usages = Array.isArray(item.usages) ? item.usages : [];
+    const match = usages.some((usage) => {
+      const name = String((usage && usage.songName) || '')
+        .trim()
+        .toLowerCase();
+      return name === target;
+    });
+    if (!match) return;
+    seen.add(id);
+    ids.push(id);
+  });
+  return ids;
+}
+
 export function usageBadgeLabel(usage) {
   if (!usage || !usage.songName) return '';
   const kind = usage.kind === 'used' ? 'Used' : 'Considering';

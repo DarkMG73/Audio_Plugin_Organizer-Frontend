@@ -12,6 +12,7 @@ import { effectiveMidiField } from '../../Hooks/midi/filterMidiList';
 import {
   applyMidiUsage,
   fieldSourceLabel,
+  removeMidiUsage,
   setMidiOverride,
 } from '../../Hooks/midi/midiUsages';
 import { copyMidiPath, showMidiInFolder } from '../../Hooks/midi/midiIpc';
@@ -207,9 +208,27 @@ function MidiDetailDialog({ item, songNames, onPatch, onClose }) {
                 <li>Unused</li>
               ) : (
                 usages.map((usage) => (
-                  <li key={`${usage.kind}-${usage.songName}`}>
-                    {usage.kind === 'used' ? 'Used' : 'Considering'} ·{' '}
-                    {usage.songName}
+                  <li
+                    key={`${usage.kind}-${usage.songName}`}
+                    className={styles.usageItem}
+                  >
+                    <span>
+                      {usage.kind === 'used' ? 'Used' : 'Considering'} ·{' '}
+                      {usage.songName}
+                    </span>
+                    <button
+                      type="button"
+                      className={styles.usageRemove}
+                      data-testid="midi-detail-remove-usage"
+                      aria-label={`Remove from ${usage.songName}`}
+                      onClick={() =>
+                        patch({
+                          usages: removeMidiUsage(usages, usage.songName),
+                        })
+                      }
+                    >
+                      Remove
+                    </button>
                   </li>
                 ))
               )}

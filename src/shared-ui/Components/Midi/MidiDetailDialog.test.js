@@ -73,4 +73,30 @@ describe('MidiDetailDialog', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(onClose).toHaveBeenCalled();
   });
+
+  test('removes a song usage', () => {
+    const onPatch = jest.fn();
+    render(
+      <MidiDetailDialog
+        item={{
+          ...item,
+          usages: [
+            { kind: 'used', songName: 'Sunset' },
+            { kind: 'considering', songName: 'Skyline' },
+          ],
+        }}
+        onPatch={onPatch}
+        onClose={jest.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Remove from Sunset' }));
+    expect(onPatch).toHaveBeenCalledWith('a', {
+      usages: [
+        expect.objectContaining({
+          kind: 'considering',
+          songName: 'Skyline',
+        }),
+      ],
+    });
+  });
 });

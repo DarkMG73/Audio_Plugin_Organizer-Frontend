@@ -22,7 +22,11 @@ import {
   midiFilesFromSelection,
   midiFilesToCopy,
 } from '../../Hooks/midi/midiCopy';
-import { applyMidiUsage } from '../../Hooks/midi/midiUsages';
+import {
+  applyMidiUsage,
+  midiFilesAssignedToSong,
+  removeMidiUsage,
+} from '../../Hooks/midi/midiUsages';
 import { copyMidiToFolder } from '../../Hooks/midi/midiIpc';
 import { appAlert } from '../../UI/Dialog/appDialog';
 import appLogo from '../../assets/logos/icon.png';
@@ -100,6 +104,10 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
     () => midiFilesFromSelection(library.items, selectedIds),
     [library.items, selectedIds],
   );
+  const assignedIds = useMemo(
+    () => midiFilesAssignedToSong(library.items, selectedIds, song.songName),
+    [library.items, selectedIds, song.songName],
+  );
   const copyIds = useMemo(
     () => midiFilesToCopy(library.items, selectedIds, song.songName),
     [library.items, selectedIds, song.songName],
@@ -149,6 +157,22 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
     },
     [assignIds, library.items, library.upsert, song.songName],
   );
+
+  const handleRemoveFromSong = useCallback(() => {
+    const name = String(song.songName || '').trim();
+    if (!name || assignedIds.length === 0) return;
+    const byId = new Map();
+    library.items.forEach((item) => {
+      if (item && item.id) byId.set(String(item.id), item);
+    });
+    assignedIds.forEach((id) => {
+      const item = byId.get(id);
+      if (!item) return;
+      library.upsert(id, {
+        usages: removeMidiUsage(item.usages, name),
+      });
+    });
+  }, [assignedIds, library.items, library.upsert, song.songName]);
 
   const handleCopyToFolder = async () => {
     if (!desktop || copyBusy || copyIds.length === 0) return;
@@ -296,9 +320,11 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
                       items={library.items}
                       songNames={songNames}
                       assignCount={assignIds.length}
+                      removeCount={assignedIds.length}
                       copyCount={copyIds.length}
                       copyBusy={copyBusy}
                       onAssignToSong={handleAssignToSong}
+                      onRemoveFromSong={handleRemoveFromSong}
                       onCopyToFolder={desktop ? handleCopyToFolder : undefined}
                     />
                   </div>

@@ -12,9 +12,11 @@ function MidiSongBar({
   items,
   songNames,
   assignCount,
+  removeCount,
   copyCount,
   copyBusy,
   onAssignToSong,
+  onRemoveFromSong,
   onCopyToFolder,
 }) {
   if (!song || !filters) return null;
@@ -26,9 +28,12 @@ function MidiSongBar({
   const hasTarget =
     Boolean(String(song.key || '').trim()) || numericBpm(song.bpm) != null;
   const assignN = Number(assignCount) || 0;
+  const removeN = Number(removeCount) || 0;
   const copyN = Number(copyCount) || 0;
   const canAssign =
     hasSong && assignN > 0 && typeof onAssignToSong === 'function';
+  const canRemove =
+    hasSong && removeN > 0 && typeof onRemoveFromSong === 'function';
   const canCopy = hasSong && copyN > 0 && typeof onCopyToFolder === 'function';
   let compatibleHint = '';
   if (hasSong && song.compatible && !hasTarget) {
@@ -164,6 +169,17 @@ function MidiSongBar({
             onClick={() => onAssignToSong('used')}
           >
             Add {assignN} as used
+          </button>
+        ) : null}
+        {typeof onRemoveFromSong === 'function' ? (
+          <button
+            type="button"
+            className={styles.assign}
+            data-testid="midi-song-remove"
+            disabled={!canRemove}
+            onClick={onRemoveFromSong}
+          >
+            Remove {removeN} from song
           </button>
         ) : null}
         {typeof onCopyToFolder === 'function' ? (

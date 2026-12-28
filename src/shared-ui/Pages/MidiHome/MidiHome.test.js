@@ -402,5 +402,43 @@ describe('MidiHome', () => {
     );
     expect(upsert).not.toHaveBeenCalledWith('b', expect.anything());
   });
+
+  test('removes selected MIDI files from the current song', () => {
+    const upsert = jest.fn();
+    useMidiSong.mockReturnValue({
+      songName: 'Sunset',
+      key: '',
+      keyMode: '',
+      bpm: '',
+      compatible: false,
+      setSongName: jest.fn(),
+      setKey: jest.fn(),
+      setKeyMode: jest.fn(),
+      setBpm: jest.fn(),
+      setCompatible: jest.fn(),
+    });
+    useMidiLibrary.mockReturnValue({
+      items: [
+        {
+          id: 'a',
+          name: 'House Piano',
+          usages: [{ kind: 'used', songName: 'Sunset' }],
+        },
+        { id: 'b', name: 'Trap Hats', usages: [] },
+      ],
+      pending: 0,
+      status: 'ready',
+      refresh: jest.fn(),
+      upsert,
+      remove: jest.fn(),
+    });
+    render(<MidiHome isDesktopApp />);
+    expect(screen.getByTestId('midi-song-remove')).toBeDisabled();
+    fireEvent.click(screen.getByLabelText('Select House Piano'));
+    expect(screen.getByTestId('midi-song-remove')).toBeEnabled();
+    fireEvent.click(screen.getByTestId('midi-song-remove'));
+    expect(upsert).toHaveBeenCalledWith('a', { usages: [] });
+    expect(upsert).not.toHaveBeenCalledWith('b', expect.anything());
+  });
 });
 

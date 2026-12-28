@@ -133,7 +133,29 @@
 
 .usageList {
   margin: 0 0 0.55rem;
-  padding: 0 0 0 1.1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.usageItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.28rem 0;
+}
+
+.usageRemove {
+  appearance: none;
+  cursor: pointer;
+  flex: 0 0 auto;
+  min-height: 1.7rem;
+  padding: 0 0.6rem;
+  border-radius: var(--apo-radius-control);
+  border: var(--apo-hairline);
+  background: transparent;
+  color: inherit;
+  font: 600 var(--apo-text-xs) / 1 var(--apo-font-ui);
 }
 
 .overrideGrid {

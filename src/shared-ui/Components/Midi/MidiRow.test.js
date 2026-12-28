@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import MidiRow from './MidiRow';
 import { showMidiInFolder } from '../../Hooks/midi/midiIpc';
-import { appPrompt } from '../../UI/Dialog/appDialog';
+import { appConfirm, appPrompt } from '../../UI/Dialog/appDialog';
 
 jest.mock('../../Hooks/midi/midiIpc', () => ({
   copyMidiPath: jest.fn(() => Promise.resolve(true)),
@@ -21,6 +21,7 @@ jest.mock('../../UI/Dialog/appDialog', () => ({
 describe('MidiRow', () => {
   beforeEach(() => {
     appPrompt.mockResolvedValue({ canceled: false, result: 'Sunset' });
+    appConfirm.mockResolvedValue({ canceled: false, result: true });
     showMidiInFolder.mockResolvedValue({ ok: true });
   });
 
@@ -124,6 +125,26 @@ describe('MidiRow', () => {
           expect.objectContaining({ kind: 'used', songName: 'Sunset' }),
         ],
       });
+    });
+  });
+
+  test('removes a song usage from the row menu', async () => {
+    const onPatch = jest.fn();
+    render(
+      <MidiRow
+        item={{
+          id: 'a',
+          name: 'House Piano',
+          quality: 'possibility',
+          usages: [{ kind: 'used', songName: 'Sunset' }],
+        }}
+        onPatch={onPatch}
+      />,
+    );
+    fireEvent.click(screen.getByLabelText('MIDI actions'));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Remove from song…' }));
+    await waitFor(() => {
+      expect(onPatch).toHaveBeenCalledWith('a', { usages: [] });
     });
   });
 

@@ -10,6 +10,7 @@ import {
 } from '../../Hooks/midi/filterMidiList';
 import {
   applyMidiUsage,
+  removeMidiUsage,
   usageBadgeLabel,
 } from '../../Hooks/midi/midiUsages';
 import {
@@ -120,6 +121,28 @@ function MidiRow({
     const songName = String(prompt.result || '').trim();
     if (!songName) return;
     patch({ usages: applyMidiUsage(usages, kind, songName) });
+  };
+
+  const handleRemoveUsage = async () => {
+    closeMenu(menuRef);
+    if (usages.length === 0) return;
+    let songName = usages[0] && usages[0].songName ? usages[0].songName : '';
+    if (usages.length > 1) {
+      const prompt = await appPrompt('Which song should this MIDI leave?', songName, {
+        title: 'Remove from song',
+        label: 'Song',
+        suggestions: usages.map((usage) => usage.songName).filter(Boolean),
+      });
+      if (prompt.canceled) return;
+      songName = String(prompt.result || '').trim();
+    } else {
+      const confirm = await appConfirm(
+        `Remove this MIDI from ${songName}? The file stays in the library.`,
+      );
+      if (!confirm || confirm.canceled || !confirm.result) return;
+    }
+    if (!songName) return;
+    patch({ usages: removeMidiUsage(usages, songName) });
   };
 
   const handleRemove = async () => {
@@ -329,6 +352,15 @@ function MidiRow({
           >
             Considering…
           </button>
+          {usages.length > 0 ? (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={handleRemoveUsage}
+            >
+              Remove from song…
+            </button>
+          ) : null}
           <button type="button" role="menuitem" onClick={handleRemove}>
             Remove from library
           </button>
