@@ -139,7 +139,7 @@ describe('MidiSongBar', () => {
     expect(screen.getByTestId('midi-song-assign-considering')).toBeDisabled();
     expect(screen.getByTestId('midi-song-assign-used')).toBeDisabled();
     expect(screen.getByTestId('midi-song-actions')).toHaveTextContent(
-      'Select MIDI files to add them to this song.',
+      'Select MIDI files to add them to this song',
     );
   });
 
@@ -163,9 +163,7 @@ describe('MidiSongBar', () => {
 
   test('compatible toggle patches the current song', () => {
     const song = songStub({ songName: 'Sunset' });
-    render(
-      <MidiSongBar song={song} filters={filtersStub()} items={items} />,
-    );
+    render(<MidiSongBar song={song} filters={filtersStub()} items={items} />);
     fireEvent.click(screen.getByTestId('midi-song-compatible'));
     expect(song.setCompatible).toHaveBeenCalledWith(true);
   });
