@@ -1,6 +1,7 @@
 /* APO Studio Console
-   Night navy + cyan. Surfaces are layered. Glow is a quiet material,
-   not decoration on every control.
+   Night: navy + cyan HUD. Steel: graphite + titanium teal daylight.
+   Surfaces are layered. Glow is a quiet material, not decoration
+   on every control.
 */
 
 :root {
@@ -72,6 +73,7 @@ h3,
 }
 
 body.themeTwo {
+  --apo-panel: color-mix(in srgb, var(--iq-color-foreground), black 50%);
   --apo-canvas-color: #0a0a22;
   --apo-canvas: radial-gradient(
       1100px 460px at 50% -12%,
@@ -116,31 +118,51 @@ body.themeTwo {
 }
 
 body.themeOne {
-  --apo-canvas-color: #e8e8e2;
+  --apo-canvas-color: #c5ccd6;
   --apo-canvas: radial-gradient(
       1100px 460px at 50% -12%,
-      rgba(52, 152, 219, 0.12),
+      rgba(31, 122, 156, 0.12),
       transparent 62%
     ),
-    linear-gradient(180deg, #fffffa 0%, #ecece4 100%);
-  --apo-surface: #fffffa;
-  --apo-surface-raised: #ffffff;
-  --apo-surface-sunken: #f2f2ea;
-  --apo-boxshadow-small-glow-inner: inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    inset 0 0 0 1px rgba(52, 152, 219, 0.22);
-  --apo-boxshadow-outer: inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 10px 22px -14px rgba(20, 32, 48, 0.28), 0 0 0 1px rgba(52, 152, 219, 0.16);
-  --apo-boxshadow-outer-hover: inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 16px 28px -14px rgba(20, 32, 48, 0.32), 0 0 0 1px rgba(52, 152, 219, 0.32),
-    0 0 18px -12px rgba(52, 152, 219, 0.35);
+    radial-gradient(
+      820px 540px at 110% 118%,
+      rgba(36, 48, 68, 0.1),
+      transparent 58%
+    ),
+    linear-gradient(180deg, #e4e9ef 0%, #c5ccd6 100%);
+  --apo-panel: #c9d1db;
+  --apo-surface: #eef2f6;
+  --apo-surface-raised: #f7f9fb;
+  --apo-surface-sunken: #d5dce5;
+  --apo-hairline: 1px solid color-mix(in srgb, #243044 16%, transparent);
+  --apo-sheen: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.58) 0%,
+    rgba(255, 255, 255, 0) 42%
+  );
+  --apo-focus-ring: 0 0 0 2px var(--iq-color-foreground),
+    0 0 0 4px var(--iq-color-accent);
+  --apo-boxshadow-small-glow-inner: inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    inset 0 0 0 1px color-mix(in srgb, var(--iq-color-accent) 22%, transparent);
+  --apo-boxshadow-outer: inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    0 12px 28px -18px rgba(26, 35, 48, 0.32),
+    0 0 0 1px color-mix(in srgb, #243044 10%, transparent);
+  --apo-boxshadow-outer-hover: inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 16px 32px -16px rgba(26, 35, 48, 0.36),
+    0 0 0 1px color-mix(in srgb, var(--iq-color-accent) 34%, transparent),
+    0 0 20px -12px color-mix(in srgb, var(--iq-color-accent) 28%, transparent);
   --apo-boxshadow-inner: inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  --apo-boxshadow-sunken: inset 0 1px 2px rgba(20, 32, 48, 0.12),
-    inset 0 0 0 1px rgba(52, 152, 219, 0.14);
+  --apo-boxshadow-sunken: inset 0 1px 2px rgba(26, 35, 48, 0.14),
+    inset 0 0 0 1px color-mix(in srgb, #243044 12%, transparent);
   --apo-login-status-boxshadow: none;
   --apo-glow: 0 0 16px -10px var(--iq-color-accent);
-  --apo-glow-soft: 0 8px 16px -12px rgba(52, 152, 219, 0.28);
+  --apo-glow-soft: 0 8px 16px -12px color-mix(
+    in srgb,
+    var(--iq-color-accent) 26%,
+    transparent
+  );
   --apo-boxshadow-overlay: var(--apo-boxshadow-outer),
-    0 24px 44px -20px rgba(20, 32, 48, 0.28);
+    0 28px 48px -22px rgba(26, 35, 48, 0.3);
   --apo-boxshadow-accent: var(--apo-boxshadow-small-glow-inner),
     var(--apo-glow-soft);
 }
@@ -155,7 +177,6 @@ body.themeTwo {
   background: var(--apo-canvas);
   background-color: var(--apo-canvas-color);
   background-attachment: fixed;
-  background: color-mix(in srgb, var(--iq-color-foreground), black 50%);
 }
 
 body {

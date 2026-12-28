@@ -27,7 +27,10 @@
   max-width: 100%;
   margin: 0 0 0 auto;
   flex-grow: 1;
-  background: color-mix(in srgb, var(--iq-color-foreground), black 50%);
+  background: var(
+    --apo-panel,
+    color-mix(in srgb, var(--iq-color-foreground), black 50%)
+  );
 }
 
 .column {
@@ -46,7 +49,10 @@
   max-width: 100%;
   margin: 0 0 0 auto;
   flex-grow: 1;
-  background: color-mix(in srgb, var(--iq-color-foreground), black 50%);
+  background: var(
+    --apo-panel,
+    color-mix(in srgb, var(--iq-color-foreground), black 50%)
+  );
 }
 
 .library-body {

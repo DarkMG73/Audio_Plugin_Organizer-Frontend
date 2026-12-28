@@ -138,9 +138,9 @@ describe('MidiSongBar', () => {
     );
     expect(screen.getByTestId('midi-song-assign-considering')).toBeDisabled();
     expect(screen.getByTestId('midi-song-assign-used')).toBeDisabled();
-    expect(
-      screen.getByText('Select MIDI files to add them to this song.'),
-    ).toBeInTheDocument();
+    expect(screen.getByTestId('midi-song-actions')).toHaveTextContent(
+      'Select MIDI files to add them to this song.',
+    );
   });
 
   test('copies considering and used files for the current song', () => {

@@ -1,116 +1,61 @@
-/* 
-https://colordesigner.io/color-palette-builder?mode=lch#FFFFFA-A1A194-5B605F-464646-FF6600
-// Tints
-// Tints
-#fffffa
-#fffffb
-#fffffb
-#fffffc
-#fffffc
-#fffffd
-#fffffd
-#fffffe
-#fffffe
-#ffffff
-// Shades
-#fffffa
-#dfdfdb
-#c0c0bd
-#a2a29f
-#858583
-#696967
-#4e4e4d
-#353534
-#1e1e1d
-#000000
-// Tones
-#fffffa
-#f0f0ec
-#e1e1de
-#d3d3d0
-#c5c5c2
-#b6b6b4
-#a9a9a7
-#9b9b9a
-#8d8d8d
-#808080
-// Color Harmonies
-// analogous
-#fffffa
-#fdfffa
-#fafffa
-// triad
-#fffffa
-#faffff
-#fffaff
-// complementary
-#fffffa
-#fafaff
-// split complementary
-#fffffa
-#fafdff
-#fdfaff
-// square
-#fffffa
-#fafffd
-#fafaff
-#fffafd
-// rectangle
-#fffffa
-#fafffa
-#fafaff
-#fffaff
- */
+/* Steel — daylight studio console.
+   Cool graphite surfaces, deep navy ink, titanium teal, copper alerts.
+   Pair to Night: same inverted tokens (foreground = surface, background = ink).
+   #eef2f6 #c5ccd6 #243044 #1a2330 #1f7a9c #b54a38
+*/
 
-/* Cool Energy  */
 :root .themeOne {
   /*** ACCENT ***/
-  --iq-color-accent: #3498db;
-  --iq-color-accent-RGB: 255, 135, 0;
+  --iq-color-accent: #1f7a9c;
+  --iq-color-accent-RGB: 31, 122, 156;
   --iq-color-accent-gradient: radial-gradient(
     ellipse at center,
     var(--iq-color-accent) 0%,
-    rgba(0, 0, 0, 1) 100%
+    #0e4458 100%
   );
-  --iq-color-accent-light: #a5daf3;
-  --iq-color-accent-dark: #2e657a;
+  --iq-color-accent-light: #165f7a;
+  --iq-color-accent-dark: #0e4458;
 
   /*** ACCENT 2***/
-  --iq-color-accent-2: #e74c3c;
+  --iq-color-accent-2: #b54a38;
   --iq-color-accent-2-gradient: radial-gradient(
     ellipse at center,
     var(--iq-color-accent-2) 0%,
-    rgba(0, 0, 0, 1) 100%
+    #8a3428 100%
   );
-  --iq-color-accent-2-light: #ffbe95;
-  --iq-color-accent-2-dark: #ffbe95;
+  --iq-color-accent-2-light: #d48976;
+  --iq-color-accent-2-dark: #8a3428;
 
-  /*** BACKGROUND ***/
-  --iq-color-background: #292929;
+  /*** BACKGROUND (ink / contrast) ***/
+  --iq-color-background: #1a2330;
   --iq-color-background-warm-gradient: linear-gradient(
     180deg,
-    var(--iq-color-foreground) 5%,
-    var(--iq-color-accent) 60%
+    #2c3d52 8%,
+    var(--iq-color-accent) 100%
   );
-  --iq-color-background-warm: #9c8b8b;
-  --iq-color-background-cool: #42424a;
-  --iq-color-background-contrast: #f6ebc1;
+  --iq-color-background-warm: #243044;
+  --iq-color-background-cool: #3e5166;
+  --iq-color-background-contrast: #f4f7fa;
 
-  /*** Foreground ***/
-  --iq-color-foreground: #fffffa;
+  /*** Foreground (surfaces) ***/
+  --iq-color-foreground: #eef2f6;
+  --iq-color-foreground-dark: #d2d9e2;
+  --iq-color-foreground-light: #f7f9fb;
   --iq-color-foreground-gradient: linear-gradient(
-    177deg,
-    var(--iq-color-accent) 17%,
-    var(--iq-color-foreground) 36%
+    180deg,
+    var(--iq-color-foreground-light) 0%,
+    var(--iq-color-foreground) 14%,
+    var(--iq-color-foreground) 86%,
+    var(--iq-color-foreground-dark) 100%
   );
   --iq-color-foreground-radial-gradient: radial-gradient(
-    var(--iq-color-accent) 20%,
-    var(--iq-color-foreground) 80%
+    var(--iq-color-accent) 12%,
+    var(--iq-color-foreground) 78%
   );
 
   /*** Alert ***/
-  --iq-color-alert-red: #e74c3c;
-  --iq-color-alert-text: white;
+  --iq-color-alert-red: #b54a38;
+  --iq-color-alert-text: #f4f7fa;
 
   /*** TEXT ***/
   --iq--font-heading: 400 var(--apo-text-2xl)/1.2 var(--apo-font-display);
@@ -122,10 +67,12 @@ https://colordesigner.io/color-palette-builder?mode=lch#FFFFFA-A1A194-5B605F-464
   --iq-font-subheading: 600 var(--apo-text-sm)/1.35 var(--apo-font-label);
   --iq-font-body-text: 500 var(--apo-text-base)/1.45 var(--apo-font-ui);
   /*** SHADOWS ***/
-  --apo-boxshadow-small-glow-inner: inset 0 0 0 1px rgba(52, 152, 219, 0.28);
-  --apo-boxshadow-outer: 0 10px 28px -18px rgba(20, 32, 48, 0.22),
-    0 0 0 1px rgba(52, 152, 219, 0.16);
-  --apo-boxshadow-inner: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --apo-boxshadow-small-glow-inner: inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    inset 0 0 0 1px color-mix(in srgb, var(--iq-color-accent) 22%, transparent);
+  --apo-boxshadow-outer: inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    0 12px 28px -18px rgba(26, 35, 48, 0.32),
+    0 0 0 1px color-mix(in srgb, #243044 10%, transparent);
+  --apo-boxshadow-inner: inset 0 1px 0 rgba(255, 255, 255, 0.7);
   /*** BORDER ***/
   --apo-border-button-1: 1px solid var(--iq-color-accent);
 
@@ -134,7 +81,7 @@ https://colordesigner.io/color-palette-builder?mode=lch#FFFFFA-A1A194-5B605F-464
   --apo-color-main-title-color-alt-1: var(--iq-color-background);
   --apo-background-image: none;
   --apo-background-image-body: none;
-  --apo-background-body: none;
+  --apo-background-body: var(--apo-canvas, var(--iq-color-foreground));
   --apo-login-status-boxshadow: var(--apo-boxshadow-inner),
     var(--apo-boxshadow-outer);
   --apo-login-status-form-boxshadow: none;
@@ -142,22 +89,19 @@ https://colordesigner.io/color-palette-builder?mode=lch#FFFFFA-A1A194-5B605F-464
   --apo-border-radius-navbar-title-wrap: var(--apo-radius-lg);
   --apo-box-shadow-navbar-title-wrap: var(--apo-boxshadow-sunken);
   --iq-color-nav-buttons-background: var(--iq-color-accent);
-  --iq-color-nav-buttons-color: var(--iq-color-foreground);
-  --iq-color-scrollbar-track: radial-gradient(
-    var(--iq-color-accent),
-    var(--iq-color-accent-light)
-  );
+  --iq-color-nav-buttons-color: var(--iq-color-background-contrast);
+  --iq-color-scrollbar-track: var(--iq-color-foreground-dark);
   --iq-color-scrollbar-thumb-inner: var(--iq-color-accent);
-  --iq-color-scrollbar-thumb-outer: var(--iq-color-accent-dark);
-  --iq-add-tool-background: var(--iq-color-background);
-  --iq-add-tool-forms-background: var(--iq-color-foreground);
+  --iq-color-scrollbar-thumb-outer: var(--iq-color-background);
+  --iq-add-tool-background: var(--apo-panel, var(--iq-color-foreground-dark));
+  --iq-add-tool-forms-background: var(--iq-color-foreground-light);
   --iq-add-tool-forms-color: var(--iq-color-background);
   --apo-add-tool-color: var(--iq-color-accent);
-  --apo-form-gradient: inset 0 7px 20px -16px rgba(128, 128, 128, 0.449);
+  --apo-form-gradient: inset 0 8px 18px -14px rgba(26, 35, 48, 0.18);
   --apo-form-outer-shadow: none;
-  --apo-form-top-border: 3px solid var(--iq-color-accent-dark);
+  --apo-form-top-border: 2px solid var(--iq-color-accent);
   --apo-button-background-version-download: var(--iq-color-accent);
-  --apo-button-text-version-download: var(--iq-color-foreground);
+  --apo-button-text-version-download: var(--iq-color-background-contrast);
 }
 
 .themeOne input[value=''],
@@ -170,9 +114,9 @@ textarea {
 .themeOne div[class*='FormInput_input-color'],
 .themeOne div[class*='FormInput_input-photoURL'],
 .themeOne div[class*='FormInput_input-notes'] {
-  background: #000000 !important;
-  color: var(--iq-color-foreground);
-  box-shadow: var(--apo-boxshadow-outer);
+  background: var(--apo-surface-sunken, var(--iq-color-foreground-dark)) !important;
+  color: var(--iq-color-background);
+  box-shadow: var(--apo-boxshadow-sunken);
 }
 
 .themeOne:not([class*='largeForms']) div[class*='FormInput_input-'] > label {
@@ -191,8 +135,8 @@ textarea {
 .themeOne:not([class*='largeForms'])
   div[class*='FormInput_input-color']
   > label {
-  background: #000000 !important;
-  color: var(--iq-color-foreground);
+  background: var(--apo-surface-sunken, var(--iq-color-foreground-dark)) !important;
+  color: var(--iq-color-background);
   box-shadow: var(--apo-boxshadow-inner);
 }
 
@@ -221,8 +165,11 @@ textarea {
 .themeOne div[class*='FormInput_input-functions'] input[type='checkbox']:before,
 .themeOne div[class*='FormInput_input-color'] input[type='checkbox']:before {
   content: '';
-  background: rgba(0, 0, 0, 0.2509803922);
-  background: var(--iq-color-background);
+  background: color-mix(
+    in srgb,
+    var(--iq-color-background) 14%,
+    var(--iq-color-foreground)
+  );
   position: absolute;
   top: 0;
   left: 0;
@@ -246,11 +193,11 @@ textarea {
   input[type='checkbox']
   + label,
 .themeOne div[class*='FormInput_input-color'] input[type='checkbox'] + label {
-  background: inherit;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  /* text-shadow: 1px 1px 1px #616161; */
-  opacity: 1;
+  background: transparent;
+  -webkit-background-clip: unset;
+  -webkit-text-fill-color: unset;
+  color: var(--iq-color-background);
+  opacity: 0.72;
 }
 
 .themeOne [data-group^='SPACER'],
@@ -296,13 +243,12 @@ textarea {
   div[class*='FormInput_input-color']
   input[type='checkbox']:checked
   + label {
-  text-shadow: 0 0 30px #e3bd26;
-  color: inherit;
+  text-shadow: none;
+  color: var(--iq-color-accent);
   opacity: 1;
   background: initial;
   -webkit-background-clip: unset;
   -webkit-text-fill-color: unset;
-  text-shadow: none;
 }
 
 .themeOne div[class*='FormInput_input-precision'] input[type='checkbox'] {
@@ -349,7 +295,7 @@ textarea {
   box-shadow: var(--apo-boxshadow-sunken);
   appearance: none;
   padding: 0.5em;
-  background: #e3e3e3;
+  background: var(--apo-surface-sunken, var(--iq-color-foreground-dark));
 }
 
 .themeOne div[class*='FormInput_input-rating'] input[type='radio']:checked,
@@ -403,18 +349,15 @@ textarea {
 }
 
 .themeOne select {
-  /* border: 1px solid var(--iq-color-accent); */
   border-radius: var(--apo-radius-control);
   padding: 0.25em 0.25em 0.25em 1em;
-  background: var(--iq-color-accent);
-  color: var(--iq-color-background-cool);
-  background: var(--iq-color-accent-gradient);
-  text-shadow: 0 0 5px var(--iq-color-background-contrast);
+  background: var(--iq-color-foreground-light);
+  color: var(--iq-color-background);
+  border: var(--apo-hairline);
   font-weight: 700;
   text-transform: uppercase;
   font-variant: all-small-caps;
-  background: var(--iq-color-foreground);
-  /* box-shadow: inset 3px 3px 15px -3px var(--iq-color-accent); */
+  text-shadow: none;
 }
 
 /* 
