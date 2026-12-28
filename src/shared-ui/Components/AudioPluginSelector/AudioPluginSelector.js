@@ -2,6 +2,7 @@ import { useState, useEffect, Fragment, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import styles from './AudioPluginSelector.module.css';
 import GatherToolData from '../../Hooks/GatherToolData';
+import BarLoader from '../../UI/Loaders/BarLoader/BarLoader';
 import PushButton from '../../UI/Buttons/PushButton/PushButton';
 import CardPrimaryLarge from '../../UI/Cards/CardPrimaryLarge/CardPrimaryLarge';
 import { isValidHttpUrl, preferHttpsUrl } from '../../Hooks/utility';
@@ -22,6 +23,7 @@ const AudioPluginSelector = ({
   instTextArrows,
 }) => {
   const [toolsFromLibrary, setToolsFromLibrary] = useState(false);
+  const [catalogLoading, setCatalogLoading] = useState(true);
   const [refreshList, setRefreshList] = useState(false);
   const [selectedTools, setSelectedTools] = useState([]);
   const user = useSelector((state) => state.auth.user);
@@ -197,6 +199,8 @@ const AudioPluginSelector = ({
   /// EFFECTS
   ////////////////////////////////////////
   useEffect(() => {
+    let cancelled = false;
+    setCatalogLoading(true);
     GatherToolData().then((data) => {
       if (process.env.NODE_ENV === 'development')
         console.log(
@@ -205,7 +209,11 @@ const AudioPluginSelector = ({
           data,
         );
 
-      if (data.allTools.hasOwnProperty('error')) return;
+      if (cancelled) return;
+      if (data.allTools.hasOwnProperty('error')) {
+        setCatalogLoading(false);
+        return;
+      }
 
       // GatherToolData(user).then((userData) => {
 
@@ -230,9 +238,13 @@ const AudioPluginSelector = ({
       });
 
       setToolsFromLibrary(sortedToolsList);
-      // dispatch(audioToolDataActions.initState(data));
-      // });
+      setCatalogLoading(false);
+    }).catch(() => {
+      if (!cancelled) setCatalogLoading(false);
     });
+    return () => {
+      cancelled = true;
+    };
   }, [refreshList, user]);
 
   ////////////////////////////////////////
@@ -399,8 +411,14 @@ const AudioPluginSelector = ({
             styles['library-list-container'] + ' library-list-container'
           }
         >
-          {!toolsFromLibrary ||
-            (toolsFromLibrary.length <= 0 && (
+          {catalogLoading && (
+            <div data-testid="catalog-loading">
+              <BarLoader />
+              <p>Loading the catalog…</p>
+            </div>
+          )}
+          {!catalogLoading &&
+            (!toolsFromLibrary || toolsFromLibrary.length <= 0) && (
               <div>
                 <h3>No Additional Plugins Here</h3>
                 <p>
@@ -418,7 +436,7 @@ const AudioPluginSelector = ({
                   </Fragment>
                 )}
               </div>
-            ))}
+            )}
           {toolsFromLibrary &&
             toolsFromLibrary.length > 0 &&
             toolsFromLibrary.map((companyListObject) => {

@@ -1,0 +1,175 @@
+.list {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.header {
+  display: grid;
+  grid-template-columns:
+    1.6rem
+    2.1rem
+    var(--midi-name-col, 220px)
+    4.2rem
+    3.1rem
+    3.1rem
+    4.6rem
+    minmax(4.2rem, 0.7fr)
+    minmax(4.2rem, 0.7fr)
+    minmax(8.4rem, 0.85fr)
+    minmax(7rem, 0.9fr)
+    2.1rem;
+  gap: 0.45rem 0.65rem;
+  padding: 0.35rem 0.7rem;
+  font: 600 var(--apo-text-xs) / 1 var(--apo-font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-bottom: var(--apo-hairline);
+}
+
+.header > span {
+  opacity: 0.62;
+}
+
+.selectAll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+
+.selectAll input {
+  margin: 0;
+}
+
+.header > .nameHeader {
+  opacity: 1;
+}
+
+.nameHeader {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  user-select: none;
+}
+
+.nameLabel {
+  min-width: 0;
+  flex: 1 1 auto;
+  opacity: 0.62;
+}
+
+.nameResize {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 1.4rem;
+  height: 1.25rem;
+  margin-right: -0.15rem;
+  padding: 0.08rem;
+  border: var(--apo-hairline);
+  border-radius: var(--apo-radius-control);
+  background: color-mix(in srgb, var(--iq-color-background) 22%, transparent);
+  color: inherit;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  z-index: 1;
+}
+
+.nameResize svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.nameResize:hover,
+.nameResize:focus-visible {
+  color: var(--iq-color-accent);
+  border-color: var(--iq-color-accent);
+  background: color-mix(in srgb, var(--iq-color-accent) 22%, var(--iq-color-background));
+}
+
+.nameResize:focus-visible {
+  outline: 2px solid var(--iq-color-accent);
+  outline-offset: 1px;
+}
+
+.inner {
+  width: 100%;
+}
+
+.virtualRow {
+  width: 100%;
+  z-index: 0;
+}
+
+/* Each row's transform is a stacking context, so .menuList z-index cannot
+   cover Quality selects on rows below. Raise the row whose menu is open. */
+.virtualRow:has([open]) {
+  z-index: 6;
+}
+
+.virtualRow:has([data-testid='midi-player']) {
+  z-index: 4;
+}
+
+.groupHeading {
+  margin: 0;
+}
+
+.group {
+  appearance: none;
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.55rem 0.7rem 0.25rem;
+  border: none;
+  background: transparent;
+  font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--iq-color-accent);
+  text-align: left;
+  cursor: pointer;
+}
+
+.group::before {
+  content: '▸';
+  display: inline-block;
+  width: 0.85em;
+  font-size: 0.85em;
+  opacity: 0.8;
+  transform: translateY(-0.05em);
+}
+
+.group[aria-expanded='true']::before {
+  content: '▾';
+}
+
+.groupLabel {
+  min-width: 0;
+}
+
+.groupCount {
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.empty {
+  margin: 0.75rem 0.7rem;
+  opacity: 0.8;
+}
+
+@media only screen and (max-width: 900px) {
+  .header {
+    display: none;
+  }
+}

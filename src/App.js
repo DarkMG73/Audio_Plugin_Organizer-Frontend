@@ -1,10 +1,11 @@
-import React, { useEffect, useState, Fragment, lazy, Suspense } from "react";
+import React, { useEffect, useState, lazy, Suspense } from "react";
 import { Provider, useSelector, useDispatch } from "react-redux";
 import store from "./shared-ui/store/store";
 import { ErrorBoundary } from "./shared-ui/Components/ErrorHandling/ErrorBoundary/ErrorBoundary";
 import "@fontsource/kodchasan";
 import styles from "./App.module.css";
 import Home from "./shared-ui/Pages/Home/Home";
+import MidiHome from "./shared-ui/Pages/MidiHome/MidiHome";
 import Header from "./shared-ui/Components/Header/Header";
 import GatherToolData from "./shared-ui/Hooks/GatherToolData";
 import { getUserCookie, deleteUserCookie } from "./shared-ui/storage/userDB";
@@ -36,6 +37,9 @@ const PluginOrganizerApp = () => {
 
    const pendingLoadRequests = useSelector(
       (state) => state.loadingRequests.pendingLoadRequests
+   );
+   const workspace = useSelector((state) =>
+      state.workspace && state.workspace.current === "midi" ? "midi" : "plugins"
    );
    const makeLoadingRequest = function () {
       return dispatch(loadingRequestsActions.addToLoadRequest());
@@ -358,20 +362,14 @@ const PluginOrganizerApp = () => {
                <Header key="header" />
             </ErrorBoundary>
             {user.isAdmin && appVersions && (
-               <Fragment key="fragment-global-admin">
-                  <div className={styles["admin-notice"]}>
-                     <h3>GLOBAL ADMIN MODE</h3>
-                  </div>
-
-                  <Suspense fallback={<BarLoader />}>
-                     <Admin
-                        key="admin"
-                        user={user}
-                        appVersions={appVersions}
-                        isDesktopApp={isDesktopApp}
-                     />
-                  </Suspense>
-               </Fragment>
+               <Suspense fallback={<BarLoader />}>
+                  <Admin
+                     key="admin"
+                     user={user}
+                     appVersions={appVersions}
+                     isDesktopApp={isDesktopApp}
+                  />
+               </Suspense>
             )}
             <div
                key="content-container"
@@ -385,11 +383,19 @@ const PluginOrganizerApp = () => {
                      </div>
                   )}
 
-                  <Home
-                     key="home"
-                     isDesktopApp={isDesktopApp}
-                     appVersions={appVersions}
-                  />
+                  {workspace === "midi" ? (
+                     <MidiHome
+                        key="midi-home"
+                        isDesktopApp={isDesktopApp}
+                        appVersions={appVersions}
+                     />
+                  ) : (
+                     <Home
+                        key="home"
+                        isDesktopApp={isDesktopApp}
+                        appVersions={appVersions}
+                     />
+                  )}
                </ErrorBoundary>
             </div>
          </div>

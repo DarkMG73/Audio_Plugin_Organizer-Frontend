@@ -71,6 +71,26 @@ describe('appDialog', () => {
     });
   });
 
+  test('prompt suggestions fill a datalist', async () => {
+    const pending = appPrompt('Name the song', '', {
+      title: 'Mark as Used',
+      label: 'Song',
+      suggestions: ['Sunset', 'Skyline'],
+    });
+    const dialog = await waitForDialog();
+    expect(dialog.querySelector('h2').textContent).toBe('Mark as Used');
+    expect(dialog.querySelector('label').textContent).toBe('Song');
+    const input = dialog.querySelector('input');
+    const listId = input.getAttribute('list');
+    const list = dialog.querySelector('#' + listId);
+    expect(list).toBeTruthy();
+    expect(
+      Array.from(list.querySelectorAll('option')).map((node) => node.value),
+    ).toEqual(['Sunset', 'Skyline']);
+    dialog.querySelector('button').click();
+    await pending;
+  });
+
   test('Escape cancels and restores focus', async () => {
     const prior = document.createElement('button');
     prior.textContent = 'Open';

@@ -6,6 +6,8 @@ describe('one Login surface', () => {
     const header = fs.readFileSync(path.join(__dirname, 'Header.js'), 'utf8');
     expect(header).toMatch(/LoginStatus/);
     expect(header).toMatch(/openLoginPanel/);
+    expect(header).toMatch(/toggleAdminPanel/);
+    expect(header).toMatch(/user\.isAdmin/);
 
     const toolsList = fs.readFileSync(
       path.join(

@@ -6,6 +6,7 @@ const initState = {
   refreshUser: false,
   loginPanelOpen: false,
   loginPanelMode: 'login',
+  adminPanelOpen: false,
 };
 
 export const authSlice = createSlice({
@@ -40,6 +41,17 @@ export const authSlice = createSlice({
     },
     closeLoginPanel: (state) => {
       state.loginPanelOpen = false;
+    },
+    openAdminPanel: (state) => {
+      state.adminPanelOpen = true;
+      state.loginPanelOpen = false;
+    },
+    closeAdminPanel: (state) => {
+      state.adminPanelOpen = false;
+    },
+    toggleAdminPanel: (state) => {
+      state.adminPanelOpen = !state.adminPanelOpen;
+      if (state.adminPanelOpen) state.loginPanelOpen = false;
     },
   },
 });

@@ -2,7 +2,9 @@ import softwareReleaseChecklist from './releaseChecklist.json';
 
 describe('releaseChecklist.json', () => {
   test('documents five-file static upload and landing-page hrefs', () => {
-    const text = softwareReleaseChecklist.prePush.join(' ');
+    const text = softwareReleaseChecklist.prePush
+      .map((item) => (typeof item === 'string' ? item : item.text))
+      .join(' ');
     expect(text).toMatch(/write-manifest/);
     expect(text).toMatch(/five files/);
     expect(text).toMatch(/Media Library/);

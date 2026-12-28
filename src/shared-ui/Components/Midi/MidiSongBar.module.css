@@ -1,0 +1,120 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.45rem 0.9rem 0.7rem;
+  border: none;
+  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 0;
+  background: transparent;
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.75rem;
+  align-items: end;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font: 600 var(--apo-text-xs) / 1.2 var(--apo-font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.92;
+  min-width: 0;
+}
+
+.field input,
+.field select {
+  text-transform: none;
+  letter-spacing: 0;
+  font: 500 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
+  border-radius: var(--apo-radius-control);
+  border: var(--apo-hairline);
+  background: var(--iq-color-background);
+  color: var(--iq-color-foreground);
+  padding: 0.28rem 0.45rem;
+  min-width: 4.5rem;
+}
+
+.field input[type='text'] {
+  min-width: 12rem;
+  width: 16rem;
+  max-width: 100%;
+}
+
+.field input[type='number'] {
+  width: 5.2rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.7rem;
+  align-items: center;
+}
+
+.chip {
+  appearance: none;
+  cursor: pointer;
+  border: var(--apo-hairline);
+  border-radius: var(--apo-radius-pill);
+  background: transparent;
+  color: inherit;
+  font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
+  padding: 0.35rem 0.75rem;
+}
+
+.chip[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--iq-color-accent) 28%, transparent);
+  border-color: var(--iq-color-accent);
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
+  cursor: pointer;
+}
+
+.toggle:has(input:disabled) {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.assign,
+.copy {
+  appearance: none;
+  cursor: pointer;
+  border: var(--apo-hairline);
+  border-radius: var(--apo-radius-control);
+  background: transparent;
+  color: inherit;
+  font: 600 var(--apo-text-sm) / 1.2 var(--apo-font-ui);
+  padding: 0.35rem 0.75rem;
+}
+
+.copy {
+  background: color-mix(in srgb, var(--iq-color-accent) 22%, transparent);
+}
+
+.assign:disabled,
+.copy:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.hint {
+  margin: 0;
+  opacity: 0.78;
+  font: 500 var(--apo-text-sm) / 1.35 var(--apo-font-ui);
+}

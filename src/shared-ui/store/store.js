@@ -3,6 +3,8 @@ import audioToolDataReducer from "./audioToolDataSlice";
 import authReducer from "./authSlice";
 import elementDimensionsReducer from "./elementDimensionsSlice";
 import loadingRequestsReducer from "./loadingRequestsSlice";
+import midiLibraryReducer from "./midiLibrarySlice";
+import workspaceReducer from "./workspaceSlice";
 
 export default configureStore({
   reducer: {
@@ -10,5 +12,7 @@ export default configureStore({
     auth: authReducer,
     elementDimensions: elementDimensionsReducer,
     loadingRequests: loadingRequestsReducer,
+    midiLibrary: midiLibraryReducer,
+    workspace: workspaceReducer,
   },
 });

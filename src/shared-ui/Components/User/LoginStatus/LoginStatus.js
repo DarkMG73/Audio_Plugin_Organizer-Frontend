@@ -31,7 +31,7 @@ function LoginStatus(props) {
   };
 
   const addAToolButtonHandler = () => {
-    dispatch(audioToolDataActions.goToAddATool());
+    dispatch(audioToolDataActions.openAddSheet());
   };
 
   const logOutButtonHandler = async () => {

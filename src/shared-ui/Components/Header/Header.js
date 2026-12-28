@@ -1,4 +1,4 @@
-import { useState, useEffect, Fragment } from 'react';
+import { useState, useEffect, useRef, Fragment } from 'react';
 import Measure from 'react-measure';
 import { useSelector, useDispatch } from 'react-redux';
 import styles from './Header.module.css';
@@ -6,6 +6,14 @@ import PushButton from '../../UI/Buttons/PushButton/PushButton';
 import LoginStatus from '../User/LoginStatus/LoginStatus';
 import { headerDimensionsActions } from '../../store/elementDimensionsSlice';
 import { authActions } from '../../store/authSlice';
+import {
+  workspaceActions,
+  workspaceFromStorage,
+  WORKSPACE_MIDI,
+  WORKSPACE_PLUGINS,
+  WORKSPACE_STORAGE_KEY,
+} from '../../store/workspaceSlice';
+import storage from '../../storage/storage';
 import Logo from '../../assets/logos/icon.png';
 import AppThemeSwitcher from '../AppThemeSwitcher/AppThemeSwitcher';
 
@@ -13,7 +21,11 @@ const HeaderBar = ({
   instance,
   user,
   loginSlidePanelOpen,
+  adminPanelOpen,
+  workspace,
+  onWorkspaceChange,
   onLoginToggle,
+  onAdminToggle,
 }) => {
   return (
     <Fragment>
@@ -27,7 +39,55 @@ const HeaderBar = ({
         </h1>
       </a>
       <div className={styles.chrome}>
+        <nav
+          className={styles.workspace}
+          aria-label="Workspace"
+          data-testid="workspace-switcher"
+        >
+          <button
+            type="button"
+            className={
+              styles.chromeBtn +
+              (workspace === WORKSPACE_PLUGINS
+                ? ' ' + styles.chromeBtnActive
+                : '')
+            }
+            id={`workspace-plugins-btn-${instance}`}
+            aria-pressed={workspace === WORKSPACE_PLUGINS ? 'true' : 'false'}
+            aria-current={workspace === WORKSPACE_PLUGINS ? 'page' : undefined}
+            onClick={() => onWorkspaceChange(WORKSPACE_PLUGINS)}
+          >
+            Plugins
+          </button>
+          <button
+            type="button"
+            className={
+              styles.chromeBtn +
+              (workspace === WORKSPACE_MIDI
+                ? ' ' + styles.chromeBtnActive
+                : '')
+            }
+            id={`workspace-midi-btn-${instance}`}
+            aria-pressed={workspace === WORKSPACE_MIDI ? 'true' : 'false'}
+            aria-current={workspace === WORKSPACE_MIDI ? 'page' : undefined}
+            onClick={() => onWorkspaceChange(WORKSPACE_MIDI)}
+          >
+            MIDI
+          </button>
+        </nav>
         <nav className={styles.auth} aria-label="Account">
+          {user && user.isAdmin && (
+            <button
+              type="button"
+              className={styles.chromeBtn}
+              id={`admin-btn-${instance}`}
+              aria-expanded={adminPanelOpen ? 'true' : 'false'}
+              aria-controls="apo-admin-panel"
+              onClick={onAdminToggle}
+            >
+              Admin
+            </button>
+          )}
           {loginSlidePanelOpen ? (
             <button
               type="button"
@@ -84,10 +144,17 @@ const Header = () => {
   const loginSlidePanelOpen = useSelector(
     (state) => state.auth.loginPanelOpen,
   );
+  const adminPanelOpen = useSelector((state) => state.auth.adminPanelOpen);
   const loginPanelMode = useSelector((state) => state.auth.loginPanelMode);
+  const workspace = useSelector((state) =>
+    state.workspace && state.workspace.current === WORKSPACE_MIDI
+      ? WORKSPACE_MIDI
+      : WORKSPACE_PLUGINS,
+  );
   const showSignUpInLoginSlide = loginPanelMode === 'signup';
   const showNavbarClass = scrolledUp ? 'show-navbar' : 'hide-navbar';
   const dispatch = useDispatch();
+  const workspaceHydratedRef = useRef(false);
   const scrollPositionToAtivateNavbar = 95;
 
   const closeLoginSlidePanel = () => {
@@ -103,6 +170,28 @@ const Header = () => {
       );
     }
   };
+  const adminToggleButtonHandler = () => {
+    dispatch(authActions.toggleAdminPanel());
+  };
+  const workspaceChangeHandler = (next) => {
+    workspaceHydratedRef.current = true;
+    dispatch(workspaceActions.setWorkspace(next));
+    storage('ADD', { current: next }, WORKSPACE_STORAGE_KEY);
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.resolve(storage('GET', false, WORKSPACE_STORAGE_KEY)).then(
+      (raw) => {
+        if (cancelled || workspaceHydratedRef.current) return;
+        workspaceHydratedRef.current = true;
+        dispatch(workspaceActions.setWorkspace(workspaceFromStorage(raw)));
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [dispatch]);
 
   useEffect(() => {
     function onScroll() {
@@ -156,7 +245,11 @@ const Header = () => {
           instance="dropin"
           user={user}
           loginSlidePanelOpen={loginSlidePanelOpen}
+          adminPanelOpen={adminPanelOpen}
+          workspace={workspace}
+          onWorkspaceChange={workspaceChangeHandler}
           onLoginToggle={loginSlidePanelToggleButtonHandler}
+          onAdminToggle={adminToggleButtonHandler}
         />
       </div>
       <Measure
@@ -176,7 +269,11 @@ const Header = () => {
                 instance="page"
                 user={user}
                 loginSlidePanelOpen={loginSlidePanelOpen}
+                adminPanelOpen={adminPanelOpen}
+                workspace={workspace}
+                onWorkspaceChange={workspaceChangeHandler}
                 onLoginToggle={loginSlidePanelToggleButtonHandler}
+                onAdminToggle={adminToggleButtonHandler}
               />
             </div>
           </div>

@@ -27,8 +27,13 @@ const CHIP_CLASS = {
   precision: layoutStyles.chipPrecision,
 };
 
+function isInlineImage(raw) {
+  return typeof raw === 'string' && raw.slice(0, 11) === 'data:image/';
+}
+
 function resolvePhotoSrc(tool, functions, findSelectedImage, defaultImageIsAvailable, defaultImages) {
   const raw = tool && tool.photoURL;
+  if (isInlineImage(raw)) return raw;
   if (isValidHttpUrl(raw)) return preferHttpsUrl(raw);
   if (raw) return findSelectedImage(raw) || placeholderImage;
   return defaultImageIsAvailable(functions, defaultImages) || placeholderImage;
@@ -138,9 +143,7 @@ function ToolRow(props) {
     message: null,
   });
   const user = useSelector((state) => state.auth.user);
-  const {
-    tool: { functions },
-  } = props;
+  const functions = (props.tool && props.tool.functions) || [];
   const defaultImageIsAvailable = useDefaultImageIsAvailable();
   const findSelectedImage = useFindSelectedImage();
   const saveAudioFormData = useSaveAudioFormData();
@@ -189,6 +192,9 @@ function ToolRow(props) {
   }, [submitFavChange]);
 
   const { tool, keyOne: key, isEditing, onEditTool, onViewTool } = props;
+  const readOnly = Boolean(props.readOnly);
+  const showCompanyAbovePhoto = Boolean(props.showCompanyAbovePhoto);
+  const cardTopRow = props.cardTopRow || null;
   const layout = normalizeDisplayFormat(props.displayFormat);
   const [isFavorite, setIsFavorite] = useState(isFavoriteValue(tool && tool.favorite));
 
@@ -299,7 +305,9 @@ function ToolRow(props) {
   );
 
   const limits = CHIP_LIMITS[layout] || CHIP_LIMITS.essentials;
-  const showStatusMark = status && status.toLowerCase() !== 'active';
+  const libraryStatus = readOnly ? '' : status;
+  const showStatusMark =
+    Boolean(libraryStatus) && libraryStatus.toLowerCase() !== 'active';
 
   let body;
   const rowMark = showStatusMark ? rowStatusClass(status) : '';
@@ -308,9 +316,10 @@ function ToolRow(props) {
     body = (
       <div className={`${layoutStyles.listRow} ${rowMark}`.trim()}>
         <StatusPill status={showStatusMark ? status : ''} />
-        {favoriteButton(
-          `${layoutStyles.listFav}${favOn ? ` ${layoutStyles.listFavOn}` : ''}`,
-        )}
+        {!readOnly &&
+          favoriteButton(
+            `${layoutStyles.listFav}${favOn ? ` ${layoutStyles.listFavOn}` : ''}`,
+          )}
         <button
           type="button"
           className={layoutStyles.listThumb}
@@ -337,7 +346,7 @@ function ToolRow(props) {
         ) : (
           <div className={layoutStyles.listRating} />
         )}
-        {listActions}
+        {!readOnly && listActions}
         {(functionItems.length > 0 ||
           colorItems.length > 0 ||
           precisionItems.length > 0) && (
@@ -361,9 +370,10 @@ function ToolRow(props) {
     body = (
       <div className={`${layoutStyles.compactRow} ${rowMark}`.trim()}>
         <StatusPill status={showStatusMark ? status : ''} />
-        {favoriteButton(
-          `${layoutStyles.listFav}${favOn ? ` ${layoutStyles.listFavOn}` : ''}`,
-        )}
+        {!readOnly &&
+          favoriteButton(
+            `${layoutStyles.listFav}${favOn ? ` ${layoutStyles.listFavOn}` : ''}`,
+          )}
         <div className={layoutStyles.compactIdentity}>
           <button
             type="button"
@@ -384,7 +394,7 @@ function ToolRow(props) {
         ) : (
           <div className={layoutStyles.listRating} />
         )}
-        {listActions}
+        {!readOnly && listActions}
       </div>
     );
   } else {
@@ -406,10 +416,17 @@ function ToolRow(props) {
           attributes={{ 'data-group': 'tools-wrap' }}
         >
           <div className={isFull ? layoutStyles.full : layoutStyles.essentials}>
-            {favoriteButton(
-              `${layoutStyles.favorite}${favOn ? ` ${layoutStyles.favoriteOn}` : ''}`,
+            {cardTopRow}
+            {showCompanyAbovePhoto && company ? (
+              <p className={layoutStyles.companyAbovePhoto}>{company}</p>
+            ) : null}
+            {!readOnly &&
+              favoriteButton(
+                `${layoutStyles.favorite}${favOn ? ` ${layoutStyles.favoriteOn}` : ''}`,
+              )}
+            {ratingLabel && !cardTopRow && (
+              <div className={layoutStyles.rating}>{ratingLabel}</div>
             )}
-            {ratingLabel && <div className={layoutStyles.rating}>{ratingLabel}</div>}
             <button
               type="button"
               className={layoutStyles.photo}
@@ -472,31 +489,35 @@ function ToolRow(props) {
                   </span>
                 </Field>
               )}
-              {isFull && (oversampling.length > 0 || status) && (
+              {isFull && (oversampling.length > 0 || libraryStatus) && (
                 <div className={layoutStyles.metaRow}>
                   {oversampling.length > 0 && (
                     <Field label="oversampling" items={oversampling} />
                   )}
-                  {status && (
+                  {libraryStatus && (
                     <Field label="status">
-                      <span className={layoutStyles.plainValue}>{status}</span>
+                      <span className={layoutStyles.plainValue}>
+                        {libraryStatus}
+                      </span>
                     </Field>
                   )}
                 </div>
               )}
             </div>
-            {cardActions}
+            {!readOnly && cardActions}
           </div>
         </CardSecondary>
       </div>
     );
   }
 
+  const statusClass = libraryStatus
+    ? `${styles['status-' + libraryStatus] || ''} tool-row-wrap status-${libraryStatus}`
+    : 'tool-row-wrap';
+
   return (
     <div
-      className={`${styles['tool-row-wrap']} ${
-        styles['status-' + tool.status]
-      } tool-row-wrap status-${tool.status} layout-${layout}`}
+      className={`${styles['tool-row-wrap']} ${statusClass} layout-${layout}`.trim()}
       data-layout={layout}
     >
       {body}
@@ -513,6 +534,9 @@ export default memo(ToolRow, (prevProps, nextProps) => {
     prevProps.onEditTool === nextProps.onEditTool &&
     prevProps.onViewTool === nextProps.onViewTool &&
     prevProps.displayFormat === nextProps.displayFormat &&
+    prevProps.readOnly === nextProps.readOnly &&
+    prevProps.showCompanyAbovePhoto === nextProps.showCompanyAbovePhoto &&
+    prevProps.cardTopRow === nextProps.cardTopRow &&
     prevProps.onCardToggle === nextProps.onCardToggle
   );
 });

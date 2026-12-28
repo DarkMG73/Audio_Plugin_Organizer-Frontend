@@ -1,5 +1,6 @@
 import styles from './Admin.module.css';
 import { useState, useEffect, Fragment } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import ImageDownload from './ImageDownload';
 import SetImageURLS from './SetImageURLS';
 import FormInput from '../../UI/Form/FormInput/FormInput';
@@ -18,32 +19,69 @@ import {
   isNewerAppVersion,
   utcIsoToDatetimeLocal,
 } from '../../Hooks/utility';
+import {
+  resolveMessageTemplate,
+  toMessageTemplate,
+} from '../../Hooks/versionMessage';
 import Storage from '../../storage/storage';
 import { getAdminNotes, updateAdminNotes } from '../../storage/adminDB';
 import softwareReleaseChecklist from '../../data/releaseChecklist.json';
+import { authActions } from '../../store/authSlice';
 
 const VERSION_WRITE_FIELDS = [
-  { name: 'desktopVersion', title: 'desktopVersion', type: 'text' },
+  {
+    name: 'desktopVersion',
+    title: 'Desktop version',
+    type: 'text',
+    channel: 'desktop',
+  },
   {
     name: 'desktopVersionReleaseDate',
-    title: 'desktopVersionReleaseDate',
+    title: 'Show banner after',
     type: 'datetime-local',
+    channel: 'desktop',
   },
-  { name: 'desktopVersionMsg', title: 'desktopVersionMsg', type: 'text' },
+  {
+    name: 'desktopVersionMsg',
+    title: 'Banner message',
+    type: 'text',
+    channel: 'desktop',
+    placeholder: 'New desktop version {version} is ready',
+    versionField: 'desktopVersion',
+  },
   {
     name: 'desktopVersionDownloadLink',
-    title: 'desktopVersionDownloadLink',
+    title: 'Download page',
     type: 'text',
+    channel: 'desktop',
   },
-  { name: 'desktopManifestUrl', title: 'desktopManifestUrl', type: 'text' },
-  { name: 'webVersion', title: 'webVersion', type: 'text' },
+  {
+    name: 'desktopManifestUrl',
+    title: 'latest.json URL',
+    type: 'text',
+    channel: 'desktop',
+  },
+  { name: 'webVersion', title: 'Web version', type: 'text', channel: 'web' },
   {
     name: 'webVersionReleaseDate',
-    title: 'webVersionReleaseDate',
+    title: 'Web release date',
     type: 'text',
+    channel: 'web',
   },
-  { name: 'webVersionMsg', title: 'webVersionMsg', type: 'text' },
+  {
+    name: 'webVersionMsg',
+    title: 'Web message',
+    type: 'text',
+    channel: 'web',
+    placeholder: 'Web version {version} is live',
+    versionField: 'webVersion',
+  },
 ];
+
+const MESSAGE_VERSION_FIELDS = VERSION_WRITE_FIELDS.reduce((acc, field) => {
+  if (field.versionField) acc[field.name] = field.versionField;
+  return acc;
+}, {});
 
 const COPY_FIELDS = [
   'desktopVersionReleaseDate',
@@ -56,6 +94,13 @@ const COPY_FIELDS = [
 
 const NO_PREVIOUS_COPY =
   'No previous snapshot yet. Unpublish will 409 until a Push with the new API.';
+
+const SHIP_STEPS = [
+  { id: 1, label: 'What' },
+  { id: 2, label: 'Files' },
+  { id: 3, label: 'Announcement' },
+  { id: 4, label: 'Review' },
+];
 
 const apiErrorMessage = (res) =>
   res?.data?.error?.message ||
@@ -73,14 +118,56 @@ const lastPushFromHistory = (history) => {
   }, null);
 };
 
+const checklistText = (item) =>
+  typeof item === 'string' ? item : item?.text || '';
+
+const checklistChannels = (item) => {
+  if (typeof item === 'string') return ['desktop', 'web'];
+  return Array.isArray(item?.channels) ? item.channels : ['desktop', 'web'];
+};
+
+const filterChecklist = (items, channels) =>
+  (items || []).filter((item) =>
+    checklistChannels(item).some((channel) => channels.includes(channel)),
+  );
+
+const formatBytes = (value) => {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return '';
+  if (n >= 1000000) return `${Math.round(n / 1000000)} MB`;
+  if (n >= 1000) return `${Math.round(n / 1000)} KB`;
+  return `${n} B`;
+};
+
+const summarizePreflight = (result) => {
+  if (!result) return '';
+  if (result.ok) {
+    const files = Array.isArray(result.files) ? result.files : [];
+    if (files.length === 0) return 'Download files look good.';
+    return files
+      .map((file) => {
+        const arch = (file && file.arch) || 'file';
+        const size = formatBytes(file && file.contentLength);
+        const ok = file && file.ok;
+        return `${arch} ${ok ? 'OK' : 'failed'}${size ? ` (${size})` : ''}`;
+      })
+      .join(' · ');
+  }
+  return result.reason || 'Check download failed.';
+};
+
 const Admin = ({ appVersions, user }) => {
-  const [adminToolsOpen, setAdminToolsOpen] = useState(false);
+  const dispatch = useDispatch();
+  const adminPanelOpen = useSelector((state) => state.auth.adminPanelOpen);
+  const [view, setView] = useState('overview');
+  const [shipStep, setShipStep] = useState(1);
+  const [shipDesktop, setShipDesktop] = useState(true);
+  const [shipWeb, setShipWeb] = useState(true);
   const [showImageDownload, setShowImageDownload] = useState(false);
   const [setImageURLS, setSetImageURLS] = useState(false);
   const [versionFormData, setVersionFormData] = useState({});
   const [publishedVersions, setPublishedVersions] = useState(appVersions);
   const [notesData, setNotesData] = useState('');
-  const [notesDataFromDB, setNotesDataFromDB] = useState(false);
   const [saveNotesData, setSaveNotesData] = useState(false);
   const [notesNeedsToBeSaved, setNotesNeedsToBeSaved] = useState(false);
   const [releaseCheckboxes, setReleaseCheckboxes] = useState([]);
@@ -91,6 +178,7 @@ const Admin = ({ appVersions, user }) => {
   const [unpublishDesktop, setUnpublishDesktop] = useState(true);
   const [unpublishWeb, setUnpublishWeb] = useState(false);
   const [formEpoch, setFormEpoch] = useState(0);
+  const [justPushed, setJustPushed] = useState(false);
   const cleanStr = (str) => str.replaceAll(' ', '').replaceAll('.', '');
   const formatAdminValue = (value) => {
     if (value == null) return '';
@@ -110,6 +198,26 @@ const Admin = ({ appVersions, user }) => {
   const formWeb = formValue('webVersion');
   const liveDesktop = live.desktopVersion || '';
   const liveWeb = live.webVersion || '';
+  const lastPush = lastPushFromHistory(versionHistory);
+  const lastPushedAt = lastPush?.at || '';
+  const previousDesktop = lastPush?.before?.desktopVersion || '';
+  const previousWeb = lastPush?.before?.webVersion || '';
+  const messageTemplateFor = (msgKey) => {
+    const versionKey = MESSAGE_VERSION_FIELDS[msgKey];
+    const previous =
+      versionKey === 'desktopVersion' ? previousDesktop : previousWeb;
+    return toMessageTemplate(formValue(msgKey), [
+      formValue(versionKey),
+      live[versionKey],
+      previous,
+    ]);
+  };
+  const resolvedMessageFor = (msgKey, versionOverride) => {
+    const versionKey = MESSAGE_VERSION_FIELDS[msgKey];
+    const version =
+      versionOverride != null ? versionOverride : formValue(versionKey);
+    return resolveMessageTemplate(messageTemplateFor(msgKey), version);
+  };
   const desktopNewer = isNewerAppVersion(formDesktop, liveDesktop);
   const webNewer = isNewerAppVersion(formWeb, liveWeb);
   const desktopOlder = compareAppVersions(formDesktop, liveDesktop) < 0;
@@ -129,9 +237,13 @@ const Admin = ({ appVersions, user }) => {
   const pushBlockedForPreflight =
     canPushVersions && raisedChannelHasDate && !desktopPushAllowed;
   const hasCopyEdits = COPY_FIELDS.some((key) => {
+    const liveVal = live[key] ?? '';
+    if (MESSAGE_VERSION_FIELDS[key]) {
+      const versionKey = MESSAGE_VERSION_FIELDS[key];
+      return resolvedMessageFor(key, live[versionKey]) !== liveVal;
+    }
     if (!Object.hasOwn(versionFormData, key)) return false;
     const formVal = versionFormData[key];
-    const liveVal = live[key] ?? '';
     if (key === 'desktopVersionReleaseDate') {
       const asIso = datetimeLocalToUtcIso(formVal);
       if (!asIso) return false;
@@ -139,10 +251,6 @@ const Admin = ({ appVersions, user }) => {
     }
     return formVal !== liveVal;
   });
-  const lastPush = lastPushFromHistory(versionHistory);
-  const lastPushedAt = lastPush?.at || '';
-  const previousDesktop = lastPush?.before?.desktopVersion || '';
-  const previousWeb = lastPush?.before?.webVersion || '';
   const currentVersionIsScheduled =
     desktopNewer &&
     Boolean(desktopDateIso) &&
@@ -150,8 +258,42 @@ const Admin = ({ appVersions, user }) => {
   const desktopDatePrefill = utcIsoToDatetimeLocal(
     live.desktopVersionReleaseDate,
   );
-  const handleOpenAdminTools = () => {
-    setAdminToolsOpen(!adminToolsOpen);
+  const activeChannels = [
+    ...(shipDesktop ? ['desktop'] : []),
+    ...(shipWeb ? ['web'] : []),
+  ];
+  const visibleFields = VERSION_WRITE_FIELDS.filter((field) =>
+    activeChannels.includes(field.channel),
+  );
+  const copyFields = VERSION_WRITE_FIELDS.filter((field) =>
+    COPY_FIELDS.includes(field.name),
+  );
+  const prePushItems = filterChecklist(
+    softwareReleaseChecklist.prePush,
+    activeChannels,
+  );
+  const postPushItems = filterChecklist(
+    softwareReleaseChecklist.postPush,
+    activeChannels.length ? activeChannels : ['desktop', 'web'],
+  );
+
+  const closePanel = () => dispatch(authActions.closeAdminPanel());
+
+  const goOverview = () => {
+    setView('overview');
+    setShipStep(1);
+  };
+
+  const startShip = () => {
+    setJustPushed(false);
+    setView('ship');
+    setShipStep(1);
+  };
+
+  const pickShipChannels = (desktop, web) => {
+    setShipDesktop(desktop);
+    setShipWeb(web);
+    setShipStep(2);
   };
 
   const refreshVersionHistory = () =>
@@ -167,6 +309,22 @@ const Admin = ({ appVersions, user }) => {
   useEffect(() => {
     setPublishedVersions(appVersions);
   }, [appVersions]);
+
+  useEffect(() => {
+    if (adminPanelOpen) {
+      setView('overview');
+      setShipStep(1);
+    }
+  }, [adminPanelOpen]);
+
+  useEffect(() => {
+    if (!adminPanelOpen) return undefined;
+    const onKey = (event) => {
+      if (event.key === 'Escape') closePanel();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [adminPanelOpen]);
 
   useEffect(() => {
     let cancelled = false;
@@ -190,7 +348,7 @@ const Admin = ({ appVersions, user }) => {
   useEffect(() => {
     getAdminNotes()
       .then((data) => {
-        setNotesDataFromDB(data);
+        if (typeof data === 'string' && data !== 'nope') setNotesData(data);
       })
       .catch((e) => {
         console.log('Error --->', e);
@@ -200,10 +358,6 @@ const Admin = ({ appVersions, user }) => {
   useEffect(() => {
     refreshVersionHistory();
   }, []);
-
-  useEffect(() => {
-    if (notesDataFromDB) setNotesData(notesDataFromDB);
-  }, [notesDataFromDB]);
 
   useEffect(() => {
     if (saveNotesData) {
@@ -265,6 +419,18 @@ const Admin = ({ appVersions, user }) => {
         }
         return;
       }
+      if (MESSAGE_VERSION_FIELDS[key]) {
+        if (
+          Object.hasOwn(versionFormData, key) ||
+          (live[key] != null && live[key] !== '')
+        ) {
+          payload[key] = resolvedMessageFor(
+            key,
+            live[MESSAGE_VERSION_FIELDS[key]],
+          );
+        }
+        return;
+      }
       if (Object.hasOwn(versionFormData, key)) {
         payload[key] = versionFormData[key];
       } else if (live[key] != null && live[key] !== '') {
@@ -280,6 +446,15 @@ const Admin = ({ appVersions, user }) => {
     if (webNewer) payload.webVersion = formWeb;
     COPY_FIELDS.forEach((key) => {
       if (key === 'desktopVersionReleaseDate') return;
+      if (MESSAGE_VERSION_FIELDS[key]) {
+        if (
+          Object.hasOwn(versionFormData, key) ||
+          (live[key] != null && live[key] !== '')
+        ) {
+          payload[key] = resolvedMessageFor(key);
+        }
+        return;
+      }
       if (Object.hasOwn(versionFormData, key)) {
         payload[key] = versionFormData[key];
       } else if (live[key] != null && live[key] !== '') {
@@ -308,6 +483,12 @@ const Admin = ({ appVersions, user }) => {
             remount: mode === 'push',
           });
           refreshVersionHistory();
+          if (mode === 'push') {
+            setReleaseCheckboxes([]);
+            setJustPushed(true);
+            setView('overview');
+            setShipStep(1);
+          }
         } else {
           window.DayPilot.alert(
             'There was a problem saving the changes: ' + apiErrorMessage(res),
@@ -320,27 +501,15 @@ const Admin = ({ appVersions, user }) => {
         window.DayPilot.alert('There was a problem saving the changes: ', e);
       });
 
-  ////////////////////////////////////////
-  /// HANDLERS
-  ////////////////////////////////////////
-  const downloadPicsButtonHandler = () => {
-    setShowImageDownload(!showImageDownload);
-  };
-
-  const setImageURLSButtonHandler = () => {
-    setSetImageURLS(!setImageURLS);
-  };
-
   const handleToggleReleaseCheckbox = (e) => {
     setReleaseCheckboxes((prevState) => {
       const oldState = [...prevState];
       const value = cleanStr(e.target.value);
       if (oldState.includes(value)) {
         return oldState.filter((item) => item !== value);
-      } else {
-        oldState.push(value);
-        return oldState;
       }
+      oldState.push(value);
+      return oldState;
     });
   };
 
@@ -349,7 +518,7 @@ const Admin = ({ appVersions, user }) => {
     setNotesNeedsToBeSaved(true);
   };
 
-  const handleSaveNotes = (e) => {
+  const handleSaveNotes = () => {
     setSaveNotesData(true);
   };
 
@@ -446,6 +615,7 @@ const Admin = ({ appVersions, user }) => {
               window.DayPilot.alert('Unpublish succeeded.');
               mergePublished(res.data?.doc || res.data, { remount: true });
               refreshVersionHistory();
+              setView('overview');
             } else {
               window.DayPilot.alert(
                 'There was a problem unpublishing: ' + apiErrorMessage(res),
@@ -488,6 +658,12 @@ const Admin = ({ appVersions, user }) => {
   };
 
   const fieldIsHighlighted = (name) => {
+    if (MESSAGE_VERSION_FIELDS[name]) {
+      const versionKey = MESSAGE_VERSION_FIELDS[name];
+      return (
+        resolvedMessageFor(name, formValue(versionKey)) !== (live[name] ?? '')
+      );
+    }
     if (!Object.hasOwn(versionFormData, name)) return false;
     if (name === 'desktopVersionReleaseDate') {
       const asIso = datetimeLocalToUtcIso(versionFormData[name]);
@@ -498,6 +674,13 @@ const Admin = ({ appVersions, user }) => {
   };
 
   const fieldPrefilledValue = (field) => {
+    if (MESSAGE_VERSION_FIELDS[field.name]) {
+      return messageTemplateFor(field.name);
+    }
+    if (Object.hasOwn(versionFormData, field.name)) {
+      const staged = versionFormData[field.name];
+      return staged == null ? '' : String(staged);
+    }
     if (field.name === 'desktopVersionReleaseDate') return desktopDatePrefill;
     const value = live[field.name];
     if (value == null) return '';
@@ -505,363 +688,552 @@ const Admin = ({ appVersions, user }) => {
     return String(value);
   };
 
-  ////////////////////////////////////////
-  /// OUTPUT
-  ////////////////////////////////////////
+  const renderField = (field) => (
+    <div
+      key={field.name + '-' + formEpoch}
+      className={fieldIsHighlighted(field.name) ? styles.highlight : undefined}
+      data-elmid={field.name}
+    >
+      <FormInput
+        formNumber={'VFORM'}
+        inputDataObj={{
+          name: field.name,
+          title: field.title,
+          type: field.type,
+          value: fieldPrefilledValue(field),
+          preFilledData: fieldPrefilledValue(field),
+          placeholder: field.placeholder || field.title,
+        }}
+        requiredError={{}}
+        onChange={handleVersionFormChange}
+        elmid={field.name}
+      />
+      {MESSAGE_VERSION_FIELDS[field.name] && (
+        <div className={styles.messageHint}>
+          <p className={styles.help}>
+            Use {'{version}'} for the number. It follows the version field.
+          </p>
+          <p
+            className={styles.messagePreview}
+            data-elmid={field.name + '-preview'}
+            data-testid={field.name + '-preview'}
+          >
+            Shows as: {resolvedMessageFor(field.name) || '(empty)'}
+          </p>
+        </div>
+      )}
+      {field.name === 'desktopVersionReleaseDate' &&
+        !desktopDatePrefill &&
+        live.desktopVersionReleaseDate && (
+          <p className={styles['legacy-date-hint']}>
+            Live date: {live.desktopVersionReleaseDate}
+          </p>
+        )}
+    </div>
+  );
+
+  const renderChecklist = (items, prefix) => (
+    <ul className={styles.checklist}>
+      {items.map((item, index) => {
+        const text = checklistText(item);
+        const checked = releaseCheckboxes.includes(cleanStr(text));
+        const id = `admin-checklist-${prefix}-${index}`;
+        return (
+          <li key={prefix + index} className={checked ? styles.checked : undefined}>
+            <input
+              type="checkbox"
+              id={id}
+              name={id}
+              value={text}
+              checked={checked}
+              onChange={handleToggleReleaseCheckbox}
+            />
+            <label htmlFor={id}>{text}</label>
+          </li>
+        );
+      })}
+    </ul>
+  );
+
+  const reviewSummary = () => {
+    const lines = [];
+    if (shipDesktop && desktopNewer) {
+      lines.push(`Desktop ${liveDesktop || '(none)'} → ${formDesktop}.`);
+      lines.push(
+        currentVersionIsScheduled
+          ? `Banner after ${formatReleaseDateDisplay(desktopDateIso) || desktopDateLocal}.`
+          : 'Banner as soon as you push.',
+      );
+    } else if (shipDesktop) {
+      lines.push(`Desktop stays ${liveDesktop || '(none)'}.`);
+    }
+    if (shipDesktop) {
+      const banner = resolvedMessageFor('desktopVersionMsg');
+      if (banner) lines.push(`Banner: ${banner}`);
+    }
+    if (shipWeb && webNewer) {
+      lines.push(`Web ${liveWeb || '(none)'} → ${formWeb}.`);
+    } else if (shipWeb) {
+      lines.push(`Web stays ${liveWeb || '(none)'}.`);
+    }
+    if (shipWeb) {
+      const webMsg = resolvedMessageFor('webVersionMsg');
+      if (webMsg) lines.push(`Web message: ${webMsg}`);
+    }
+    if (desktopNewer) {
+      lines.push(
+        desktopPushAllowed
+          ? 'Files checked.'
+          : 'Check download (or the hatch) is still required.',
+      );
+    }
+    return lines.join(' ');
+  };
+
+  if (!adminPanelOpen) return null;
+
   return (
     <Fragment>
-      <button
-        type="button"
-        onClick={handleOpenAdminTools}
-        className={styles['admin-toggle-button']}
-      >
-        {!adminToolsOpen && <span>Open</span>}{' '}
-        {adminToolsOpen && <span>&darr; CLOSE</span>} Admin Tools
-      </button>{' '}
+      <div className={styles.backdrop} onClick={closePanel} />
       <div
-        className={
-          styles.backdrop + ' ' + (adminToolsOpen && styles['admin-open'])
-        }
-      ></div>
-      <div
-        className={
-          styles['admin-container'] +
-          ' ' +
-          (adminToolsOpen && styles['admin-open'])
-        }
+        className={styles.panel}
+        id="apo-admin-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="apo-admin-title"
       >
-        <h3 key="home" className="section-title">
-          Admin Tools
-        </h3>
-        {user && user.isAdmin && (
-          <div className={styles['version-release-tools-container']}>
-            <div className={styles['new-version-pre-release-container']}>
-              <ul className={styles['new-version-release-checklist']}>
-                <h3>Software Release Checklist</h3>
-                <h2>Pre-Push Checklist</h2>
-                {softwareReleaseChecklist.prePush.map((item, index) => (
-                  <li
-                    key={'pre-' + index}
-                    className={
-                      releaseCheckboxes.includes(cleanStr(item))
-                        ? styles.checked
-                        : undefined
-                    }
-                  >
-                    <input
-                      type="checkbox"
-                      id={'admin-checklist-pre-' + index}
-                      name={'admin-checklist-pre-' + index}
-                      value={item}
-                      checked={releaseCheckboxes.includes(cleanStr(item))}
-                      onChange={handleToggleReleaseCheckbox}
-                    />
-                    <label htmlFor={'admin-checklist-pre-' + index}>
-                      {item}
-                    </label>
-                    <br />
-                  </li>
-                ))}
+        <header className={styles.panelHeader}>
+          <div>
+            <p className={styles.kicker}>Admin</p>
+            <h2 id="apo-admin-title" className={styles.panelTitle}>
+              {view === 'ship' && 'Announce a release'}
+              {view === 'edit' && 'Edit live banner'}
+              {view === 'unpublish' && 'Undo last push'}
+              {view === 'catalog' && 'Catalog utilities'}
+              {view === 'overview' && 'Live versions'}
+            </h2>
+          </div>
+          <button type="button" className={styles.closeBtn} onClick={closePanel}>
+            Close
+          </button>
+        </header>
 
-                <h2>Post-Push Checklist</h2>
-                {softwareReleaseChecklist.postPush.map((item, index) => (
-                  <li
-                    key={'post-' + index}
-                    className={
-                      releaseCheckboxes.includes(cleanStr(item))
-                        ? styles.checked
-                        : undefined
-                    }
-                  >
-                    <input
-                      type="checkbox"
-                      id={'admin-checklist-post-' + index}
-                      name={'admin-checklist-post-' + index}
-                      value={item}
-                      checked={releaseCheckboxes.includes(cleanStr(item))}
-                      onChange={handleToggleReleaseCheckbox}
-                    />
-                    <label htmlFor={'admin-checklist-post-' + index}>
-                      {item}
-                    </label>
-                    <br />
-                  </li>
-                ))}
-              </ul>
-              <div
-                className={
-                  styles['new-version-pre-release-notes'] +
-                  ' ' +
-                  (notesNeedsToBeSaved && styles.highlight)
-                }
-              >
-                <h3>Pre-Release Notes</h3>
-                {notesData && (
-                  <textarea onChange={handleNotesChange} value={notesData} />
-                )}
-                <button
-                  className={
-                    styles['save-notes-button'] +
-                    ' ' +
-                    (notesNeedsToBeSaved && styles.pulse)
-                  }
-                  onClick={handleSaveNotes}
-                >
-                  Save Notes
-                </button>
-              </div>
-            </div>{' '}
-            <h3>Push Software New Version</h3>
-            <div className={styles['version-release-alert-container']}>
-              {((!raisedChannelHasDate && canPushVersions) ||
-                (raisedChannelHasDate && !canPushVersions)) && (
-                <div className={styles['version-release-alert']}>
-                  <h4>
-                    Either the version number or release date needs to be
-                    updated!
-                  </h4>
-                </div>
-              )}
-              {canPushVersions && (
-                <p className={styles['version-info-success']}>
-                  New Version number is set.
+        {view !== 'overview' && (
+          <button type="button" className={styles.backLink} onClick={goOverview}>
+            ← Live versions
+          </button>
+        )}
+
+        {view === 'overview' && (
+          <div className={styles.body}>
+            {justPushed && (
+              <p className={styles.successBanner}>
+                Push succeeded. Live versions below are current.
+              </p>
+            )}
+            <div className={styles.statusGrid}>
+              <section className={styles.statusCard}>
+                <h3>Desktop</h3>
+                <p className={styles.version}>{liveDesktop || '—'}</p>
+                <p className={styles.meta}>
+                  {formatReleaseDateDisplay(live.desktopVersionReleaseDate) ||
+                    live.desktopVersionReleaseDate ||
+                    'No banner date'}
                 </p>
-              )}
-              {(desktopOlder || webOlder) && (
-                <p className={styles['version-info-caution']}>
-                  {desktopOlder
-                    ? 'Desktop form ' +
-                      (formDesktop || '(empty)') +
-                      ' is older than live ' +
-                      liveDesktop +
-                      '. '
-                    : ''}
-                  {webOlder
-                    ? 'Web form ' +
-                      (formWeb || '(empty)') +
-                      ' is older than live ' +
-                      liveWeb +
-                      '. '
-                    : ''}
-                  Push is hidden until neither channel is older than live.
+              </section>
+              <section className={styles.statusCard}>
+                <h3>Web</h3>
+                <p className={styles.version}>{liveWeb || '—'}</p>
+                <p className={styles.meta}>
+                  {formatReleaseDateDisplay(live.webVersionReleaseDate) ||
+                    live.webVersionReleaseDate ||
+                    'No web date'}
                 </p>
-              )}
-              {!canPushVersions && !desktopOlder && !webOlder && (
-                <p className={styles['version-info-caution']}>
-                  Current version number needs to be set.
-                </p>
-              )}
-              {raisedChannelHasDate && (
-                <p className={styles['version-info-success']}>
-                  {currentVersionIsScheduled
-                    ? 'Release date is in the future. Running apps will see this version after that date.'
-                    : 'Release date is set. Running apps will see this version as soon as you push.'}
-                </p>
-              )}
-              {!raisedChannelHasDate && (
-                <p className={styles['version-info-caution']}>
-                  Current version release date needs to be set.
-                </p>
-              )}
+              </section>
             </div>
-            {hasCopyEdits &&
-              raisedChannelHasDate &&
-              canPushVersions && (
-                <div className={styles['ready-to-push-version']}>
-                  CURRENT VERSION IS READY BUT HAS NOT BEEN PUSHED! CLICK THE
-                  "PUSH NEW VERSION" BUTTON.
-                </div>
-              )}
-            <div className={styles['form-input-container']}>
-              {VERSION_WRITE_FIELDS.map((field) => (
-                <div
-                  key={field.name + '-' + formEpoch}
+            <p className={styles.historyLine}>
+              Last push:{' '}
+              {lastPushedAt
+                ? formatReleaseDateDisplay(lastPushedAt) || lastPushedAt
+                : 'none yet'}
+              . Unpublish would restore desktop{' '}
+              {previousDesktop || '—'} / web {previousWeb || '—'}.
+            </p>
+            <div className={styles.actionRow}>
+              <button
+                type="button"
+                className={styles.primaryBtn}
+                onClick={startShip}
+              >
+                Announce a release
+              </button>
+              <button
+                type="button"
+                className={styles.secondaryBtn}
+                onClick={() => setView('edit')}
+              >
+                Edit live banner
+              </button>
+              <button
+                type="button"
+                className={styles.quietBtn}
+                onClick={() => setView('unpublish')}
+              >
+                Undo last push
+              </button>
+            </div>
+            {justPushed && postPushItems.length > 0 && (
+              <section className={styles.section}>
+                <h3>After this push</h3>
+                {renderChecklist(postPushItems, 'post')}
+              </section>
+            )}
+            <section
+              className={
+                styles.notes +
+                (notesNeedsToBeSaved ? ' ' + styles.highlight : '')
+              }
+            >
+              <h3>Operator notes</h3>
+              <textarea
+                aria-label="Operator notes"
+                value={notesData}
+                onChange={handleNotesChange}
+              />
+              <button
+                type="button"
+                className={
+                  styles.secondaryBtn +
+                  (notesNeedsToBeSaved ? ' ' + styles.pulse : '')
+                }
+                onClick={handleSaveNotes}
+              >
+                Save Notes
+              </button>
+            </section>
+            <button
+              type="button"
+              className={styles.textLink}
+              onClick={() => setView('catalog')}
+            >
+              Catalog utilities
+            </button>
+          </div>
+        )}
+
+        {view === 'ship' && (
+          <div className={styles.body}>
+            <ol className={styles.steps} aria-label="Release steps">
+              {SHIP_STEPS.map((step) => (
+                <li
+                  key={step.id}
                   className={
-                    fieldIsHighlighted(field.name) ? styles.highlight : undefined
+                    styles.step +
+                    (shipStep === step.id ? ' ' + styles.stepActive : '') +
+                    (shipStep > step.id ? ' ' + styles.stepDone : '')
                   }
-                  data-elmid={field.name}
                 >
-                  <FormInput
-                    formNumber={'VFORM'}
-                    inputDataObj={{
-                      name: field.name,
-                      title: field.title,
-                      type: field.type,
-                      value: fieldPrefilledValue(field),
-                      preFilledData: fieldPrefilledValue(field),
-                      placeholder: field.title,
+                  <button
+                    type="button"
+                    disabled={step.id > 1 && shipStep === 1}
+                    onClick={() => {
+                      if (step.id === 1 || shipStep >= step.id) setShipStep(step.id);
                     }}
-                    requiredError={{}}
-                    onChange={handleVersionFormChange}
-                    elmid={field.name}
-                  />
-                  {field.name === 'desktopVersionReleaseDate' &&
-                    !desktopDatePrefill &&
-                    live.desktopVersionReleaseDate && (
-                      <p className={styles['legacy-date-hint']}>
-                        Live date: {live.desktopVersionReleaseDate}
+                  >
+                    {step.id}. {step.label}
+                  </button>
+                </li>
+              ))}
+            </ol>
+
+            {shipStep === 1 && (
+              <section className={styles.section}>
+                <h3>What are you shipping?</h3>
+                <p className={styles.help}>
+                  This hides the other channel, skips dmg checks for web-only, and
+                  filters the checklist.
+                </p>
+                <div className={styles.choiceRow}>
+                  <button
+                    type="button"
+                    className={styles.choiceBtn}
+                    onClick={() => pickShipChannels(true, false)}
+                  >
+                    Desktop only
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.choiceBtn}
+                    onClick={() => pickShipChannels(false, true)}
+                  >
+                    Web only
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.choiceBtn}
+                    onClick={() => pickShipChannels(true, true)}
+                  >
+                    Desktop and web
+                  </button>
+                </div>
+              </section>
+            )}
+
+            {shipStep === 2 && (
+              <section className={styles.section}>
+                <h3>Files are live</h3>
+                {renderChecklist(prePushItems, 'pre')}
+                <div className={styles.stepNav}>
+                  <button
+                    type="button"
+                    className={styles.secondaryBtn}
+                    onClick={() => setShipStep(1)}
+                  >
+                    Back
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.primaryBtn}
+                    onClick={() => setShipStep(3)}
+                  >
+                    Continue
+                  </button>
+                </div>
+              </section>
+            )}
+
+            {shipStep === 3 && (
+              <section className={styles.section}>
+                <h3>Announcement</h3>
+                <div className={styles.formGrid}>
+                  {visibleFields.map(renderField)}
+                </div>
+                {shipDesktop && (
+                  <div className={styles.preflightPanel} data-elmid="preflight-panel">
+                    <h4>Check download</h4>
+                    {!formValue('desktopManifestUrl') && (
+                      <p className={styles.caution}>
+                        Add a latest.json URL, or use the hatch if you already
+                        verified the files.
                       </p>
                     )}
-                </div>
-              ))}
-              <div
-                className={styles['preflight-panel']}
-                data-elmid="preflight-panel"
-              >
-                <h4>Preflight</h4>
-                {!formValue('desktopManifestUrl') && (
-                  <p className={styles['version-info-caution']}>
-                    No desktopManifestUrl. Desktop Push needs a successful
-                    Check download or the manual hatch.
-                  </p>
-                )}
-                <button type="button" onClick={handlePreflight}>
-                  Check download
-                </button>
-                {preflightResult && (
-                  <ul className={styles['preflight-results']}>
-                    <li>ok: {String(preflightResult.ok)}</li>
-                    <li>reason: {formatAdminValue(preflightResult.reason)}</li>
-                    <li>
-                      landingStatus:{' '}
-                      {formatAdminValue(preflightResult.landingStatus)}
-                    </li>
-                    <li>
-                      manifestStatus:{' '}
-                      {formatAdminValue(preflightResult.manifestStatus)}
-                    </li>
-                    {Array.isArray(preflightResult.files) &&
-                      preflightResult.files.map((file, index) => (
-                        <li key={(file && file.arch) || index}>
-                          {(file && file.arch) || 'file'}: status=
-                          {formatAdminValue(file && file.status)} contentLength=
-                          {formatAdminValue(file && file.contentLength)}{' '}
-                          contentType=
-                          {formatAdminValue(file && file.contentType)} ok=
-                          {String(file && file.ok)}
-                        </li>
-                      ))}
-                  </ul>
-                )}
-                <label htmlFor="admin-manual-preflight">
-                  <input
-                    type="checkbox"
-                    id="admin-manual-preflight"
-                    name="admin-manual-preflight"
-                    checked={manualPreflightVerified}
-                    onChange={(e) =>
-                      setManualPreflightVerified(e.target.checked)
-                    }
-                  />
-                  I verified the files manually
-                </label>
-              </div>
-              <div className={styles['new-version-button-container']}>
-                {hasCopyEdits && (
-                  <button
-                    className={styles['new-version-save-button']}
-                    type="submit"
-                    onClick={handleSubmitVersionForm}
-                  >
-                    Save copy
-                  </button>
-                )}
-                {canPushVersions && (
-                  <button
-                    className={
-                      styles['new-version-push-button'] +
-                      ' ' +
-                      (pushBlockedForDate
-                        ? styles.prevent + ' ' + styles['prevent-date']
-                        : '') +
-                      ' ' +
-                      (pushBlockedForPreflight
-                        ? styles.prevent + ' ' + styles['prevent-preflight']
-                        : '') +
-                      ' ' +
-                      (raisedChannelHasDate &&
-                        desktopPushAllowed &&
-                        styles.pulse)
-                    }
-                    type="submit"
-                    onClick={handlePushNewVersion}
-                  >
-                    Push New Version
-                  </button>
-                )}
-              </div>
-              <div
-                className={styles['unpublish-panel']}
-                data-elmid="unpublish-panel"
-              >
-                <h4>Unpublish</h4>
-                <label htmlFor="admin-unpublish-desktop">
-                  <input
-                    type="checkbox"
-                    id="admin-unpublish-desktop"
-                    name="admin-unpublish-desktop"
-                    checked={unpublishDesktop}
-                    onChange={(e) => setUnpublishDesktop(e.target.checked)}
-                  />
-                  desktop
-                </label>
-                <label htmlFor="admin-unpublish-web">
-                  <input
-                    type="checkbox"
-                    id="admin-unpublish-web"
-                    name="admin-unpublish-web"
-                    checked={unpublishWeb}
-                    onChange={(e) => setUnpublishWeb(e.target.checked)}
-                  />
-                  web
-                </label>
-                <button
-                  type="button"
-                  className={styles['unpublish-button']}
-                  onClick={handleUnpublish}
-                >
-                  Unpublish
-                </button>
-              </div>
-              <div className={styles['fixed-version-elms']}>
-                {live.localData && typeof live.localData === 'object' && (
-                  <div>
-                    <label>localData</label>
-                    {Object.entries(live.localData).map((item) => (
-                      <li key={'localData-' + item[0]}>
-                        {item[0]}: {formatAdminValue(item[1])}
-                      </li>
-                    ))}
+                    <button type="button" onClick={handlePreflight}>
+                      Check download
+                    </button>
+                    {preflightResult && (
+                      <p
+                        className={
+                          preflightResult.ok ? styles.successText : styles.caution
+                        }
+                      >
+                        {summarizePreflight(preflightResult)}
+                      </p>
+                    )}
+                    <label htmlFor="admin-manual-preflight">
+                      <input
+                        type="checkbox"
+                        id="admin-manual-preflight"
+                        name="admin-manual-preflight"
+                        checked={manualPreflightVerified}
+                        onChange={(e) =>
+                          setManualPreflightVerified(e.target.checked)
+                        }
+                      />
+                      I verified the files manually
+                    </label>
                   </div>
                 )}
-                {live.updatedAt && (
-                  <li>updatedAt: {formatAdminValue(live.updatedAt)}</li>
+                <div className={styles.stepNav}>
+                  <button
+                    type="button"
+                    className={styles.secondaryBtn}
+                    onClick={() => setShipStep(2)}
+                  >
+                    Back
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.primaryBtn}
+                    onClick={() => setShipStep(4)}
+                  >
+                    Continue
+                  </button>
+                </div>
+              </section>
+            )}
+
+            {shipStep === 4 && (
+              <section className={styles.section}>
+                <h3>Review and push</h3>
+                <p className={styles.reviewCopy}>{reviewSummary()}</p>
+                {shipDesktop && (
+                  <div className={styles.preflightPanel} data-elmid="preflight-panel">
+                    {preflightResult && (
+                      <p
+                        className={
+                          preflightResult.ok ? styles.successText : styles.caution
+                        }
+                      >
+                        {summarizePreflight(preflightResult)}
+                      </p>
+                    )}
+                    <button type="button" onClick={handlePreflight}>
+                      Check download
+                    </button>
+                    <label htmlFor="admin-manual-preflight">
+                      <input
+                        type="checkbox"
+                        id="admin-manual-preflight"
+                        name="admin-manual-preflight"
+                        checked={manualPreflightVerified}
+                        onChange={(e) =>
+                          setManualPreflightVerified(e.target.checked)
+                        }
+                      />
+                      I verified the files manually
+                    </label>
+                  </div>
                 )}
-                <li>
-                  previous desktop:{' '}
-                  {previousDesktop || NO_PREVIOUS_COPY}
-                </li>
-                <li>previous web: {previousWeb || NO_PREVIOUS_COPY}</li>
-                {lastPushedAt && (
-                  <li>
-                    lastPushedAt:{' '}
-                    {formatReleaseDateDisplay(lastPushedAt) ||
-                      formatAdminValue(lastPushedAt)}
-                  </li>
+                {(desktopOlder || webOlder) && (
+                  <p className={styles.caution}>
+                    {desktopOlder
+                      ? `Desktop form ${formDesktop || '(empty)'} is older than live ${liveDesktop}. `
+                      : ''}
+                    {webOlder
+                      ? `Web form ${formWeb || '(empty)'} is older than live ${liveWeb}. `
+                      : ''}
+                    Push is hidden until neither channel is older than live.
+                  </p>
                 )}
-              </div>
+                <div className={styles['new-version-button-container']}>
+                  {canPushVersions && (
+                    <button
+                      className={
+                        styles['new-version-push-button'] +
+                        ' ' +
+                        (pushBlockedForDate
+                          ? styles.prevent + ' ' + styles['prevent-date']
+                          : '') +
+                        ' ' +
+                        (pushBlockedForPreflight
+                          ? styles.prevent + ' ' + styles['prevent-preflight']
+                          : '') +
+                        ' ' +
+                        (raisedChannelHasDate &&
+                          desktopPushAllowed &&
+                          styles.pulse)
+                      }
+                      type="submit"
+                      onClick={handlePushNewVersion}
+                    >
+                      Push New Version
+                    </button>
+                  )}
+                  {!canPushVersions && !desktopOlder && !webOlder && (
+                    <p className={styles.caution}>
+                      Raise a version number on the announcement step to push.
+                    </p>
+                  )}
+                </div>
+                <div className={styles.stepNav}>
+                  <button
+                    type="button"
+                    className={styles.secondaryBtn}
+                    onClick={() => setShipStep(3)}
+                  >
+                    Back
+                  </button>
+                </div>
+              </section>
+            )}
+          </div>
+        )}
+
+        {view === 'edit' && (
+          <div className={styles.body}>
+            <p className={styles.help}>
+              This updates the live banner without changing version numbers.
+              Unpublish restores the last Push, not this Save.
+            </p>
+            <div className={styles.formGrid}>{copyFields.map(renderField)}</div>
+            <div className={styles.actionRow}>
+              {hasCopyEdits && (
+                <button
+                  className={styles['new-version-save-button']}
+                  type="submit"
+                  onClick={handleSubmitVersionForm}
+                >
+                  Save copy
+                </button>
+              )}
             </div>
           </div>
         )}
-        <div className={styles['other-tools-container']}>
-          <h3>Other Tools</h3>
-          <div className={styles['new-version-button-container']}>
-            <button onClick={downloadPicsButtonHandler}>Download Pics</button>
-            {showImageDownload && <ImageDownload />}
-            <button onClick={setImageURLSButtonHandler}>Set IMage URL's</button>
-            {setImageURLS && <SetImageURLS />}
+
+        {view === 'unpublish' && (
+          <div className={styles.body}>
+            <p className={styles.help}>
+              Restores the snapshot from the last Push. It does not undo a later
+              Save.
+            </p>
+            <div className={styles.unpublishPanel} data-elmid="unpublish-panel">
+              <label htmlFor="admin-unpublish-desktop">
+                <input
+                  type="checkbox"
+                  id="admin-unpublish-desktop"
+                  name="admin-unpublish-desktop"
+                  checked={unpublishDesktop}
+                  onChange={(e) => setUnpublishDesktop(e.target.checked)}
+                />
+                desktop {liveDesktop}
+                {previousDesktop ? ` → ${previousDesktop}` : ` — ${NO_PREVIOUS_COPY}`}
+              </label>
+              <label htmlFor="admin-unpublish-web">
+                <input
+                  type="checkbox"
+                  id="admin-unpublish-web"
+                  name="admin-unpublish-web"
+                  checked={unpublishWeb}
+                  onChange={(e) => setUnpublishWeb(e.target.checked)}
+                />
+                web {liveWeb}
+                {previousWeb ? ` → ${previousWeb}` : ` — ${NO_PREVIOUS_COPY}`}
+              </label>
+              <button
+                type="button"
+                className={styles.unpublishButton}
+                onClick={handleUnpublish}
+              >
+                Unpublish
+              </button>
+            </div>
           </div>
-        </div>
+        )}
+
+        {view === 'catalog' && (
+          <div className={styles.body}>
+            <p className={styles.help}>
+              Internal catalog utilities. Download Pics does not save files yet.
+              Set Image URLs rewrites photo names in memory only.
+            </p>
+            <div className={styles.otherTools}>
+              <button
+                type="button"
+                onClick={() => setShowImageDownload(!showImageDownload)}
+              >
+                Download Pics
+              </button>
+              {showImageDownload && <ImageDownload />}
+              <button
+                type="button"
+                onClick={() => setSetImageURLS(!setImageURLS)}
+              >
+                Set Image URLs
+              </button>
+              {setImageURLS && <SetImageURLS />}
+            </div>
+          </div>
+        )}
       </div>
     </Fragment>
   );

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback, lazy, Suspense } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import styles from "./ToolsRowsList.module.css";
 import ToolsRows from "../ToolsRows/ToolsRows";
@@ -28,8 +28,6 @@ function readSavedDisplayFormat() {
    return DEFAULT_LAYOUT;
 }
 
-const PluginFinder = lazy(() => import("../../PluginFinder/PluginFinder"));
-
 function ToolsRowsList(props) {
    const [toolsAreReady, setToolsAreReady] = useState(false);
    const [displayFormat, setDisplayFormatState] = useState(readSavedDisplayFormat);
@@ -44,7 +42,6 @@ function ToolsRowsList(props) {
       );
    }, []);
    const [openAll, setOpenAll] = useState(false);
-   const [scanOpen, setScanOpen] = useState(false);
    const [editingTool, setEditingTool] = useState(null);
    const [viewingTool, setViewingTool] = useState(null);
    const [deletedToolIds, setDeletedToolIds] = useState([]);
@@ -53,7 +50,8 @@ function ToolsRowsList(props) {
       filteredToolsIds,
       currentFilters,
       goToToolRows,
-      searchQuery
+      searchQuery,
+      addSheetOpen
    } = useSelector((state) => state.toolsData);
 
    const user = useSelector((state) => state.auth.user);
@@ -157,8 +155,16 @@ function ToolsRowsList(props) {
    ////////////////////////////////////////
    /// FUNCTIONALITY
    ////////////////////////////////////////
-   const addAToolButtonHandler = () => {
-      dispatch(audioToolDataActions.goToAddATool());
+   const handleToggleAddSheet = () => {
+      if (addSheetOpen) {
+         dispatch(audioToolDataActions.closeAddSheet());
+         return;
+      }
+      dispatch(
+         audioToolDataActions.openAddSheet({
+            tab: props.isDesktopApp ? "mac" : "catalog"
+         })
+      );
    };
 
    ////////////////////////////////////////
@@ -192,22 +198,10 @@ function ToolsRowsList(props) {
                openAll={openAll}
                onToggleOpenAll={() => setOpenAll((value) => !value)}
                showLayoutControls={!allTools?.error}
-               scanOpen={scanOpen}
-               onToggleScan={
-                  user ? () => setScanOpen((value) => !value) : null
-               }
+               scanOpen={addSheetOpen}
+               onToggleScan={user ? handleToggleAddSheet : null}
+               isDesktopApp={props.isDesktopApp}
             />
-         )}
-         {user && (
-            <Suspense fallback={null}>
-               <PluginFinder
-                  isDesktopApp={props.isDesktopApp}
-                  desktopVersionDownloadLink={props.desktopVersionDownloadLink}
-                  hideLauncher
-                  isOpen={scanOpen}
-                  onOpenChange={setScanOpen}
-               />
-            </Suspense>
          )}
          <div
             key={"tool-list-wrap-key"}
@@ -223,6 +217,7 @@ function ToolsRowsList(props) {
                   filteredToolsIds={filteredToolsIds}
                   showLoader={props.showLoader}
                   noQuestionsMessage={noQuestionsMessage}
+                  isDesktopApp={props.isDesktopApp}
                   displayFormat={displayFormat}
                   openAll={openAll}
                   onEditTool={handleEditTool}

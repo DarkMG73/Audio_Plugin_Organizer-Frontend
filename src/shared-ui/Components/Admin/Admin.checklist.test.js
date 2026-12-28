@@ -5,10 +5,13 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
+import { Provider } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
 import Admin from './Admin';
 import Storage from '../../storage/storage';
 import { getAdminNotes, updateAdminNotes } from '../../storage/adminDB';
 import { getAppVersionHistory } from '../../storage/versionDB';
+import authReducer from '../../store/authSlice';
 
 jest.mock('../../storage/storage', () => ({
   __esModule: true,
@@ -40,8 +43,23 @@ jest.mock('../../storage/versionDB', () => ({
 jest.mock('../../UI/Form/FormInput/FormInput', () => () => null);
 
 function renderAdmin() {
+  const store = configureStore({
+    reducer: { auth: authReducer },
+    preloadedState: {
+      auth: {
+        user: { isAdmin: true },
+        authToken: false,
+        refreshUser: false,
+        loginPanelOpen: false,
+        loginPanelMode: 'login',
+        adminPanelOpen: true,
+      },
+    },
+  });
   return render(
-    <Admin appVersions={{ desktopVersion: '0.9.9' }} user={{ isAdmin: true }} />,
+    <Provider store={store}>
+      <Admin appVersions={{ desktopVersion: '0.9.9' }} user={{ isAdmin: true }} />
+    </Provider>,
   );
 }
 
@@ -53,6 +71,8 @@ function mockStorageGet(value) {
 }
 
 async function expectCheckboxesWork() {
+  fireEvent.click(screen.getByRole('button', { name: /Announce a release/i }));
+  fireEvent.click(screen.getByRole('button', { name: /Desktop and web/i }));
   const checkboxes = await waitFor(() => {
     const found = screen.getAllByRole('checkbox', { hidden: true });
     expect(found.length).toBeGreaterThan(0);

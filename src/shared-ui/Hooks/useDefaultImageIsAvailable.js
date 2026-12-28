@@ -1,12 +1,26 @@
+function functionsForDefaultImage(functionsArray) {
+  if (Array.isArray(functionsArray)) return functionsArray;
+  if (typeof functionsArray === 'string' && functionsArray.trim()) {
+    return [functionsArray];
+  }
+  return [];
+}
+
 const useDefaultImageIsAvailable = () => {
   const defaultImageIsAvailable = (functionsArray, defaultImgObj) => {
-    const cleanFunctionsArray = functionsArray.filter((item) => {
-      // Make str or arr
-      const eligibleTypes = ['String', 'Array'];
-      if (eligibleTypes.includes(item.constructor.name)) return item.length > 0;
-      return false;
-      //make sure str or arr is not empty
-    });
+    const cleanFunctionsArray = functionsForDefaultImage(functionsArray).filter(
+      (item) => {
+        if (item == null) return false;
+        const eligibleTypes = ['String', 'Array'];
+        if (
+          item.constructor &&
+          eligibleTypes.includes(item.constructor.name)
+        ) {
+          return item.length > 0;
+        }
+        return false;
+      },
+    );
 
     const groomName = (name) =>
       name && typeof name === 'string'
