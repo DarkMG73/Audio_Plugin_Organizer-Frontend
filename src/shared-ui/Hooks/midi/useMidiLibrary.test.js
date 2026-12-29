@@ -119,4 +119,57 @@ describe('useMidiLibrary', () => {
       { id: 'a', patch: { quality: 'must-use' } },
     );
   });
+
+  test('upsert and remove go through midiBridge in the plugin', async () => {
+    delete window.electron;
+    window.midiBridge = {
+      invoke: jest.fn((channel, payload) => {
+        if (channel === 'midi:local-list') {
+          return Promise.resolve({
+            items: [{ id: 'p', name: 'Clip', quality: 'possibility' }],
+            pending: 0,
+          });
+        }
+        if (channel === 'midi:local-upsert') {
+          return Promise.resolve({
+            ok: true,
+            item: { id: 'p', name: 'Clip', quality: 'must-use' },
+          });
+        }
+        if (channel === 'midi:local-delete') {
+          return Promise.resolve({ ok: true });
+        }
+        return Promise.resolve({ ok: false, error: 'Unknown channel.' });
+      }),
+    };
+    const store = configureStore({
+      reducer: { midiLibrary: midiLibraryReducer },
+    });
+    const { result } = renderHook(() => useMidiLibrary({ enabled: true }), {
+      wrapper: wrapperFor(store),
+    });
+    await waitFor(() => {
+      expect(result.current.items[0].id).toBe('p');
+    });
+    await act(async () => {
+      await result.current.upsert('p', { quality: 'must-use' });
+    });
+    expect(window.midiBridge.invoke).toHaveBeenCalledWith('midi:local-upsert', {
+      id: 'p',
+      patch: { quality: 'must-use' },
+    });
+    await waitFor(() => {
+      expect(result.current.items[0].quality).toBe('must-use');
+    });
+    await act(async () => {
+      await result.current.remove('p');
+    });
+    expect(window.midiBridge.invoke).toHaveBeenCalledWith('midi:local-delete', {
+      id: 'p',
+    });
+    await waitFor(() => {
+      expect(result.current.items).toEqual([]);
+    });
+    delete window.midiBridge;
+  });
 });

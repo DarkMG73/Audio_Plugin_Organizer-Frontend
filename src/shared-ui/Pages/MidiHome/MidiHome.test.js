@@ -203,6 +203,60 @@ describe('MidiHome', () => {
     expect(screen.getByText('House Piano')).toBeInTheDocument();
   });
 
+  test('plugin song bar assigns considering and used through upsert', () => {
+    const upsert = jest.fn();
+    useMidiSong.mockReturnValue({
+      songName: 'Sunset',
+      key: '',
+      keyMode: '',
+      bpm: '',
+      compatible: false,
+      setSongName: jest.fn(),
+      setKey: jest.fn(),
+      setKeyMode: jest.fn(),
+      setBpm: jest.fn(),
+      setCompatible: jest.fn(),
+    });
+    useMidiLibrary.mockReturnValue({
+      items: [
+        { id: 'a', name: 'House Piano', usages: [] },
+        { id: 'b', name: 'Trap Hats', usages: [] },
+      ],
+      pending: 0,
+      status: 'ready',
+      refresh: jest.fn(),
+      upsert,
+      remove: jest.fn(),
+    });
+    render(<MidiHome host="plugin" />);
+    expect(screen.queryByTestId('midi-song-copy')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('Select House Piano'));
+    fireEvent.click(screen.getByTestId('midi-song-assign-used'));
+    expect(upsert).toHaveBeenCalledWith(
+      'a',
+      expect.objectContaining({
+        usages: [
+          expect.objectContaining({
+            kind: 'used',
+            songName: 'Sunset',
+          }),
+        ],
+      }),
+    );
+    fireEvent.click(screen.getByTestId('midi-song-assign-considering'));
+    expect(upsert).toHaveBeenCalledWith(
+      'a',
+      expect.objectContaining({
+        usages: [
+          expect.objectContaining({
+            kind: 'considering',
+            songName: 'Sunset',
+          }),
+        ],
+      }),
+    );
+  });
+
   test('web empty state points at the desktop download', () => {
     render(
       <MidiHome
