@@ -302,6 +302,51 @@ body[class*='can-hover'] .empty-library-secondary-button:hover {
   box-shadow: var(--apo-focus-ring);
 }
 
+.midi-home input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 0.95rem;
+  height: 0.95rem;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  position: relative;
+  vertical-align: middle;
+  cursor: pointer;
+  border: 1px solid
+    color-mix(in srgb, var(--iq-color-accent) 50%, var(--iq-color-background));
+  border-radius: 3px;
+  background: color-mix(
+    in srgb,
+    var(--iq-color-background) 14%,
+    var(--iq-color-foreground)
+  );
+  accent-color: var(--iq-color-accent);
+}
+
+.midi-home input[type='checkbox']:checked {
+  background: var(--iq-color-accent);
+  border-color: var(--iq-color-accent);
+}
+
+.midi-home input[type='checkbox']:checked::after {
+  content: '';
+  position: absolute;
+  left: 0.26em;
+  top: 0.05em;
+  width: 0.22em;
+  height: 0.45em;
+  border: solid var(--iq-color-background-contrast, #fff);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.midi-home input[type='checkbox']:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
 @keyframes empty-library-glow-pulse {
   0%,
   100% {

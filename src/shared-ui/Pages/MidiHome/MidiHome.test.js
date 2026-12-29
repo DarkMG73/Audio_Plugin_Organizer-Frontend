@@ -203,6 +203,40 @@ describe('MidiHome', () => {
     expect(screen.getByText('House Piano')).toBeInTheDocument();
   });
 
+  test('plugin editor hide stops preview', () => {
+    const close = jest.fn();
+    useMidiPlayer.mockReturnValue({
+      playingId: 'a',
+      playingName: 'House Piano',
+      loop: false,
+      setLoop: jest.fn(),
+      transpose: 0,
+      setTranspose: jest.fn(),
+      matchTempo: false,
+      setMatchTempo: jest.fn(),
+      click: false,
+      setClick: jest.fn(),
+      clickVolume: 0.55,
+      setClickVolume: jest.fn(),
+      hasSongBpm: false,
+      status: 'playing',
+      error: '',
+      toggle: jest.fn(),
+      play: jest.fn(),
+      stop: jest.fn(),
+      close,
+      getProgress: jest.fn(() => ({
+        currentSec: 0,
+        durationSec: 0,
+        ratio: 0,
+        notes: [],
+      })),
+    });
+    render(<MidiHome host="plugin" />);
+    window.dispatchEvent(new Event('midi-editor-hidden'));
+    expect(close).toHaveBeenCalled();
+  });
+
   test('plugin song bar assigns considering and used through upsert', () => {
     const upsert = jest.fn();
     useMidiSong.mockReturnValue({

@@ -4,6 +4,7 @@ import {
   drainParsePending,
   electronInvoke,
   MIDI_DRAG_CAP,
+  previewMidi,
   startMidiDrag,
   foldersFromStored,
   nextLocationKey,
@@ -92,6 +93,22 @@ describe('midiIpc helpers', () => {
     await startMidiDrag('a');
     expect(invoke).toHaveBeenCalledWith('midi:start-drag', { id: 'a' });
     delete window.electron;
+  });
+
+  test('previewMidi asks the native bridge for a library id', async () => {
+    const invoke = jest.fn(() =>
+      Promise.resolve({
+        ok: true,
+        preview: { id: 'a', durationSec: 1, bpm: 120, tracks: [] },
+      }),
+    );
+    window.midiBridge = { invoke };
+    await expect(previewMidi('a')).resolves.toEqual({
+      ok: true,
+      preview: { id: 'a', durationSec: 1, bpm: 120, tracks: [] },
+    });
+    expect(invoke).toHaveBeenCalledWith('midi:preview', { id: 'a' });
+    delete window.midiBridge;
   });
 
   test('drainParsePending stops when the channel is unknown', async () => {

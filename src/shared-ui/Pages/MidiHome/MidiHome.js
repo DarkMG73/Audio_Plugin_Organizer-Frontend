@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import styles from './MidiHome.module.css';
 import CardPrimaryLarge from '../../UI/Cards/CardPrimaryLarge/CardPrimaryLarge';
 import CardSecondary from '../../UI/Cards/CardSecondary/CardSecondary';
@@ -73,6 +73,20 @@ const MidiHome = ({ appVersions, isDesktopApp, host }) => {
     onPlayed: (id, patch) => library.upsert(id, patch),
     songBpm: song.bpm,
   });
+
+  useEffect(() => {
+    return () => {
+      player.close();
+    };
+  }, [player.close]);
+
+  useEffect(() => {
+    if (!plugin) return undefined;
+    const onHidden = () => player.close();
+    window.addEventListener('midi-editor-hidden', onHidden);
+    return () => window.removeEventListener('midi-editor-hidden', onHidden);
+  }, [plugin, player.close]);
+
   const [detailId, setDetailId] = useState(null);
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [copyBusy, setCopyBusy] = useState(false);
