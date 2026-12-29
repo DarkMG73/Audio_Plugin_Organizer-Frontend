@@ -1,5 +1,10 @@
 import {
   copyMidiPath,
+  dragIdsForRow,
+  drainParsePending,
+  electronInvoke,
+  MIDI_DRAG_CAP,
+  startMidiDrag,
   foldersFromStored,
   nextLocationKey,
 } from './midiIpc';
@@ -30,5 +35,75 @@ describe('midiIpc helpers', () => {
     await expect(copyMidiPath('/Users/me/Music/a.mid')).resolves.toBe(true);
     expect(writeText).toHaveBeenCalledWith('/Users/me/Music/a.mid');
     await expect(copyMidiPath('')).resolves.toBe(false);
+  });
+
+  test('electronInvoke prefers midiBridge over electron', async () => {
+    const bridge = jest.fn(() => Promise.resolve({ ok: true, host: 'plugin' }));
+    const electron = jest.fn(() => Promise.resolve({ ok: true, host: 'desktop' }));
+    window.midiBridge = { invoke: bridge };
+    window.electron = { ipcRenderer: { invoke: electron } };
+    await expect(electronInvoke('midi:ping', { a: 1 })).resolves.toEqual({
+      ok: true,
+      host: 'plugin',
+    });
+    expect(bridge).toHaveBeenCalledWith('midi:ping', { a: 1 });
+    expect(electron).not.toHaveBeenCalled();
+    delete window.midiBridge;
+    delete window.electron;
+  });
+
+  test('electronInvoke falls back to electron when midiBridge is missing', async () => {
+    const electron = jest.fn(() => Promise.resolve({ items: [] }));
+    delete window.midiBridge;
+    window.electron = { ipcRenderer: { invoke: electron } };
+    await expect(electronInvoke('midi:local-list')).resolves.toEqual({
+      items: [],
+    });
+    expect(electron).toHaveBeenCalledWith('midi:local-list');
+    delete window.electron;
+  });
+
+  test('dragIdsForRow uses the selection when the dragged row is selected', () => {
+    expect(dragIdsForRow('a', new Set(['b', 'a', 'c']))).toEqual([
+      'b',
+      'a',
+      'c',
+    ]);
+    expect(dragIdsForRow('a', new Set(['b', 'c']))).toEqual(['a']);
+    expect(dragIdsForRow('a')).toEqual(['a']);
+  });
+
+  test('dragIdsForRow caps the selection at 50', () => {
+    const selected = new Set();
+    selected.add('row');
+    for (let i = 0; i < MIDI_DRAG_CAP + 5; i += 1) {
+      selected.add(`id-${i}`);
+    }
+    expect(dragIdsForRow('row', selected)).toHaveLength(MIDI_DRAG_CAP);
+  });
+
+  test('startMidiDrag sends ids for a plugin selection and id for desktop', async () => {
+    const invoke = jest.fn(() => Promise.resolve({ ok: true }));
+    window.midiBridge = { invoke };
+    await startMidiDrag(['a', 'b', 'a', '']);
+    expect(invoke).toHaveBeenCalledWith('midi:start-drag', { ids: ['a', 'b'] });
+    delete window.midiBridge;
+    window.electron = { ipcRenderer: { invoke } };
+    await startMidiDrag('a');
+    expect(invoke).toHaveBeenCalledWith('midi:start-drag', { id: 'a' });
+    delete window.electron;
+  });
+
+  test('drainParsePending stops when the channel is unknown', async () => {
+    const onBatch = jest.fn();
+    window.midiBridge = {
+      invoke: jest.fn(() =>
+        Promise.resolve({ ok: false, error: 'Unknown channel.' }),
+      ),
+    };
+    await drainParsePending(onBatch);
+    expect(window.midiBridge.invoke).toHaveBeenCalledWith('midi:parse-pending');
+    expect(onBatch).not.toHaveBeenCalled();
+    delete window.midiBridge;
   });
 });

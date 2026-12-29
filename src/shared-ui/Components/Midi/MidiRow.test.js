@@ -1,14 +1,18 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import MidiRow from './MidiRow';
-import { showMidiInFolder } from '../../Hooks/midi/midiIpc';
+import { showMidiInFolder, startMidiDrag } from '../../Hooks/midi/midiIpc';
 import { appConfirm, appPrompt } from '../../UI/Dialog/appDialog';
 
-jest.mock('../../Hooks/midi/midiIpc', () => ({
-  copyMidiPath: jest.fn(() => Promise.resolve(true)),
-  openMidiPath: jest.fn(() => Promise.resolve({ ok: true })),
-  showMidiInFolder: jest.fn(() => Promise.resolve({ ok: true })),
-  startMidiDrag: jest.fn(() => Promise.resolve({ ok: true })),
-}));
+jest.mock('../../Hooks/midi/midiIpc', () => {
+  const actual = jest.requireActual('../../Hooks/midi/midiIpc');
+  return {
+    ...actual,
+    copyMidiPath: jest.fn(() => Promise.resolve(true)),
+    openMidiPath: jest.fn(() => Promise.resolve({ ok: true })),
+    showMidiInFolder: jest.fn(() => Promise.resolve({ ok: true })),
+    startMidiDrag: jest.fn(() => Promise.resolve({ ok: true })),
+  };
+});
 
 jest.mock('../../UI/Dialog/appDialog', () => ({
   appAlert: jest.fn(() => Promise.resolve({ canceled: false, result: true })),
@@ -167,6 +171,42 @@ describe('MidiRow', () => {
     await waitFor(() => {
       expect(showMidiInFolder).toHaveBeenCalledWith('a');
     });
+  });
+
+  test('desktop row drag starts with the library id', () => {
+    render(
+      <MidiRow
+        item={{ id: 'a', name: 'House Piano', quality: 'possibility' }}
+        selectedIds={new Set(['a', 'b'])}
+      />,
+    );
+    fireEvent.dragStart(screen.getByTestId('midi-row'));
+    expect(startMidiDrag).toHaveBeenCalledWith('a');
+  });
+
+  test('plugin row drag sends the selection when the row is selected', () => {
+    render(
+      <MidiRow
+        host="plugin"
+        item={{ id: 'a', name: 'House Piano', quality: 'possibility' }}
+        selected
+        selectedIds={new Set(['c', 'a'])}
+      />,
+    );
+    fireEvent.dragStart(screen.getByTestId('midi-row'));
+    expect(startMidiDrag).toHaveBeenCalledWith(['c', 'a']);
+  });
+
+  test('plugin row drag sends only that row when it is not selected', () => {
+    render(
+      <MidiRow
+        host="plugin"
+        item={{ id: 'a', name: 'House Piano', quality: 'possibility' }}
+        selectedIds={new Set(['b', 'c'])}
+      />,
+    );
+    fireEvent.dragStart(screen.getByTestId('midi-row'));
+    expect(startMidiDrag).toHaveBeenCalledWith(['a']);
   });
 
   test('preview button toggles the player', () => {

@@ -34,6 +34,8 @@ function mockListRect() {
   };
   jest.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(rect);
   jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(rect);
+  jest.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(800);
+  jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1200);
 }
 
 describe('MidiList', () => {
@@ -150,6 +152,30 @@ describe('MidiList', () => {
     );
     fireEvent.click(screen.getByLabelText('Select all visible MIDI files'));
     expect(onToggleSelectMany).toHaveBeenCalledWith(['a', 'b'], true);
+  });
+
+  test('plugin host wraps the list in an element scroll parent', async () => {
+    const rows = [
+      { type: 'item', id: 'a', item: { id: 'a', name: 'House Piano' } },
+      { type: 'item', id: 'b', item: { id: 'b', name: 'Trap Hats' } },
+    ];
+    render(
+      <MidiList
+        host="plugin"
+        rows={rows}
+        visibleCount={2}
+        totalCount={2}
+        filtersOn={false}
+      />,
+    );
+    const scroll = screen.getByTestId('midi-list-scroll');
+    const list = screen.getByTestId('midi-list');
+    expect(scroll).toContainElement(list);
+    expect(list).toHaveAttribute('data-host', 'plugin');
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.getByText('House Piano')).toBeInTheDocument();
   });
 
   test('renders rows for visible MIDI files', () => {

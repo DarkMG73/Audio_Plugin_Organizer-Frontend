@@ -54,9 +54,13 @@ function handleDesktopDownload(url) {
   link.click();
 }
 
-const MidiHome = ({ appVersions, isDesktopApp }) => {
-  const desktop = Boolean(isDesktopApp);
-  const library = useMidiLibrary({ enabled: desktop });
+const MidiHome = ({ appVersions, isDesktopApp, host }) => {
+  const midiHost =
+    host === 'plugin' ? 'plugin' : Boolean(isDesktopApp) ? 'desktop' : 'web';
+  const desktop = midiHost === 'desktop';
+  const plugin = midiHost === 'plugin';
+  const hasNativeLibrary = desktop || plugin;
+  const library = useMidiLibrary({ enabled: hasNativeLibrary });
   const ignoredRoots = useMidiIgnoredRoots();
   const scan = useMidiScan({
     enabled: desktop,
@@ -206,16 +210,25 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
     }
   };
 
+  const filterCardStyles = plugin
+    ? {
+        ...FILTER_CARD_STYLES,
+        top: '0',
+        height: '100%',
+      }
+    : FILTER_CARD_STYLES;
+
   return (
     <div
       key="midi-home-page"
       className={styles['midi-home'] + ' midi-home'}
       data-testid="midi-home"
+      data-host={midiHost}
     >
       {hasLibrary && (
         <div className={styles['column-one']}>
           <MobileSlideContainer name="MIDI filters" inlineOnDesktop>
-            <CardSecondary styles={FILTER_CARD_STYLES}>
+            <CardSecondary styles={filterCardStyles}>
               <ErrorBoundary>
                 <MidiFilter filters={midiFilters} />
               </ErrorBoundary>
@@ -236,7 +249,7 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
                   aria-hidden="true"
                 />
                 <div className={styles['empty-library-card']}>
-                  {library.status === 'loading' && desktop ? (
+                  {library.status === 'loading' && hasNativeLibrary ? (
                     <BarLoader />
                   ) : (
                     <Fragment>
@@ -257,12 +270,16 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
                       <h2 className={styles['empty-library-title']}>
                         {desktop
                           ? 'Start your MIDI library'
-                          : 'MIDI organizing is on the desktop app'}
+                          : plugin
+                            ? 'Library comes from Audio Plugin Organizer'
+                            : 'MIDI organizing is on the desktop app'}
                       </h2>
                       <p className={styles['empty-library-message']}>
                         {desktop
                           ? 'Scan Music, Documents, and Desktop, or pick a folder that holds your MIDI packs. Files stay on this Mac.'
-                          : 'Scan local .mid files, audition them, and mark loops for a song. The web app cannot read MIDI on your Mac.'}
+                          : plugin
+                            ? 'Scan MIDI folders in Audio Plugin Organizer on this Mac, then reload this plugin. Files stay on disk.'
+                            : 'Scan local .mid files, audition them, and mark loops for a song. The web app cannot read MIDI on your Mac.'}
                       </p>
                       <div className={styles['empty-library-actions']}>
                         {desktop ? (
@@ -286,6 +303,15 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
                               Choose a folder
                             </button>
                           </Fragment>
+                        ) : plugin ? (
+                          <button
+                            type="button"
+                            className={styles['empty-library-primary-button']}
+                            onClick={() => library.refresh()}
+                            disabled={library.status === 'loading'}
+                          >
+                            Reload library
+                          </button>
                         ) : (
                           downloadLink && (
                             <button
@@ -328,12 +354,13 @@ const MidiHome = ({ appVersions, isDesktopApp }) => {
                       onCopyToFolder={desktop ? handleCopyToFolder : undefined}
                     />
                   </div>
-                  {library.pending > 0 && (
+                  {library.pending > 0 && !plugin && (
                     <p className={styles['library-pending']}>
                       Parsing {library.pending} remaining…
                     </p>
                   )}
                   <MidiList
+                    host={plugin ? 'plugin' : undefined}
                     rows={midiFilters.rows}
                     visibleCount={midiFilters.visibleCount}
                     totalCount={midiFilters.totalCount}

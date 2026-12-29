@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useWindowVirtualizer } from '@tanstack/react-virtual';
+import { useVirtualizer, useWindowVirtualizer } from '@tanstack/react-virtual';
 import MidiRow from './MidiRow';
 import MidiPlayer from './MidiPlayer';
 import {
@@ -38,7 +38,14 @@ function rowsWithCollapsedGroups(listRows, expandedGroups) {
   return visible;
 }
 
+function itemKey(visibleRows, index) {
+  const row = visibleRows[index];
+  if (!row) return index;
+  return row.type === 'group' ? `g:${row.id}` : `i:${row.id}`;
+}
+
 function MidiList({
+  host,
   rows,
   visibleCount,
   totalCount,
@@ -52,7 +59,9 @@ function MidiList({
   onToggleSelect,
   onToggleSelectMany,
 }) {
+  const plugin = host === 'plugin';
   const listRef = useRef(null);
+  const scrollParentRef = useRef(null);
   const dragRef = useRef(null);
   const [scrollMargin, setScrollMargin] = useState(0);
   const [expandedGroups, setExpandedGroups] = useState(() => new Set());
@@ -188,17 +197,29 @@ function MidiList({
     [visibleRows, playerRowIndex],
   );
 
-  const virtualizer = useWindowVirtualizer({
-    count: visibleRows.length,
+  const getItemKey = useCallback(
+    (index) => itemKey(visibleRows, index),
+    [visibleRows],
+  );
+
+  const windowVirtualizer = useWindowVirtualizer({
+    count: plugin ? 0 : visibleRows.length,
     estimateSize,
     overscan: 6,
-    scrollMargin,
-    getItemKey: (index) => {
-      const row = visibleRows[index];
-      if (!row) return index;
-      return row.type === 'group' ? `g:${row.id}` : `i:${row.id}`;
-    },
+    scrollMargin: plugin ? 0 : scrollMargin,
+    getItemKey,
   });
+
+  const elementVirtualizer = useVirtualizer({
+    count: plugin ? visibleRows.length : 0,
+    getScrollElement: () => (plugin ? scrollParentRef.current : null),
+    estimateSize,
+    overscan: 6,
+    getItemKey,
+    initialRect: { width: 1200, height: 800 },
+  });
+
+  const virtualizer = plugin ? elementVirtualizer : windowVirtualizer;
 
   useLayoutEffect(() => {
     virtualizer.measure();
@@ -214,11 +235,12 @@ function MidiList({
     );
   }
 
-  return (
+  const list = (
     <div
       ref={listRef}
       className={styles.list}
       data-testid="midi-list"
+      data-host={plugin ? 'plugin' : 'desktop'}
       data-visible={visibleCount}
       data-total={totalCount}
       style={{ '--midi-name-col': `${nameWidth}px` }}
@@ -305,7 +327,10 @@ function MidiList({
                 left: 0,
                 width: '100%',
                 transform: `translateY(${
-                  virtualRow.start - virtualizer.options.scrollMargin
+                  plugin
+                    ? virtualRow.start
+                    : virtualRow.start -
+                      (virtualizer.options.scrollMargin || 0)
                 }px)`,
               }}
             >
@@ -324,6 +349,7 @@ function MidiList({
               ) : (
                 <div>
                   <MidiRow
+                    host={host}
                     item={row.item}
                     songNames={songNames}
                     onPatch={onPatch}
@@ -331,6 +357,7 @@ function MidiList({
                     onOpenDetail={onOpenDetail}
                     player={player}
                     selected={selected.has(row.item.id)}
+                    selectedIds={selected}
                     onToggleSelect={onToggleSelect}
                   />
                   {virtualRow.index === playerRowIndex ? (
@@ -344,6 +371,20 @@ function MidiList({
       </div>
     </div>
   );
+
+  if (plugin) {
+    return (
+      <div
+        ref={scrollParentRef}
+        className={styles.pluginScroll}
+        data-testid="midi-list-scroll"
+      >
+        {list}
+      </div>
+    );
+  }
+
+  return list;
 }
 
 export default MidiList;

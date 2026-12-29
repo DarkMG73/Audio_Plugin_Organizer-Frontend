@@ -58,6 +58,8 @@ describe('MidiHome', () => {
       toJSON() {},
     };
     jest.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(rect);
+    jest.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(800);
+    jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1200);
     useMidiLibrary.mockReturnValue({
       items: [],
       pending: 0,
@@ -141,6 +143,64 @@ describe('MidiHome', () => {
     expect(
       screen.queryByRole('button', { name: 'Download desktop app' }),
     ).not.toBeInTheDocument();
+  });
+
+  test('plugin empty state points at the desktop app library', () => {
+    const refresh = jest.fn();
+    useMidiLibrary.mockReturnValue({
+      items: [],
+      pending: 0,
+      status: 'ready',
+      refresh,
+      upsert: jest.fn(),
+      remove: jest.fn(),
+    });
+    render(<MidiHome host="plugin" />);
+    expect(useMidiLibrary).toHaveBeenCalledWith({ enabled: true });
+    expect(useMidiScan).toHaveBeenCalledWith(
+      expect.objectContaining({ enabled: false }),
+    );
+    expect(screen.getByTestId('midi-home')).toHaveAttribute(
+      'data-host',
+      'plugin',
+    );
+    expect(
+      screen.getByRole('heading', {
+        name: 'Library comes from Audio Plugin Organizer',
+      }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Reload library' }));
+    expect(refresh).toHaveBeenCalled();
+    expect(
+      screen.queryByRole('button', { name: 'Scan MIDI' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByTestId('midi-scan-panel')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Download desktop app' }),
+    ).not.toBeInTheDocument();
+  });
+
+  test('plugin library hides copy and scan', () => {
+    useMidiLibrary.mockReturnValue({
+      items: [
+        { id: 'a', name: 'House Piano' },
+        { id: 'b', name: 'Trap Hats' },
+      ],
+      pending: 0,
+      status: 'ready',
+      refresh: jest.fn(),
+      upsert: jest.fn(),
+      remove: jest.fn(),
+    });
+    render(<MidiHome host="plugin" />);
+    expect(screen.queryByTestId('midi-empty-library')).not.toBeInTheDocument();
+    expect(screen.getByTestId('midi-list')).toBeInTheDocument();
+    expect(screen.getByTestId('midi-list-scroll')).toBeInTheDocument();
+    expect(screen.getByTestId('midi-search')).toBeInTheDocument();
+    expect(screen.getByTestId('midi-song-bar')).toBeInTheDocument();
+    expect(screen.queryByTestId('midi-song-copy')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('midi-scan-panel')).not.toBeInTheDocument();
+    expect(screen.getByText('House Piano')).toBeInTheDocument();
   });
 
   test('web empty state points at the desktop download', () => {

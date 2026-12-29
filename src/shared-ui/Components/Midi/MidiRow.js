@@ -15,6 +15,7 @@ import {
 } from '../../Hooks/midi/midiUsages';
 import {
   copyMidiPath,
+  dragIdsForRow,
   openMidiPath,
   showMidiInFolder,
   startMidiDrag,
@@ -61,6 +62,7 @@ function closeMenu(menuRef) {
 }
 
 function MidiRow({
+  host,
   item,
   songNames,
   onPatch,
@@ -68,6 +70,7 @@ function MidiRow({
   onOpenDetail,
   player,
   selected,
+  selectedIds,
   onToggleSelect,
 }) {
   const menuRef = useRef(null);
@@ -191,6 +194,10 @@ function MidiRow({
       return;
     }
     event.preventDefault();
+    if (host === 'plugin') {
+      startMidiDrag(dragIdsForRow(item.id, selectedIds));
+      return;
+    }
     startMidiDrag(item.id);
   };
 

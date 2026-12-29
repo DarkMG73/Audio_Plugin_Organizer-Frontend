@@ -46,6 +46,32 @@ describe('useMidiLibrary', () => {
     );
   });
 
+  test('loads midi:local-list through midiBridge when present', async () => {
+    delete window.electron;
+    window.midiBridge = {
+      invoke: jest.fn((channel) => {
+        if (channel === 'midi:local-list') {
+          return Promise.resolve({
+            items: [{ id: 'p', name: 'Plugin Clip', path: '/tmp/a.mid' }],
+            pending: 0,
+          });
+        }
+        return Promise.resolve({ ok: false, error: 'Unknown channel.' });
+      }),
+    };
+    const store = configureStore({
+      reducer: { midiLibrary: midiLibraryReducer },
+    });
+    const { result } = renderHook(() => useMidiLibrary({ enabled: true }), {
+      wrapper: wrapperFor(store),
+    });
+    await waitFor(() => {
+      expect(result.current.items[0].id).toBe('p');
+    });
+    expect(window.midiBridge.invoke).toHaveBeenCalledWith('midi:local-list');
+    delete window.midiBridge;
+  });
+
   test('does not load when disabled', async () => {
     const store = configureStore({
       reducer: { midiLibrary: midiLibraryReducer },

@@ -1,3 +1,20 @@
+.pluginScroll {
+  overflow: auto;
+  flex: 1 1 auto;
+  min-height: 8rem;
+  height: 100%;
+}
+
+.pluginScroll .header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(
+    --apo-panel,
+    var(--iq-color-foreground)
+  );
+}
+
 .list {
   position: relative;
   width: 100%;

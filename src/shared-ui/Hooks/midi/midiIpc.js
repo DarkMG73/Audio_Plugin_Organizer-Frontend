@@ -1,8 +1,12 @@
 export const MIDI_FOLDERS_STORAGE_KEY = 'apo-midi-folders';
 
 export function electronInvoke(channel, payload) {
+  if (typeof window === 'undefined') return Promise.resolve(null);
+  if (window.midiBridge && typeof window.midiBridge.invoke === 'function') {
+    if (payload === undefined) return window.midiBridge.invoke(channel);
+    return window.midiBridge.invoke(channel, payload);
+  }
   if (
-    typeof window !== 'undefined' &&
     window.electron &&
     window.electron.ipcRenderer &&
     window.electron.ipcRenderer.invoke
@@ -47,8 +51,33 @@ export function openMidiPath(id) {
   return electronInvoke('midi:open-path', { id });
 }
 
-export function startMidiDrag(id) {
-  return electronInvoke('midi:start-drag', { id });
+export const MIDI_DRAG_CAP = 50;
+
+export function dragIdsForRow(rowId, selectedIds) {
+  const key = String(rowId || '').trim();
+  if (!key) return [];
+  const selected = selectedIds instanceof Set ? selectedIds : new Set();
+  if (!selected.has(key)) return [key];
+  const ids = [];
+  selected.forEach((id) => {
+    const next = String(id || '').trim();
+    if (next && ids.indexOf(next) === -1) ids.push(next);
+  });
+  return ids.slice(0, MIDI_DRAG_CAP);
+}
+
+export function startMidiDrag(idOrIds) {
+  if (Array.isArray(idOrIds)) {
+    const ids = [];
+    idOrIds.forEach((id) => {
+      const next = String(id || '').trim();
+      if (next && ids.indexOf(next) === -1) ids.push(next);
+    });
+    return electronInvoke('midi:start-drag', {
+      ids: ids.slice(0, MIDI_DRAG_CAP),
+    });
+  }
+  return electronInvoke('midi:start-drag', { id: idOrIds });
 }
 
 export function previewMidi(id) {
@@ -91,7 +120,7 @@ export function drainParsePending(onBatch) {
     while (guard < 10000) {
       guard += 1;
       const result = await electronInvoke('midi:parse-pending');
-      if (!result) break;
+      if (!result || result.ok === false) break;
       if (onBatch) onBatch(result);
       const pending = Number(result.pending) || 0;
       const parsed = Number(result.parsed) || 0;
